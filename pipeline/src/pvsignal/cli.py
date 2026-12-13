@@ -157,3 +157,34 @@ def map_drugs(
     typer.echo(
         json.dumps({k: v for k, v in report["coverage"].items() if "top" not in k}, indent=1)
     )
+
+
+@app.command()
+def link() -> None:
+    """Link drugs to ingredients and flag probable duplicates (needs map-drugs)."""
+    import time
+
+    from pvsignal import link as lk
+    from pvsignal.config import reference_dir, silver_dir
+
+    t0 = time.time()
+    m = lk.build(silver_dir(), reference_dir() / "drug_map.parquet")
+    for k, v in m["counts"].items():
+        typer.echo(f"{k:36} {v:>12,}")
+    typer.echo(f"done in {time.time() - t0:.0f}s")
+
+
+@app.command()
+def reconcile() -> None:
+    """Compare case counts with openFDA for the fixed panel in reference/."""
+    from pvsignal import reconcile as rc
+    from pvsignal.config import reference_dir, silver_dir
+
+    report = rc.run(silver_dir(), reference_dir() / "reconciliation_panel.csv")
+    for r in report["rows"]:
+        mark = "ok " if r["in_band"] else "OUT"
+        ratio = f"{r['ratio']:.3f}" if r["ratio"] is not None else "  -  "
+        event = f" / {r['event']}" if r["event"] else ""
+        typer.echo(f"{mark} {ratio}  ours {r['ours']:>9,}  openFDA {r['openfda']:>9,}  "
+                   f"{r['ingredient']}{event}")  # fmt: skip
+    typer.echo(f"{report['in_band']} of {report['total']} within {report['band']}")
