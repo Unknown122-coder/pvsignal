@@ -106,9 +106,44 @@ Also seen on 2018 Q3 to 2021 Q3 (13 quarters, parsed with parser version 1
 before the fix): nothing quarantined or rejoined; 5 DRUG rows in 2019 Q3 are
 not UTF-8 and were decoded as cp1252.
 
+## The whole FAERS era: 2012 Q4 to 2026 Q3 (parser version 4, 2026-12-14)
+
+56 quarters, 3.11 GB of zips, parsed in about 7 minutes on four workers into
+2.47 GB of bronze Parquet. Every table of every quarter balances; nothing was
+quarantined or rejoined.
+
+| Table | Rows | Non-UTF-8 rows | Blank lines |
+|---|---:|---:|---:|
+| DEMO (report versions) | 20,957,628 | 0 | 0 |
+| DRUG | 86,179,257 | 5 | 0 |
+| REAC | 67,622,618 | 0 | 0 |
+| INDI | 56,905,307 | 0 | 0 |
+| OUTC | 15,466,228 | 0 | 0 |
+| THER | 29,679,144 | 0 | 0 |
+| RPSR | 931,679 | 0 | 0 |
+| Deleted (per quarter) | 157,402 | 0 | 19 |
+| Deleted (cumulative, 2019 Q1) | 83,845 | 0 | 0 |
+
+18,045,366 distinct `caseid` values before deduplication.
+
+### Every way an older quarter differs (a scan of all 56 headers)
+
+| What | Where | Handling |
+|---|---|---|
+| `gndr_cod` instead of `sex` | DEMO, 2012 Q4 to 2014 Q2 | alias |
+| `lot_nbr` instead of `lot_num` | DRUG, 2012 Q4 | alias |
+| `outc_code` instead of `outc_cod` | OUTC, 2012 Q4 | alias |
+| Column spelled `" rept_dt"` | DEMO, 2012 Q4 | header names stripped |
+| Byte-order mark before `primaryid` | DRUG, 2012 Q4 | header decoded as `utf-8-sig` |
+| `DEMO18Q1_new.txt` instead of `DEMO18Q1.txt` | 2018 Q1 | `_new` suffix accepted |
+| Fewer columns (no `prod_ai`, `auth_num`, `lit_ref`, `age_grp`) | 2012 Q4 to 2014 Q2 | null in bronze |
+| Three deleted-file naming schemes, one cumulative list | 2019 Q1 on | see above |
+
+Each was found because the parser stops on anything it does not recognise;
+none was guessed in advance.
+
 ## Still to measure
 
-- A 2012 Q4 to 2014 Q2 quarter (no `prod_ai`) and the 2014 Q3 change.
+- Drug mapping coverage for 2012 Q4 to 2014 Q2, which has `drugname` only
+  (M2).
 - A legacy AERS quarter (M5).
-- Whether any quarter has embedded delimiters or line breaks (the parser
-  quarantines them either way; this decides how often).

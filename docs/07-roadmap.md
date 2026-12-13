@@ -23,6 +23,9 @@ Purpose: remove the unknowns before building on them.
 Exit: schema notes committed; data host chosen with a working demo; mapping
 coverage estimate; licence table complete.
 
+**Done 2026-12-14**, except the EMA IME/DME reuse check, which moves to M4
+where the lists are first used.
+
 ## M1. Ingest
 
 - Fetch stage: discovery, parallel resumable download, checksums, manifest.
@@ -32,6 +35,9 @@ coverage estimate; licence table complete.
 
 Exit: all 56 quarters in bronze; row accounting balances; quarantine rate
 measured and under 0.1 %.
+
+**Done 2026-12-14.** 56 quarters, 20,957,628 report versions, every table
+balanced, 0 lines quarantined. Details in `09-source-schema.md`.
 
 ## M2. Clean
 

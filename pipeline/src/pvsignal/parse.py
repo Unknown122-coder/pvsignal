@@ -30,7 +30,7 @@ from pvsignal.fetch import sha256
 from pvsignal.jsonio import read_json, write_json
 from pvsignal.quarters import Quarter
 
-PARSER_VERSION = "2"
+PARSER_VERSION = "4"
 MANIFEST = "_manifest.json"
 QUARANTINE = "_quarantine.jsonl"
 BATCH_ROWS = 200_000
@@ -68,18 +68,22 @@ ID_LISTS = {"deleted", "deleted_all"}
 DELETED_FROM = Quarter(2019, 1)
 
 # Header names seen in older quarters, mapped to the canonical name. Each entry
-# is added when a real file shows it, with the quarter it was first seen in.
+# is added when a real file shows it. A scan of every header in 2012q4-2026q3
+# (2026-12-14) found exactly these three.
 ALIASES: dict[str, dict[str, str]] = {
-    "demo": {"gndr_cod": "sex"},
+    "demo": {"gndr_cod": "sex"},  # renamed in 2014q3
+    "drug": {"lot_nbr": "lot_num"},  # 2012q4
+    "outc": {"outc_code": "outc_cod"},  # 2012q4
 }
 
-# Columns some older quarters publish that the current schema dropped. Kept out
-# of bronze on purpose, and listed so that anything *else* unknown is an error.
-DROPPED: dict[str, set[str]] = {
-    "demo": {"confid", "image", "rept_dt_num"},
-}
+# Published columns deliberately kept out of bronze, so that anything *else*
+# unknown is an error. None in the FAERS era; legacy AERS will need entries (M5).
+DROPPED: dict[str, set[str]] = {}
 
-_TABLE_FILE = re.compile(r"(?i)(?:^|/)(demo|drug|reac|outc|rpsr|ther|indi)\d{2}q[1-4]\.txt$")
+# 2018q1 ships a reissued ascii/DEMO18Q1_new.txt in place of DEMO18Q1.txt.
+_TABLE_FILE = re.compile(
+    r"(?i)(?:^|/)(demo|drug|reac|outc|rpsr|ther|indi)\d{2}q[1-4](?:_new)?\.txt$"
+)
 # Names seen: ADR19Q1DeletedCases.txt (2019q1-2020q3), 20Q4DeletedCases.txt
 # (2020q4-2021q3), DELETE21Q4.txt (2021q4 on); 2019q1 also ships the cumulative
 # AllDeletedCases.txt.
@@ -183,7 +187,10 @@ def parse_table(
     lines = _lines(stream)
     if has_header:
         first = next(lines, b"")
-        raw_header = first.decode("utf-8", "replace").lower().split("$")
+        # utf-8-sig drops a byte-order mark (2012q4 DRUG starts with one), and
+        # names are stripped (2012q4 DEMO spells one column " rept_dt").
+        text = first.decode("utf-8-sig", "replace").lower()
+        raw_header = [h.strip() for h in text.split("$")]
         trailing = raw_header[-1] == ""
         if trailing:
             raw_header = raw_header[:-1]

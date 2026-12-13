@@ -11,6 +11,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from pvsignal.parse import (
+    DROPPED,
     FAERS_COLUMNS,
     MANIFEST,
     QUARANTINE,
@@ -93,7 +94,8 @@ def test_blank_lines_and_unterminated_tail() -> None:
     assert s.balanced()
 
 
-def test_header_alias_and_dropped_and_missing_columns() -> None:
+def test_header_alias_and_dropped_and_missing_columns(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(DROPPED, "demo", {"confid"})
     header = "primaryid$caseid$caseversion$gndr_cod$confid$fda_dt"
     parsed, rows = run("demo", f"{header}\n1$10$2$F$N$20120101\n".encode())
     assert parsed.columns == ["primaryid", "caseid", "caseversion", "sex", "fda_dt"]
@@ -101,6 +103,24 @@ def test_header_alias_and_dropped_and_missing_columns() -> None:
     assert parsed.stats.dropped_columns == ["confid"]
     assert "prod_ai" not in parsed.stats.missing_columns  # that one is DRUG's
     assert "mfr_sndr" in parsed.stats.missing_columns
+
+
+def test_header_names_are_stripped() -> None:
+    parsed, rows = run("reac", b"primaryid$ caseid$pt $drug_rec_act\n1$10$Rash$\n")
+    assert parsed.columns == FAERS_COLUMNS["reac"] and rows == [["1", "10", "Rash", ""]]
+
+
+def test_byte_order_mark_and_old_drug_column_name() -> None:
+    header = "\ufeffprimaryid$caseid$drug_seq$role_cod$drugname$lot_nbr".encode()
+    parsed, rows = run("drug", header + b"\n1$10$1$PS$ASPIRIN$L7\n")
+    assert parsed.columns == ["primaryid", "caseid", "drug_seq", "role_cod", "drugname", "lot_num"]
+    assert rows == [["1", "10", "1", "PS", "ASPIRIN", "L7"]]
+
+
+def test_reissued_new_file_is_found() -> None:
+    assert find_members(["ascii/DEMO18Q1_new.txt"]) == {"demo": "ascii/DEMO18Q1_new.txt"}
+    with pytest.raises(SchemaError, match="two files"):
+        find_members(["ascii/DEMO18Q1.txt", "ascii/DEMO18Q1_new.txt"])
 
 
 def test_unknown_column_is_an_error() -> None:
