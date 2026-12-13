@@ -70,13 +70,34 @@ None at 2026-12-13. The four blueprint questions were answered as D12 to D15.
 - Local machine: Python 3.12.10, uv 0.12.13, Node 24, Docker 29, git, gh;
   no R; about 232 GB free on D:.
 
+## M0 findings (2026-12-13)
+
+- **The FDA file server limits each connection, not each address.** One
+  connection gets about 40 KB/s; eight in parallel got about 40 KB/s each
+  (measured: four new streams at 34 to 42 KB/s while the existing four held
+  162 KB/s together). The fetch stage therefore downloads with about ten
+  parallel connections and resumes partial files. Ten streams take the
+  3.6 GB FAERS era from over a day to a few hours.
+- **openFDA refuses `count` queries without an API key** (`API_KEY_MISSING`);
+  plain searches still work without one. The reconciliation check in
+  `06-validation.md` needs counts, so it needs a free key (owner's sign-up,
+  stored as `PVSIGNAL_OPENFDA_KEY` in `.env`, needed by M2). Nothing else in
+  the pipeline depends on openFDA.
+- **OnSIDES** (tatonetti-lab/onsides): code MIT, **data CC BY 4.0**, latest
+  release v3.2.1 (2026-07-20). Compatible with publishing our dataset under
+  CC BY 4.0, citing the 2025 Med paper. The licence risk in the table above
+  is closed.
+- **ATC**: copyright of the WHO Collaborating Centre for Drug Statistics
+  Methodology; use requires citing the Centre, and commercial use is
+  restricted. pvsignal is non-commercial, so class names are shown with
+  attribution and the ATC table is not redistributed as a file.
+
 ## Not yet verified (M0)
 
 - Column lists of `DEMO`, `OUTC`, `INDI`, `THER` and `RPSR` in the 2026 Q3
   zip (`REAC` and `DRUG` were read on 2026-12-13 and are unchanged), and the
   legacy AERS schema.
-- OnSIDES data licence and current release; EMA IME/DME list reuse terms; ATC
-  reuse terms.
+- EMA IME/DME list: current version and reuse terms.
 - The FDA's quarterly potential-signals page format (the page refused an
   automated request).
 - Data host range/CORS behaviour and current free storage limits.

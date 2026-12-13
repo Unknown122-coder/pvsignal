@@ -187,10 +187,9 @@ to CI (bronze plus silver is estimated at 9 GB against about 14 GB free).
 
 ## A measured risk: download speed
 
-On 2026-12-13 the FDA's file server delivered the 60 MB 2026 Q3 zip at about
-40 KB/s from this machine. At that rate the full 5 GB history takes over a day
-on one connection. The fetch stage therefore must be resumable, checksum each
-file, and download several quarters in parallel; the first full fetch is an
-overnight job. If the server throttles per address rather than per connection,
-the fallback is to fetch in CI, where bandwidth is different, and pull bronze
-Parquet down from the data host.
+On 2026-12-13 the FDA's file server delivered about 40 KB/s per connection
+from this machine, and the limit is per connection, not per address (measured;
+see `08-risks-and-decisions.md`). One connection would take over a day for the
+5 GB history. The fetch stage therefore downloads about ten files in parallel,
+resumes partial files, and checksums each one. Past quarters never change, so
+this cost is paid once.

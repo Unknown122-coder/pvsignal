@@ -5,12 +5,12 @@
 | Source | Used for | Access | Notes |
 |---|---|---|---|
 | **AEMS/FAERS quarterly ASCII extracts** (`fis.fda.gov/extensions/FPD-QDE-FAERS`) | Primary data, 2004 Q1 onward | Public zip per quarter, about 60 to 75 MB each | 91 quarters to 2026 Q3. Legacy AERS schema to 2012 Q3, FAERS schema after |
-| openFDA `drug/event` API | Cross-checking our counts | Public JSON, 240 requests/min without a key, 1,000/day; a free key raises the daily cap | Not the primary source: the bulk download is 1,799 files, about 115 GB zipped |
+| openFDA `drug/event` API | Cross-checking our counts | Public JSON; `count` queries need a free API key (checked 2026-12-13), plain searches do not | Not the primary source: the bulk download is 1,799 files, about 115 GB zipped |
 | openFDA `drug/label` | Labelled-or-not fallback, approval context | Public JSON | Section text: `adverse_reactions`, `warnings_and_cautions`, `boxed_warning` |
 | RxNorm through the RxNav API | Drug name to ingredient | Public, no licence for the API | `approximateTerm` for fuzzy matching, `related?tty=IN` for the ingredient |
 | RxClass | ATC class per ingredient | Public API | Used for grouping and class-level comparators |
 | DiAna dictionary | Fallback for legacy free-text drug names | Open, published with the DiAna R package | Higher sensitivity than RxNorm alone on old records |
-| OnSIDES | Adverse events already on each drug's label | Open on GitHub and Hugging Face | 3.6M drug-event pairs from 47k labels. **Licence to confirm before use** |
+| OnSIDES | Adverse events already on each drug's label | GitHub releases (v3.2.1, 2026-07-20) | 3.6M drug-event pairs from 47k labels. Data CC BY 4.0, cite the 2025 Med paper |
 | EMA IME and DME lists | Flag medically serious event terms | Public spreadsheets from EMA | **Current version and reuse terms to confirm** |
 | Reference sets (OMOP, Harpaz 2014 time-indexed) | Validation | Published supplements | See `06-validation.md` |
 
@@ -152,6 +152,6 @@ estimates; M1 and M2 replace them with measured numbers.
   RxNorm-sourced content).
 - ATC codes belong to the WHO Collaborating Centre; show class names with
   attribution, and confirm reuse terms in M0.
-- Our derived dataset is released under CC BY 4.0 if every input allows it.
-  OnSIDES is the one that may force a non-commercial clause; if so, the
-  labelled flag ships as a separate file under its own licence.
+- Our derived dataset is released under CC BY 4.0. Every input checked so far
+  allows it (OnSIDES data is itself CC BY 4.0); the EMA lists are the last to
+  check.
