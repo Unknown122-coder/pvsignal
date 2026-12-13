@@ -92,6 +92,37 @@ None at 2026-12-13. The four blueprint questions were answered as D12 to D15.
   restricted. pvsignal is non-commercial, so class names are shown with
   attribution and the ATC table is not redistributed as a file.
 
+## Data host spike (2026-12-14): Hugging Face confirmed
+
+Test dataset `MLBrat/pvsignal-spike` (public), holding one file of 2026 Q3
+case counts per suspect ingredient and reaction (238,930 pairs with three or
+more cases), sorted by ingredient, 5,000-row groups.
+
+- **Range and CORS work across origins.** A request carrying
+  `Origin: https://pvsignal.vercel.app` gets a 302 from `huggingface.co` that
+  allows that origin, then `206 Partial Content` from the CDN
+  (`us.aws.cdn.hf.co`) with `Access-Control-Allow-Origin: *`,
+  `Access-Control-Expose-Headers: *` and a correct `Content-Range`. Preflight
+  for the `Range` header passes on both hops.
+- **hyparquet reads one drug's rows for 87 KB in three requests** (a HEAD, a
+  32 KB footer read, one row group). A drug spanning two row groups cost
+  148 KB. Two settings matter, and the site must use both: pass
+  `initialFetchSize` of about 32 KB (the default is 512 KB, against a 16 KB
+  footer), and hand the parsed metadata to every later read (otherwise each
+  read fetches the footer again at the 512 KB default).
+- **Compression for files the browser reads is Snappy, not zstd.** Core
+  hyparquet decodes only Snappy; zstd needs `hyparquet-compressors`, which
+  took the reader from about 22 KB to 96 KB gzipped. Snappy made this file
+  1.7 times larger (2.27 MB against 1.35 MB), which costs a few KB per read.
+  Files meant for download, not range reads, stay zstd.
+- **Latency is round trips, not bytes:** about 2 s per pair-page read from
+  this machine, three sequential requests to a US CDN. Mitigations for M6:
+  put each file's byte length and final CDN URL in `manifest.json` (skips the
+  HEAD and the redirect), and serve the small drug and event shards from
+  Vercel itself, as `04-architecture.md` already plans.
+
+M0 is complete.
+
 ## Not yet verified (M0)
 
 - All seven 2026 Q3 tables were profiled on 2026-12-13 (see
@@ -100,5 +131,5 @@ None at 2026-12-13. The four blueprint questions were answered as D12 to D15.
 - EMA IME/DME list: current version and reuse terms.
 - The FDA's quarterly potential-signals page format (the page refused an
   automated request).
-- Data host range/CORS behaviour and current free storage limits.
+- Hugging Face free storage limits for a public dataset of a few GB.
 - All size and row-count estimates in `02-data.md`.

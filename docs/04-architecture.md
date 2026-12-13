@@ -137,7 +137,7 @@ so it can be tested in isolation and, later, published as a small library.
 | Language | Python 3.12 | Installed; SciPy has every special function needed | R: the PV community's language, but weaker for the engineering half |
 | Environment | uv (0.12 installed) | Fast, lockfile, one tool | pip + venv, Poetry |
 | Engine | DuckDB | 80M-row joins and distinct counts on a laptop, out of core, reads and writes Parquet natively | Postgres (a server for a batch job), Spark (wrong scale), pandas (memory) |
-| Storage | Parquet with zstd | Columnar, typed, readable from the browser | CSV, SQLite |
+| Storage | Parquet: zstd inside the pipeline and for downloads, Snappy for files the browser reads | Columnar, typed, readable from the browser | CSV, SQLite |
 | Numerics | NumPy, SciPy (`special`, `optimize`, `stats`) | `gammaln`, `digamma`, `gammaincinv`, L-BFGS-B | Stan/PyMC: MGPS is an empirical Bayes fit, not MCMC |
 | CLI | Typer | Typed commands with little code | argparse, Click |
 | Config and manifests | Pydantic | Validated, serialisable | dataclasses |
@@ -165,15 +165,18 @@ so it can be tested in isolation and, later, published as a small library.
 | Concern | Choice | Why | Fallback |
 |---|---|---|---|
 | Site | Vercel Hobby | Account exists; static deploys are instant | Cloudflare Pages |
-| Data files | Hugging Face dataset repository (public) | Free, large files, CORS and range requests, and the dataset page is itself a portfolio artefact | Cloudflare R2; a GitHub Pages data repository |
+| Data files | Hugging Face dataset repository (public), **confirmed by the M0 spike** | Free, large files, CORS and range requests (tested), and the dataset page is itself a portfolio artefact | Cloudflare R2 |
 | Citable release | Zenodo, one DOI per quarterly release | A dataset with a DOI can be cited | GitHub Releases |
 | CI | GitHub Actions: lint, types, tests on synthetic quarters, site build | | |
 | Quarterly build | **Version 1: `pvsignal build` on the laptop, then publish.** A weekly workflow only checks whether a new quarter is posted and opens an issue | The repository is private (D13): small runners and a shared minute budget | Full build in CI once the repository is public |
 
-One thing here is unverified and is an M0 spike, not an assumption: that the
-data host serves range requests with CORS to a browser on the site's origin.
-Whether a full build fits a CI runner's disk matters only once the build moves
-to CI (bronze plus silver is estimated at 9 GB against about 14 GB free).
+The data host was tested in M0 (2026-12-14): Hugging Face serves range
+requests with CORS to another origin, and one drug's rows cost 87 KB. Files
+the browser range-reads are written with **Snappy** compression, which core
+hyparquet decodes; download-only files use zstd. Details in
+`08-risks-and-decisions.md`. Whether a full build fits a CI runner's disk
+matters only once the build moves to CI (bronze plus silver is estimated at
+9 GB against about 14 GB free).
 
 ## Performance targets
 
