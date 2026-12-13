@@ -37,6 +37,10 @@ def info() -> None:
     """Show the version and where the data directory is."""
     typer.echo(f"pvsignal {__version__}")
     typer.echo(f"data directory: {data_dir()}")
+    from pvsignal.settings import describe
+
+    for name, is_set in describe().items():
+        typer.echo(f"{name}: {'set' if is_set else 'not set'}")
 
 
 _DEFAULT_SINCE = f"{FAERS_START[0]}q{FAERS_START[1]}"
