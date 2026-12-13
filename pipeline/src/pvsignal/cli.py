@@ -135,3 +135,25 @@ def clean() -> None:
     for k, v in m["rows"].items():
         typer.echo(f"rows {k:23} {v:>12,}")
     typer.echo(f"done in {time.time() - t0:.0f}s -> {silver_dir()}")
+
+
+@app.command("map-drugs")
+def map_drugs(
+    min_count: Annotated[
+        int, typer.Option(help="Map early-era concomitant drug names seen at least this often.")
+    ] = 5,
+    workers: Annotated[int, typer.Option(help="Parallel RxNav lookups.")] = 8,
+) -> None:
+    """Map drug strings to RxNorm ingredients; writes reference/drug_map.parquet."""
+    import json
+
+    from pvsignal import drugmap
+    from pvsignal.config import reference_dir, silver_dir
+
+    report = drugmap.run(
+        silver_dir(), reference_dir(), data_dir() / "cache" / "rxnav.sqlite",
+        min_count=min_count, workers=workers, log=typer.echo,
+    )  # fmt: skip
+    typer.echo(
+        json.dumps({k: v for k, v in report["coverage"].items() if "top" not in k}, indent=1)
+    )

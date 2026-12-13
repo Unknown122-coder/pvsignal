@@ -1,0 +1,246 @@
+"""Drug normalisation: free-text drug strings to RxNorm base ingredients.
+
+Every distinct string is resolved once, through a local cache of RxNav
+responses, so a rebuild never depends on the API being up (docs/02-data.md).
+
+Order of attempts for one string (or one part of a combination):
+
+1. ``exact``   RxNorm normalised-string match (``rxcui.json?search=2``).
+2. ``cleaned`` the same after removing strengths, dosage forms and packaging.
+3. ``approx``  RxNav ``approximateTerm``, kept only at or above APPROX_MIN_SCORE.
+
+The concept found is then resolved to base ingredients (term type IN): a
+precise ingredient such as metformin hydrochloride collapses to metformin, a
+brand such as Humira to adalimumab, a multi-ingredient concept to its parts.
+Combination strings are split on the FDA's backslash, and for drug names also
+on ``/``, ``+`` and `` AND ``, but only after the whole string failed: a
+product named with a slash is tried as written first.
+"""
+
+import json
+import re
+import sqlite3
+import threading
+import time
+from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, cast
+
+import httpx
+
+RXNAV = "https://rxnav.nlm.nih.gov/REST"
+# Provisional: set from the hand-checked sample in M2 (docs/02-data.md, rule 4.5).
+APPROX_MIN_SCORE = 8.0
+MAPPER_VERSION = "1"
+
+Getter = Callable[[str, dict[str, str]], dict[str, Any]]
+
+_WS = re.compile(r"\s+")
+# Strengths like "40 MG", "0.8 ML", "5MG/ML", "100 MCG/ACTUATION", "2.5%", "1:1000".
+_STRENGTH = re.compile(
+    r"\b\d+(?:[.,]\d+)?\s*(?:MG|MCG|UG|µG|G|GM|KG|ML|L|IU|UNITS?|U|MEQ|MMOL|%|MOL|"
+    r"MIU|MU|DOSES?|PUFFS?|ACTUATIONS?)\b(?:\s*/\s*\d*(?:[.,]\d+)?\s*"
+    r"(?:MG|MCG|ML|L|G|H|HR|HOURS?|DAY|DOSE|ACTUATION|SPRAY|PUFF)\b)?"
+    r"|\b\d+(?:[.,]\d+)?\s*%|\b1:\d+\b"
+)
+_FORMS = re.compile(
+    r"\b(?:TABLETS?|TABS?|CAPSULES?|CAPS?|INJECTIONS?|INJECTABLE|INJ|SOLUTION|SOLN|SUSPENSION|"
+    r"SUSP|SYRUP|ELIXIR|CREAM|OINTMENT|GEL|LOTION|PATCH|PATCHES|TRANSDERMAL|SPRAY|NASAL|"
+    r"INHALER|INHALATION|AEROSOL|POWDER|DROPS?|OPHTHALMIC|ORAL|TOPICAL|VAGINAL|RECTAL|"
+    r"SUPPOSITORY|PEN|PENS|SYRINGE|PREFILLED|PRE-FILLED|AUTOINJECTOR|AUTO-INJECTOR|VIAL|"
+    r"KIT|EXTENDED|DELAYED|RELEASE|ER|XR|XL|SR|CR|DR|ODT|FILM|COATED|CHEWABLE|"
+    r"INTRAVENOUS|IV|SUBCUTANEOUS|SC|SQ|INTRAMUSCULAR|IM|FOR|USP|NOS|GENERIC|"
+    r"UNKNOWN|UNK)\b"
+)
+_BARE_NUMBER = re.compile(r"(?<![\w.])\d+(?:[.,]\d+)?(?:\s*/\s*\d+(?:[.,]\d+)?)*(?![\w.])")
+_COMBO_SPLIT = re.compile(r"\s*(?:\\|/|\+|\bAND\b|&)\s*")
+
+
+def normalise(text: str) -> str:
+    return _WS.sub(" ", text.strip().upper())
+
+
+def clean_name(text: str) -> str:
+    """Strip strengths, dosage forms and packaging words: "HUMIRA 40 MG/0.8 ML PEN" -> "HUMIRA"."""
+    s = re.sub(r"\(.*?\)", " ", normalise(text))
+    s = _STRENGTH.sub(" ", s)
+    s = _FORMS.sub(" ", s)
+    # Bare strengths with no unit, alone or as ratios: "5/325", "10".
+    s = _BARE_NUMBER.sub(" ", s)
+    s = re.sub(r"[^\w\s\-/\\+&']", " ", s)
+    return _WS.sub(" ", s).strip(" -/.,")
+
+
+@dataclass(frozen=True)
+class Ingredient:
+    rxcui: str
+    name: str
+
+
+@dataclass
+class Resolution:
+    method: str  # exact | cleaned | approx | combo | unmapped
+    ingredients: list[Ingredient] = field(default_factory=list[Ingredient])
+    score: float | None = None
+    matched: str | None = None  # the string or part list that matched
+
+
+class Cache:
+    """A thread-safe SQLite store of RxNav responses, keyed by URL and parameters."""
+
+    def __init__(self, path: Path):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self._db = sqlite3.connect(path, check_same_thread=False)
+        self._db.execute("CREATE TABLE IF NOT EXISTS r (k TEXT PRIMARY KEY, v TEXT NOT NULL)")
+        self._lock = threading.Lock()
+
+    def get(self, key: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._db.execute("SELECT v FROM r WHERE k = ?", (key,)).fetchone()
+        return json.loads(row[0]) if row else None
+
+    def put(self, key: str, value: dict[str, Any]) -> None:
+        with self._lock:
+            self._db.execute("INSERT OR REPLACE INTO r VALUES (?, ?)", (key, json.dumps(value)))
+            self._db.commit()
+
+
+class RateLimiter:
+    def __init__(self, per_second: float):
+        self._gap = 1.0 / per_second
+        self._next = 0.0
+        self._lock = threading.Lock()
+
+    def wait(self) -> None:
+        with self._lock:
+            now = time.monotonic()
+            delay = self._next - now
+            self._next = max(now, self._next) + self._gap
+        if delay > 0:
+            time.sleep(delay)
+
+
+def rxnav_getter(cache: Cache, client: httpx.Client, per_second: float = 15.0) -> Getter:
+    """A cached RxNav GET. NLM asks for at most 20 requests per second per address."""
+    limiter = RateLimiter(per_second)
+
+    def get(path: str, params: dict[str, str]) -> dict[str, Any]:
+        key = path + "?" + "&".join(f"{k}={v}" for k, v in sorted(params.items()))
+        hit = cache.get(key)
+        if hit is not None:
+            return hit
+        last: Exception | None = None
+        for attempt in range(6):
+            limiter.wait()
+            try:
+                r = client.get(f"{RXNAV}/{path}", params=params)
+                if r.status_code == 200:
+                    data: dict[str, Any] = r.json()
+                    cache.put(key, data)
+                    return data
+                last = RuntimeError(f"HTTP {r.status_code}")
+            except httpx.HTTPError as e:
+                last = e
+            time.sleep(min(30, 2**attempt))
+        raise RuntimeError(f"RxNav failed for {key}") from last
+
+    return get
+
+
+def _dicts(value: Any) -> list[dict[str, Any]]:
+    """The list at a JSON path, keeping only objects: RxNav omits empty lists entirely."""
+    if not isinstance(value, list):
+        return []
+    return [cast(dict[str, Any], v) for v in cast(list[object], value) if isinstance(v, dict)]
+
+
+def _obj(value: Any) -> dict[str, Any]:
+    return cast(dict[str, Any], value) if isinstance(value, dict) else {}
+
+
+class Resolver:
+    def __init__(self, get: Getter):
+        self.get = get
+
+    def _rxcuis(self, name: str) -> list[str]:
+        if not name:
+            return []
+        d = self.get("rxcui.json", {"name": name, "search": "2"})
+        ids = _obj(d.get("idGroup")).get("rxnormId")
+        if not isinstance(ids, list):
+            return []
+        return [str(i) for i in cast(list[object], ids)]
+
+    def ingredients(self, rxcui: str) -> list[Ingredient]:
+        d = self.get(f"rxcui/{rxcui}/related.json", {"tty": "IN"})
+        found: list[Ingredient] = []
+        for group in _dicts(_obj(d.get("relatedGroup")).get("conceptGroup")):
+            for c in _dicts(group.get("conceptProperties")):
+                found.append(Ingredient(str(c["rxcui"]), str(c["name"]).lower()))
+        if not found:  # the concept may itself be a base ingredient
+            p = _obj(self.get(f"rxcui/{rxcui}/properties.json", {}).get("properties"))
+            if p.get("tty") == "IN":
+                found.append(Ingredient(str(p["rxcui"]), str(p["name"]).lower()))
+        return sorted(set(found), key=lambda i: i.name)
+
+    def _single(self, text: str) -> Resolution:
+        name = normalise(text)
+        for method, candidate in (("exact", name), ("cleaned", clean_name(name))):
+            if method == "cleaned" and candidate == name:
+                continue
+            for rxcui in self._rxcuis(candidate):
+                ing = self.ingredients(rxcui)
+                if ing:
+                    return Resolution(method, ing, matched=candidate)
+        d = self.get("approximateTerm.json", {"term": clean_name(name) or name, "maxEntries": "1"})
+        cands = _dicts(_obj(d.get("approximateGroup")).get("candidate"))
+        if cands:
+            score = float(cands[0].get("score", 0))
+            if score >= APPROX_MIN_SCORE:
+                top = str(cands[0]["rxcui"])
+                ing = self.ingredients(top)
+                if ing:
+                    return Resolution("approx", ing, score=score, matched=top)
+        return Resolution("unmapped")
+
+    def resolve(self, text: str, field_name: str) -> Resolution:
+        whole = normalise(text)
+        if field_name == "prod_ai" and "\\" in whole:
+            parts = [p for p in whole.split("\\") if p.strip()]
+        else:
+            first = self._single(whole)
+            if first.method != "unmapped" or field_name == "prod_ai":
+                return first
+            parts = [p for p in _COMBO_SPLIT.split(clean_name(whole)) if p.strip()]
+            if len(parts) < 2:
+                return first
+        resolved = [self._single(p) for p in parts]
+        if any(r.method == "unmapped" for r in resolved):
+            return Resolution("unmapped", matched=" | ".join(parts))
+        ing = sorted({i for r in resolved for i in r.ingredients}, key=lambda i: i.name)
+        return Resolution("combo", ing, matched=" | ".join(parts))
+
+
+def resolve_all(
+    resolver: Resolver,
+    items: Iterable[tuple[str, str]],
+    workers: int = 8,
+    progress: Callable[[int], None] | None = None,
+) -> dict[tuple[str, str], Resolution]:
+    """Resolve (field, string) pairs in parallel. Results are keyed by the same pairs."""
+    todo = list(items)
+    out: dict[tuple[str, str], Resolution] = {}
+    lock = threading.Lock()
+
+    def one(item: tuple[str, str]) -> None:
+        res = resolver.resolve(item[1], item[0])
+        with lock:
+            out[item] = res
+            if progress and len(out) % 500 == 0:
+                progress(len(out))
+
+    with ThreadPoolExecutor(workers) as pool:
+        list(pool.map(one, todo))
+    return out
