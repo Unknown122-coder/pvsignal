@@ -18,3 +18,12 @@ def raw_dir() -> Path:
 
 def bronze_dir() -> Path:
     return data_dir() / "bronze"
+
+
+def silver_dir() -> Path:
+    return data_dir() / "silver"
+
+
+def reference_dir() -> Path:
+    """Committed reference tables (drug map, aliases, event groups)."""
+    return REPO_ROOT / "reference"

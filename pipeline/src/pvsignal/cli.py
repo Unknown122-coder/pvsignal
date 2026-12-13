@@ -118,3 +118,20 @@ def parse(
     if failures:
         typer.echo(f"{len(failures)} quarter(s) failed", err=True)
         raise typer.Exit(1)
+
+
+@app.command()
+def clean() -> None:
+    """Bronze to silver: latest case versions, deletions applied, derived fields."""
+    import time
+
+    from pvsignal import clean as c
+    from pvsignal.config import silver_dir
+
+    t0 = time.time()
+    m = c.run(bronze_dir(), silver_dir())
+    for k, v in m["counts"].items():
+        typer.echo(f"{k:28} {v:>12,}")
+    for k, v in m["rows"].items():
+        typer.echo(f"rows {k:23} {v:>12,}")
+    typer.echo(f"done in {time.time() - t0:.0f}s -> {silver_dir()}")
