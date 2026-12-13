@@ -58,20 +58,35 @@ mixed encodings, and dates given as `YYYY`, `YYYYMM` or `YYYYMMDD`.
 
 ### 2. Case deduplication, deterministic
 - FAERS era: keep one row per `caseid`, the highest `caseversion`; ties broken
-  by latest `fda_dt`, then highest `primaryid`.
+  by latest `fda_dt`, then latest quarter, then highest `primaryid`. The
+  quarter tie-break matters: 707 versions were published in two quarters, and
+  child rows are taken from the kept version's own quarter only, so those
+  cases' drugs and reactions are not doubled.
 - Legacy era: keep the latest `ISR` per `CASE`.
 - A case appearing in both eras keeps its FAERS-era version.
-- Remove every case in any quarter's deleted list.
+- **Deletions:** a case is removed when its id is on any quarter's deleted
+  list, or 2019 Q1's cumulative list, **and no version was published in a
+  quarter after its latest deletion.** Measured 2026-12-14: 100,083 cases
+  are on a list; 78 were republished after their latest deletion and are
+  kept; 100,005 are removed.
+
+Result for 2012 Q4 to 2026 Q3: 20,957,628 report versions, 18,045,366
+distinct cases, **17,945,361 cases** after deletions.
 
 ### 3. Case deduplication, probable duplicates
 Different case ids can describe one patient (the manufacturer and the doctor
 both report). Rule: two cases are duplicates when they match on event date,
 age, sex, reporter country, the full set of drugs and the full set of
 reactions, and at least four of those fields are non-missing. Keep the most
-recent. This follows the approach of the published cleaned FAERS datasets
-(Banda 2016, Khaleel 2022); the exact field threshold is ours and is set in M2. The primary
-analysis applies it; a sensitivity run does not, and the difference is
-reported.
+recent (latest `fda_dt`, then highest `caseid`). A field missing in both cases
+counts as equal; the drug and reaction sets must always be known. Drugs are
+compared as mapped ingredients, and an unmapped drug takes part by its raw
+name: two reports naming one drug by brand and by salt still match, two
+differing only in an unmapped drug do not. Duplicates are flagged in
+`case_duplicates`, not deleted. This follows the approach of the published
+cleaned FAERS datasets (Banda 2016, Khaleel 2022); the field threshold is
+ours. The primary analysis excludes flagged cases; a sensitivity run keeps
+them, and the difference is reported.
 
 ### 4. Drug normalisation
 Target: RxNorm **ingredient** (RxCUI of type `IN`). Order of attempts:
