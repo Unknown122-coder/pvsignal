@@ -8,7 +8,9 @@ from pvsignal.drugs import (
     Cache,
     Ingredient,
     Resolver,
+    approx_accepts,
     clean_name,
+    name_similarity,
     resolve_all,
     rxnav_getter,
 )
@@ -61,7 +63,11 @@ class FakeRxNav:
             return {"rxcuiStatusHistory": {"derivedConcepts": {"ingredientConcept": ing}}}
         if path == "approximateTerm.json":
             hit = APPROX.get(params["term"])
-            cand = [{"rxcui": hit[0], "score": hit[1]}] if hit else []
+            cand = (
+                [{"rxcui": hit[0], "score": hit[1], "rank": "1", "name": "metformin"}]
+                if hit
+                else []
+            )
             return {"approximateGroup": {"candidate": cand}}
         raise AssertionError(path)
 
@@ -178,3 +184,32 @@ def test_retired_brand_resolves_through_history(resolver: Resolver) -> None:
 
 def test_non_rxnorm_concept_without_history_stays_unmapped(resolver: Resolver) -> None:
     assert resolver.resolve("GLIVEC", "drugname").method == "unmapped"
+
+
+def cand(rxcui: str, name: str | None, score: str = "10.0", rank: str = "1") -> dict[str, Any]:
+    c = {"rxcui": rxcui, "score": score, "rank": rank}
+    return c | ({"name": name} if name else {})
+
+
+@pytest.mark.parametrize(
+    ("text", "candidates", "accepted"),
+    [
+        # Real cases from the M2 hand check.
+        ("QUITIAPINE", [cand("51272", None), cand("51272", "quetiapine")], "51272"),
+        ("TUJEO", [cand("1604540", "Toujeo")], "1604540"),
+        ("LISINOPRIL ACTAVIS", [cand("29046", "lisinopril")], "29046"),
+        ("UNSPECIFIED OTC SUPPLEMENTS",
+         [cand("1425214", "Caviar, unspecified"), cand("1368534", "Snail, unspecified")], None),
+        ("HEXIN", [cand("5191", "hemin")], None),
+        ("CLONOPINE", [cand("2599", "clonidine")], None),
+        ("SODIUM CHLORIDE INFUSION BP W/V", [cand("2171122", None)], None),  # unnamed
+        ("METFORMN", [cand("6809", "metformin", score="3.0")], None),  # below RxNav floor
+    ],
+)  # fmt: skip
+def test_approx_accepts(text: str, candidates: list[dict[str, Any]], accepted: str | None) -> None:
+    assert approx_accepts(text, candidates) == accepted
+
+
+def test_name_similarity_uses_best_word_window() -> None:
+    assert name_similarity("BLINDED ALLOPURINOL", "allopurinol") == 1.0
+    assert name_similarity("HUMIRA PEN", "insulin glargine") < 0.5

@@ -11,7 +11,11 @@ Order of attempts for one string (or one part of a combination):
                (``allsrc=1``), which reaches withdrawn brands such as Avandia
                and Incivek; an obsolete concept's ingredients come from its
                RxNav history record.
-4. ``approx``  RxNav ``approximateTerm``, kept only at or above APPROX_MIN_SCORE.
+4. ``approx``  RxNav ``approximateTerm``, accepted only when it passes
+               ``approx_accepts``: the top-ranked candidates agree on one
+               concept and one of their names resembles the input. A
+               hand-checked sample showed the score alone does not separate
+               right from wrong (docs/09-source-schema.md).
 
 The concept found is then resolved to base ingredients (term type IN): a
 precise ingredient such as metformin hydrochloride collapses to metformin, a
@@ -29,15 +33,16 @@ import time
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any, cast
 
 import httpx
 
 RXNAV = "https://rxnav.nlm.nih.gov/REST"
-# Provisional: set from the hand-checked sample in M2 (docs/02-data.md, rule 4.5).
-APPROX_MIN_SCORE = 8.0
-MAPPER_VERSION = "2"
+APPROX_MIN_SCORE = 8.0  # RxNav's own floor for a usable candidate
+APPROX_MIN_SIMILARITY = 0.85
+MAPPER_VERSION = "3"
 
 Getter = Callable[[str, dict[str, str]], dict[str, Any]]
 
@@ -60,6 +65,36 @@ _FORMS = re.compile(
 )
 _BARE_NUMBER = re.compile(r"(?<![\w.])\d+(?:[.,]\d+)?(?:\s*/\s*\d+(?:[.,]\d+)?)*(?![\w.])")
 _COMBO_SPLIT = re.compile(r"\s*(?:\\|/|\+|\bAND\b|&)\s*")
+
+
+def name_similarity(text: str, name: str) -> float:
+    """Best character similarity between ``name`` and any run of as many words in ``text``.
+
+    "LISINOPRIL ACTAVIS" vs "lisinopril" -> 1.0; "QUITIAPINE" vs "quetiapine" -> 0.9.
+    """
+    words, target = normalise(text).split(), normalise(name)
+    n = max(1, len(target.split()))
+    windows = {" ".join(words[i : i + n]) for i in range(max(1, len(words) - n + 1))}
+    windows.add(" ".join(words))
+    return max(SequenceMatcher(None, w, target).ratio() for w in windows)
+
+
+def approx_accepts(text: str, candidates: list[dict[str, Any]]) -> str | None:
+    """The rxcui of an acceptable approximate match, or None.
+
+    Only rank-1 candidates count. They must all name one concept (a tie between
+    "Caviar, unspecified" and "Snail, unspecified" is no answer), score at least
+    APPROX_MIN_SCORE, and at least one must carry a name resembling the input.
+    """
+    top = [c for c in candidates if str(c.get("rank", "1")) == "1"]
+    if not top or len({str(c.get("rxcui")) for c in top}) != 1:
+        return None
+    if float(top[0].get("score", 0)) < APPROX_MIN_SCORE:
+        return None
+    names = [str(c["name"]) for c in top if c.get("name")]
+    if not any(name_similarity(text, n) >= APPROX_MIN_SIMILARITY for n in names):
+        return None
+    return str(top[0]["rxcui"])
 
 
 def normalise(text: str) -> str:
@@ -220,15 +255,14 @@ class Resolver:
                 ing = self.ingredients(rxcui) or self.historical_ingredients(rxcui)
                 if ing:
                     return Resolution("retired", ing, matched=candidate)
-        d = self.get("approximateTerm.json", {"term": clean_name(name) or name, "maxEntries": "1"})
+        term = clean_name(name) or name
+        d = self.get("approximateTerm.json", {"term": term, "maxEntries": "1"})
         cands = _dicts(_obj(d.get("approximateGroup")).get("candidate"))
-        if cands:
-            score = float(cands[0].get("score", 0))
-            if score >= APPROX_MIN_SCORE:
-                top = str(cands[0]["rxcui"])
-                ing = self.ingredients(top)
-                if ing:
-                    return Resolution("approx", ing, score=score, matched=top)
+        top = approx_accepts(term, cands)
+        if top is not None:
+            ing = self.ingredients(top)
+            if ing:
+                return Resolution("approx", ing, score=float(cands[0]["score"]), matched=top)
         return Resolution("unmapped")
 
     def resolve(self, text: str, field_name: str) -> Resolution:
