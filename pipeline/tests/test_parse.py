@@ -126,6 +126,22 @@ def test_find_members_matches_by_pattern_anywhere() -> None:
         find_members(["a/DEMO26Q3.txt", "b/DEMO26Q3.txt"])
 
 
+@pytest.mark.parametrize(
+    "name",
+    ["deleted/ADR19Q1DeletedCases.txt", "Deleted/20Q4DeletedCases.txt", "DELETED/DELETE21Q4.txt"],
+)
+def test_every_deleted_file_name_the_fda_has_used(name: str) -> None:
+    assert find_members([name]) == {"deleted": name}
+
+
+def test_cumulative_deleted_list_is_its_own_table() -> None:
+    names = ["deleted/ADR19Q1DeletedCases.txt", "deleted/AllDeletedCases.txt"]
+    assert find_members(names) == {
+        "deleted": "deleted/ADR19Q1DeletedCases.txt",
+        "deleted_all": "deleted/AllDeletedCases.txt",
+    }
+
+
 _field = st.text(
     alphabet=st.characters(blacklist_characters="$\r\n", blacklist_categories=("Cs",)),
     max_size=12,
@@ -163,7 +179,7 @@ def _row(table: str, pid: int, **values: str) -> str:
 def make_quarter(path: Path, *, skip: str | None = None) -> Path:
     tables: dict[str, bytes] = {}
     for t in FAERS_COLUMNS:
-        if t in ("deleted", skip):
+        if t in ("deleted", "deleted_all", skip):
             continue
         rows = [_row(t, 1001), _row(t, 1002)]
         if t == "reac":
@@ -172,7 +188,8 @@ def make_quarter(path: Path, *, skip: str | None = None) -> Path:
         text = eol.join([_header(t), *rows]) + eol
         # REAC carries one cp1252 byte, as some old quarters do.
         tables[f"ASCII/{t.upper()}26Q3.txt"] = text.encode("cp1252" if t == "reac" else "utf-8")
-    tables["Deleted/DELETE26Q3.txt"] = b"55\n66\n"
+    if skip != "deleted":
+        tables["Deleted/DELETE26Q3.txt"] = b" \n55\n66\n"  # 2021q4 starts with a blank line
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("Readme.pdf", b"%PDF")
         for name, data in tables.items():
@@ -188,7 +205,7 @@ def test_parse_quarter_end_to_end(tmp_path: Path) -> None:
     qdir = out / "quarter=2026q3"
     assert (qdir / MANIFEST).exists()
     assert sorted(p.name for p in qdir.glob("*.parquet")) == sorted(
-        f"{t}.parquet" for t in FAERS_COLUMNS
+        f"{t}.parquet" for t in FAERS_COLUMNS if t != "deleted_all"
     )
     reac = pq.read_table(qdir / "reac.parquet").to_pylist()
     assert [r["pt"] for r in reac] == ["Nausea", "Café au lait spots"]
@@ -196,7 +213,7 @@ def test_parse_quarter_end_to_end(tmp_path: Path) -> None:
     assert manifest["tables"]["reac"]["non_utf8_rows"] == 1
     assert pq.read_table(qdir / "deleted.parquet").column("caseid").to_pylist() == ["55", "66"]
     assert pq.read_schema(qdir / "drug.parquet").names == FAERS_COLUMNS["drug"]
-    assert all(manifest["tables"][t]["rows"] == 2 for t in FAERS_COLUMNS if t != "deleted")
+    assert all(manifest["tables"][t]["rows"] == 2 for t in FAERS_COLUMNS if t in manifest["tables"])
     assert (qdir / QUARANTINE).read_text() == ""
     assert is_current(out, Quarter(2026, 3), manifest["source"]["sha256"])
     assert not is_current(out, Quarter(2026, 3), "0" * 64)
@@ -208,6 +225,14 @@ def test_quarter_missing_a_table_fails(tmp_path: Path) -> None:
     with pytest.raises(SchemaError, match="outc"):
         parse_quarter(zip_path, Quarter(2026, 3), tmp_path / "bronze")
     assert not (tmp_path / "bronze" / "quarter=2026q3" / MANIFEST).exists()
+
+
+def test_missing_deleted_list_fails_from_2019(tmp_path: Path) -> None:
+    zip_path = make_quarter(tmp_path / "q.zip", skip="deleted")
+    with pytest.raises(SchemaError, match="deleted"):
+        parse_quarter(zip_path, Quarter(2026, 3), tmp_path / "bronze")
+    # Before 2019 the FDA published no deleted list, so its absence is normal.
+    parse_quarter(zip_path, Quarter(2018, 4), tmp_path / "bronze")
 
 
 def test_legacy_quarters_wait_for_m5(tmp_path: Path) -> None:

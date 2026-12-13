@@ -85,6 +85,27 @@ About 40 seconds per quarter on one core.
 So the parser's repair paths are, so far, insurance. Whether older quarters
 need them is the open question below.
 
+## Deleted-case lists across quarters (measured 2026-12-14)
+
+| Quarters | File name | Notes |
+|---|---|---|
+| before 2019 Q1 | none | The FDA published no deleted list |
+| 2019 Q1 | `deleted/ADR19Q1DeletedCases.txt` **and** `deleted/AllDeletedCases.txt` | The second is a cumulative backlog: 83,845 case ids, including 7-digit legacy-era ones. Parsed as table `deleted_all` |
+| 2019 Q2 to 2020 Q3 | `ADR<yy>Q<n>DeletedCases.txt` | Folder spelled `deleted`, `DELETED` or `Deleted` |
+| 2020 Q4 to 2021 Q3 | `<yy>Q<n>DeletedCases.txt` | |
+| 2021 Q4 onward | `DELETE<yy>Q<n>.txt` | 2021 Q4 starts with a line holding one space |
+
+All are one case id per line, no header; CRLF up to 2021 Q3, LF after.
+
+**Bug this caught (fixed in parser version 2):** version 1 matched only names
+starting with "delete", so 2019 Q1 to 2021 Q3 lost their deletions without any
+error. The parser now matches any `.txt` containing "delete", and a quarter
+from 2019 Q1 on without a deleted list fails rather than passing.
+
+Also seen on 2018 Q3 to 2021 Q3 (13 quarters, parsed with parser version 1
+before the fix): nothing quarantined or rejoined; 5 DRUG rows in 2019 Q3 are
+not UTF-8 and were decoded as cp1252.
+
 ## Still to measure
 
 - A 2012 Q4 to 2014 Q2 quarter (no `prod_ai`) and the 2014 Q3 change.

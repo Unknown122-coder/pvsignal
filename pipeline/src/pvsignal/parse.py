@@ -30,7 +30,7 @@ from pvsignal.fetch import sha256
 from pvsignal.jsonio import read_json, write_json
 from pvsignal.quarters import Quarter
 
-PARSER_VERSION = "1"
+PARSER_VERSION = "2"
 MANIFEST = "_manifest.json"
 QUARANTINE = "_quarantine.jsonl"
 BATCH_ROWS = 200_000
@@ -58,7 +58,14 @@ FAERS_COLUMNS: dict[str, list[str]] = {
     "ther": ["primaryid", "caseid", "dsg_drug_seq", "start_dt", "end_dt", "dur", "dur_cod"],
     "rpsr": ["primaryid", "caseid", "rpsr_cod"],
     "deleted": ["caseid"],
+    "deleted_all": ["caseid"],
 }  # fmt: skip
+
+# Tables published as a bare list of case ids, one per line, no header.
+ID_LISTS = {"deleted", "deleted_all"}
+# Every quarter from 2019 Q1 on ships a deleted-cases list; its absence means
+# the file matcher missed it, which would silently keep withdrawn cases.
+DELETED_FROM = Quarter(2019, 1)
 
 # Header names seen in older quarters, mapped to the canonical name. Each entry
 # is added when a real file shows it, with the quarter it was first seen in.
@@ -73,7 +80,11 @@ DROPPED: dict[str, set[str]] = {
 }
 
 _TABLE_FILE = re.compile(r"(?i)(?:^|/)(demo|drug|reac|outc|rpsr|ther|indi)\d{2}q[1-4]\.txt$")
-_DELETED_FILE = re.compile(r"(?i)(?:^|/)delete[^/]*\.txt$")
+# Names seen: ADR19Q1DeletedCases.txt (2019q1-2020q3), 20Q4DeletedCases.txt
+# (2020q4-2021q3), DELETE21Q4.txt (2021q4 on); 2019q1 also ships the cumulative
+# AllDeletedCases.txt.
+_DELETED_ALL_FILE = re.compile(r"(?i)(?:^|/)alldeletedcases\.txt$")
+_DELETED_FILE = re.compile(r"(?i)(?:^|/)[^/]*delete[^/]*\.txt$")
 
 
 class SchemaError(ValueError):
@@ -105,8 +116,13 @@ def find_members(names: list[str]) -> dict[str, str]:
     found: dict[str, str] = {}
     for name in names:
         m = _TABLE_FILE.search(name)
-        table = m.group(1).lower() if m else ("deleted" if _DELETED_FILE.search(name) else None)
-        if table is None:
+        if m:
+            table = m.group(1).lower()
+        elif _DELETED_ALL_FILE.search(name):
+            table = "deleted_all"
+        elif _DELETED_FILE.search(name):
+            table = "deleted"
+        else:
             continue
         if table in found:
             raise SchemaError(f"two files for table {table}: {found[table]} and {name}")
@@ -315,12 +331,14 @@ def parse_quarter(zip_path: Path, quarter: Quarter, out_root: Path) -> dict[str,
     all_quarantine: list[dict[str, Any]] = []
     with zipfile.ZipFile(zip_path) as z:
         members = find_members(z.namelist())
-        missing = [t for t in FAERS_COLUMNS if t not in members and t != "deleted"]
+        missing = [t for t in FAERS_COLUMNS if t not in members and t not in ID_LISTS]
+        if quarter >= DELETED_FROM and "deleted" not in members:
+            missing.append("deleted")
         if missing:
             raise SchemaError(f"{zip_path.name}: no file for table(s) {missing}")
         for table, member in sorted(members.items()):
             with z.open(member) as raw:
-                parsed = parse_table(table, raw, has_header=table != "deleted")
+                parsed = parse_table(table, raw, has_header=table not in ID_LISTS)
                 stats = parsed.stats
                 stats.member = member
                 _write_table(out / f"{table}.parquet", table, parsed.rows, parsed.columns, stats)
