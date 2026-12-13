@@ -1,0 +1,259 @@
+{
+  "approx_min_score": 8.0,
+  "coverage": {
+    "all_rows": {
+      "mapped_share": 0.95618,
+      "rows": 66040604
+    },
+    "concomitant_and_other_rows": {
+      "mapped_share": 0.91675,
+      "rows": 27739554
+    },
+    "strings_by_method": [
+      {
+        "method": "exact",
+        "strings": 19208,
+        "suspect_rows": 34784834
+      },
+      {
+        "method": "combo",
+        "strings": 6202,
+        "suspect_rows": 2551164
+      },
+      {
+        "method": "unmapped",
+        "strings": 43582,
+        "suspect_rows": 584625
+      },
+      {
+        "method": "approx",
+        "strings": 25491,
+        "suspect_rows": 199608
+      },
+      {
+        "method": "cleaned",
+        "strings": 13622,
+        "suspect_rows": 180812
+      }
+    ],
+    "suspect_rows": {
+      "mapped_share": 0.98474,
+      "rows": 38301044
+    },
+    "suspect_rows_2012q4_2014q2": {
+      "mapped_share": 0.84229,
+      "rows": 2347204
+    },
+    "suspect_rows_2014q3_on": {
+      "mapped_share": 0.99404,
+      "rows": 35953840
+    },
+    "top_unmapped_suspect": [
+      {
+        "field": "prod_ai",
+        "string": "DEVICE",
+        "suspect_rows": 17555
+      },
+      {
+        "field": "prod_ai",
+        "string": "AZTREONAM LYSINE",
+        "suspect_rows": 16883
+      },
+      {
+        "field": "drugname",
+        "string": "REBETOL",
+        "suspect_rows": 11944
+      },
+      {
+        "field": "drugname",
+        "string": "AVANDIA",
+        "suspect_rows": 11334
+      },
+      {
+        "field": "drugname",
+        "string": "ACLASTA",
+        "suspect_rows": 10032
+      },
+      {
+        "field": "prod_ai",
+        "string": "INVESTIGATIONAL PRODUCT",
+        "suspect_rows": 8694
+      },
+      {
+        "field": "drugname",
+        "string": "PEGINTRON",
+        "suspect_rows": 8686
+      },
+      {
+        "field": "drugname",
+        "string": "YAZ",
+        "suspect_rows": 8292
+      },
+      {
+        "field": "drugname",
+        "string": "INCIVEK",
+        "suspect_rows": 8142
+      },
+      {
+        "field": "drugname",
+        "string": "VX-950 (TELAPREVIR)",
+        "suspect_rows": 8107
+      },
+      {
+        "field": "prod_ai",
+        "string": "AZD-1222",
+        "suspect_rows": 7655
+      },
+      {
+        "field": "drugname",
+        "string": "YASMIN",
+        "suspect_rows": 7488
+      },
+      {
+        "field": "prod_ai",
+        "string": "ASPIRIN DL-LYSINE",
+        "suspect_rows": 7366
+      },
+      {
+        "field": "drugname",
+        "string": "GLIVEC",
+        "suspect_rows": 5699
+      },
+      {
+        "field": "drugname",
+        "string": "LANTUS SOLOSTAR",
+        "suspect_rows": 5324
+      },
+      {
+        "field": "drugname",
+        "string": "ZOMETA",
+        "suspect_rows": 5136
+      },
+      {
+        "field": "drugname",
+        "string": "VICTRELIS",
+        "suspect_rows": 5136
+      },
+      {
+        "field": "prod_ai",
+        "string": "COVID-19 VACCINE NOS",
+        "suspect_rows": 5018
+      },
+      {
+        "field": "prod_ai",
+        "string": "PANTOPRAZOLE MAGNESIUM",
+        "suspect_rows": 4406
+      },
+      {
+        "field": "drugname",
+        "string": "IMPLANON",
+        "suspect_rows": 4260
+      },
+      {
+        "field": "drugname",
+        "string": "OXYTROL FOR WOMEN",
+        "suspect_rows": 4077
+      },
+      {
+        "field": "prod_ai",
+        "string": "VITAMINS",
+        "suspect_rows": 3951
+      },
+      {
+        "field": "drugname",
+        "string": "ALEVE CAPLET",
+        "suspect_rows": 3811
+      },
+      {
+        "field": "drugname",
+        "string": "INVEGA SUSTENNA",
+        "suspect_rows": 3689
+      },
+      {
+        "field": "prod_ai",
+        "string": "HERBALS",
+        "suspect_rows": 3491
+      },
+      {
+        "field": "prod_ai",
+        "string": "ANTIHEMOPHILIC FACTOR, PEGYLATED (MW 20000) HUMAN SEQUENCE RECOMBINANT",
+        "suspect_rows": 3470
+      },
+      {
+        "field": "prod_ai",
+        "string": "INFLUENZA VIRUS VACCINE",
+        "suspect_rows": 3408
+      },
+      {
+        "field": "drugname",
+        "string": "OCELLA",
+        "suspect_rows": 3407
+      },
+      {
+        "field": "drugname",
+        "string": "DIANEAL PD2",
+        "suspect_rows": 3290
+      },
+      {
+        "field": "drugname",
+        "string": "MABTHERA",
+        "suspect_rows": 3154
+      },
+      {
+        "field": "drugname",
+        "string": "SOLOSTAR",
+        "suspect_rows": 3128
+      },
+      {
+        "field": "drugname",
+        "string": "LUPRON DEPOT",
+        "suspect_rows": 3081
+      },
+      {
+        "field": "prod_ai",
+        "string": "HUMAN COAGULATION FACTOR VIII/VON WILLEBRAND FACTOR COMPLEX",
+        "suspect_rows": 2878
+      },
+      {
+        "field": "drugname",
+        "string": "ALEVE CAPLET/TABLET,MIDOL EXTENDED RELIEF CAPLET",
+        "suspect_rows": 2817
+      },
+      {
+        "field": "drugname",
+        "string": "INCIVO",
+        "suspect_rows": 2760
+      },
+      {
+        "field": "drugname",
+        "string": "SANDOSTATIN LAR",
+        "suspect_rows": 2759
+      },
+      {
+        "field": "drugname",
+        "string": "TELAVIC",
+        "suspect_rows": 2692
+      },
+      {
+        "field": "drugname",
+        "string": "DURAGESIC",
+        "suspect_rows": 2676
+      },
+      {
+        "field": "prod_ai",
+        "string": "GRANULOCYTE COLONY-STIMULATING FACTOR NOS",
+        "suspect_rows": 2664
+      },
+      {
+        "field": "prod_ai",
+        "string": "DIETARY SUPPLEMENT",
+        "suspect_rows": 2571
+      }
+    ]
+  },
+  "mapper_version": "1",
+  "min_count_concomitant_drugname": 5,
+  "overrides": 0,
+  "seconds": 13828,
+  "strings": 108105
+}

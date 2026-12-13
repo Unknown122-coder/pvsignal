@@ -7,7 +7,11 @@ Order of attempts for one string (or one part of a combination):
 
 1. ``exact``   RxNorm normalised-string match (``rxcui.json?search=2``).
 2. ``cleaned`` the same after removing strengths, dosage forms and packaging.
-3. ``approx``  RxNav ``approximateTerm``, kept only at or above APPROX_MIN_SCORE.
+3. ``retired`` the exact or cleaned name searched across all sources
+               (``allsrc=1``), which reaches withdrawn brands such as Avandia
+               and Incivek; an obsolete concept's ingredients come from its
+               RxNav history record.
+4. ``approx``  RxNav ``approximateTerm``, kept only at or above APPROX_MIN_SCORE.
 
 The concept found is then resolved to base ingredients (term type IN): a
 precise ingredient such as metformin hydrochloride collapses to metformin, a
@@ -33,7 +37,7 @@ import httpx
 RXNAV = "https://rxnav.nlm.nih.gov/REST"
 # Provisional: set from the hand-checked sample in M2 (docs/02-data.md, rule 4.5).
 APPROX_MIN_SCORE = 8.0
-MAPPER_VERSION = "1"
+MAPPER_VERSION = "2"
 
 Getter = Callable[[str, dict[str, str]], dict[str, Any]]
 
@@ -81,7 +85,7 @@ class Ingredient:
 
 @dataclass
 class Resolution:
-    method: str  # exact | cleaned | approx | combo | unmapped
+    method: str  # exact | cleaned | retired | approx | combo | override | unmapped
     ingredients: list[Ingredient] = field(default_factory=list[Ingredient])
     score: float | None = None
     matched: str | None = None  # the string or part list that matched
@@ -164,10 +168,13 @@ class Resolver:
     def __init__(self, get: Getter):
         self.get = get
 
-    def _rxcuis(self, name: str) -> list[str]:
+    def _rxcuis(self, name: str, allsrc: bool = False) -> list[str]:
         if not name:
             return []
-        d = self.get("rxcui.json", {"name": name, "search": "2"})
+        params = {"name": name, "search": "2"}
+        if allsrc:
+            params["allsrc"] = "1"
+        d = self.get("rxcui.json", params)
         ids = _obj(d.get("idGroup")).get("rxnormId")
         if not isinstance(ids, list):
             return []
@@ -185,15 +192,34 @@ class Resolver:
                 found.append(Ingredient(str(p["rxcui"]), str(p["name"]).lower()))
         return sorted(set(found), key=lambda i: i.name)
 
+    def historical_ingredients(self, rxcui: str) -> list[Ingredient]:
+        """Ingredients of a retired concept, from its history record."""
+        h = _obj(self.get(f"rxcui/{rxcui}/historystatus.json", {}).get("rxcuiStatusHistory"))
+        derived = _obj(h.get("derivedConcepts"))
+        found = [
+            Ingredient(str(c["ingredientRxcui"]), str(c["ingredientName"]).lower())
+            for c in _dicts(derived.get("ingredientConcept"))
+            if c.get("ingredientRxcui") and c.get("ingredientName")
+        ]
+        if not found:
+            for c in _dicts(derived.get("remappedConcept")):
+                if c.get("remappedRxCui"):
+                    found.extend(self.ingredients(str(c["remappedRxCui"])))
+        return sorted(set(found), key=lambda i: i.name)
+
     def _single(self, text: str) -> Resolution:
         name = normalise(text)
-        for method, candidate in (("exact", name), ("cleaned", clean_name(name))):
-            if method == "cleaned" and candidate == name:
-                continue
+        candidates = [name] + ([clean_name(name)] if clean_name(name) not in ("", name) else [])
+        for method, candidate in zip(("exact", "cleaned"), candidates, strict=False):
             for rxcui in self._rxcuis(candidate):
                 ing = self.ingredients(rxcui)
                 if ing:
                     return Resolution(method, ing, matched=candidate)
+        for candidate in candidates:
+            for rxcui in self._rxcuis(candidate, allsrc=True):
+                ing = self.ingredients(rxcui) or self.historical_ingredients(rxcui)
+                if ing:
+                    return Resolution("retired", ing, matched=candidate)
         d = self.get("approximateTerm.json", {"term": clean_name(name) or name, "maxEntries": "1"})
         cands = _dicts(_obj(d.get("approximateGroup")).get("candidate"))
         if cands:

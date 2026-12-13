@@ -28,6 +28,10 @@ INGREDIENTS = {
     "4099": [("4099", "estrogens, conjugated (usp)")],
 }
 BASE = {"6809": "metformin", "5489": "hydrocodone", "161": "acetaminophen", "327361": "adalimumab"}
+# Withdrawn products, found only with allsrc=1: one obsolete brand with a
+# history record, one non-RxNorm concept with none.
+ALLSRC = {"AVANDIA": "261455", "GLIVEC": "999"}
+HISTORY = {"261455": [("84108", "rosiglitazone")]}
 APPROX = {"METFORMN": ("6809", "9.5"), "ZZTOP": ("6809", "3.0")}
 
 
@@ -39,6 +43,8 @@ class FakeRxNav:
         self.calls.append((path, params))
         if path == "rxcui.json":
             rx = NAMES.get(params["name"])
+            if rx is None and params.get("allsrc") == "1":
+                rx = ALLSRC.get(params["name"])
             return {"idGroup": {"rxnormId": [rx]} if rx else {}}
         if path.endswith("/related.json"):
             rxcui = path.split("/")[1]
@@ -49,6 +55,10 @@ class FakeRxNav:
             if rxcui in BASE:
                 return {"properties": {"rxcui": rxcui, "name": BASE[rxcui], "tty": "IN"}}
             return {"properties": {"rxcui": rxcui, "name": "x", "tty": "BN"}}
+        if path.endswith("/historystatus.json"):
+            rxcui = path.split("/")[1]
+            ing = [{"ingredientRxcui": r, "ingredientName": n} for r, n in HISTORY.get(rxcui, [])]
+            return {"rxcuiStatusHistory": {"derivedConcepts": {"ingredientConcept": ing}}}
         if path == "approximateTerm.json":
             hit = APPROX.get(params["term"])
             cand = [{"rxcui": hit[0], "score": hit[1]}] if hit else []
@@ -159,3 +169,12 @@ def test_getter_caches_and_retries(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     # A fresh getter over the same file still hits the cache.
     again = rxnav_getter(Cache(tmp_path / "rx.sqlite"), httpx.Client(), 1000)
     assert again("rxcui.json", params)["idGroup"]["rxnormId"] == ["6809"]
+
+
+def test_retired_brand_resolves_through_history(resolver: Resolver) -> None:
+    r = resolver.resolve("AVANDIA 4 MG TABLET", "drugname")
+    assert r.method == "retired" and names(r.ingredients) == ["rosiglitazone"]
+
+
+def test_non_rxnorm_concept_without_history_stays_unmapped(resolver: Resolver) -> None:
+    assert resolver.resolve("GLIVEC", "drugname").method == "unmapped"
