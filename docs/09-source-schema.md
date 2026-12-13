@@ -68,6 +68,23 @@ Conclusion: for quarters with `prod_ai` (2014 Q3 onward) the M2 target of
 2012 Q4 to 2014 Q2 (FAERS schema, no `prod_ai`, `drugname` only) and in the
 legacy era, and is measured there in M2 and M5.
 
+## Parser run on 2021 Q4 to 2026 Q3 (20 quarters, 2026-12-13)
+
+`parse_quarter` on every quarter downloaded so far: no failures, no unknown
+columns, and in every table of every quarter **zero rows rejoined, zero lines
+quarantined and zero non-UTF-8 rows**; line accounting balanced everywhere.
+About 40 seconds per quarter on one core.
+
+| Per quarter | Range over the 20 quarters |
+|---|---|
+| DEMO rows (report versions) | 385,288 to 483,643 |
+| DRUG rows | 1,582,986 to 2,148,451 |
+| REAC rows | 1,330,675 to 1,617,584 |
+| Deleted case ids | 2,940 to 7,983 |
+
+So the parser's repair paths are, so far, insurance. Whether older quarters
+need them is the open question below.
+
 ## Still to measure
 
 - A 2012 Q4 to 2014 Q2 quarter (no `prod_ai`) and the 2014 Q3 change.

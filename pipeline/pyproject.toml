@@ -23,6 +23,7 @@ pvsignal = "pvsignal.cli:app"
 [dependency-groups]
 dev = [
     "hypothesis>=6.100",
+    "pyarrow-stubs>=20.0.0.20260819",
     "pyright>=1.1.380",
     "pytest>=8.3",
     "ruff>=0.6",

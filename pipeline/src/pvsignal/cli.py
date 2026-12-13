@@ -1,12 +1,19 @@
 """Command line entry point. One command per pipeline stage (docs/04-architecture.md)."""
 
-from typing import Annotated
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+from typing import Annotated, Any
 
 import typer
 
 from pvsignal import __version__
+from pvsignal.config import bronze_dir, data_dir, raw_dir
+from pvsignal.jsonio import read_json
+from pvsignal.quarters import FAERS_START, Quarter
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
+
+QuarterOpt = Annotated[str, typer.Option(help="First quarter to include, like 2012q4.")]
 
 
 def _show_version(value: bool) -> None:
@@ -29,3 +36,81 @@ def main(
 def info() -> None:
     """Show the version and where the data directory is."""
     typer.echo(f"pvsignal {__version__}")
+    typer.echo(f"data directory: {data_dir()}")
+
+
+_DEFAULT_SINCE = f"{FAERS_START[0]}q{FAERS_START[1]}"
+
+
+@app.command()
+def fetch(
+    since: QuarterOpt = _DEFAULT_SINCE,
+    workers: Annotated[int, typer.Option(help="Parallel downloads.")] = 10,
+) -> None:
+    """Download the FDA's quarterly ASCII extracts into data/raw (resumable)."""
+    from pvsignal import fetch as f
+
+    first = Quarter.parse(since)
+    with f.make_client() as client:
+        html = client.get(f.LISTING_URL).raise_for_status().text
+        remotes = [r for r in f.discover(html) if r.quarter >= first]
+        typer.echo(f"{len(remotes)} quarters from {remotes[0].quarter} to {remotes[-1].quarter}")
+        results = f.fetch(raw_dir(), remotes, client, workers=workers, log=typer.echo)
+    total = sum(r.bytes for r in results)
+    typer.echo(f"done: {len(results)} quarters, {total / 1e9:.2f} GB in {raw_dir()}")
+
+
+def _parse_one(zip_path: str, quarter: str, out: str) -> dict[str, Any]:
+    from pvsignal.parse import parse_quarter
+
+    return parse_quarter(Path(zip_path), Quarter.parse(quarter), Path(out))
+
+
+@app.command()
+def parse(
+    since: QuarterOpt = _DEFAULT_SINCE,
+    workers: Annotated[int, typer.Option(help="Quarters parsed in parallel.")] = 4,
+    force: Annotated[bool, typer.Option(help="Rebuild even if bronze is current.")] = False,
+) -> None:
+    """Parse fetched quarters into bronze Parquet, with row accounting and quarantine."""
+    from pvsignal.fetch import MANIFEST
+    from pvsignal.parse import is_current
+
+    manifest_path = raw_dir() / MANIFEST
+    if not manifest_path.exists():
+        raise typer.BadParameter("no raw manifest; run `pvsignal fetch` first")
+    files: dict[str, Any] = read_json(manifest_path)["files"]
+    first = Quarter.parse(since)
+    todo: list[tuple[Quarter, Path]] = []
+    for key, entry in sorted(files.items(), key=lambda kv: Quarter.parse(kv[0])):
+        q = Quarter.parse(key)
+        if q < first or q.era != "faers":
+            continue
+        if not force and is_current(bronze_dir(), q, entry["sha256"]):
+            continue
+        todo.append((q, raw_dir() / entry["file"]))
+    typer.echo(f"{len(todo)} quarters to parse")
+    failures: list[str] = []
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        futures = {
+            pool.submit(_parse_one, str(path), str(q), str(bronze_dir())): q for q, path in todo
+        }
+        for fut in as_completed(futures):
+            q = futures[fut]
+            try:
+                m = fut.result()
+            except Exception as e:
+                failures.append(f"{q}: {e}")
+                typer.echo(f"FAILED {q}: {e}", err=True)
+                continue
+            t = m["tables"]
+            quarantined = sum(v["quarantined_lines"] for v in t.values())
+            rejoined = sum(v["rejoined_rows"] for v in t.values())
+            typer.echo(
+                f"{q}  demo {t['demo']['rows']:>9,}  drug {t['drug']['rows']:>10,}  "
+                f"reac {t['reac']['rows']:>10,}  "
+                f"rejoined {rejoined:>4}  quarantined {quarantined:>4}"
+            )
+    if failures:
+        typer.echo(f"{len(failures)} quarter(s) failed", err=True)
+        raise typer.Exit(1)
