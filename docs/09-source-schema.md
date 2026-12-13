@@ -1,0 +1,76 @@
+# 09. Source schema notes
+
+Measured from the files themselves, not from documentation. Each entry says
+which file it was measured on. The parser's schema registry (M1) is built from
+this page.
+
+## FAERS era: 2026 Q3 (`faers_ascii_2026q3.zip`, 62,624,514 bytes, measured 2026-12-13)
+
+### Archive layout
+
+```
+Readme.pdf  FAQs.pdf
+ASCII/DEMO26Q3.txt  DRUG26Q3.txt  REAC26Q3.txt  OUTC26Q3.txt
+      INDI26Q3.txt  THER26Q3.txt  RPSR26Q3.txt  ASC_NTS.pdf  <one .pdf per table>
+Deleted/DELETE26Q3.txt
+```
+
+Folder and file-name case varies across quarters in other people's reports;
+the parser matches table files by pattern (`(?i)(DEMO|DRUG|...)\d\dQ\d\.txt$`),
+never by fixed path.
+
+### Tables
+
+| File | Rows | Columns | Line ending | Header |
+|---|---:|---:|---|---|
+| DEMO | 421,404 | 25 | LF | `primaryid$caseid$caseversion$i_f_code$event_dt$mfr_dt$init_fda_dt$fda_dt$rept_cod$auth_num$mfr_num$mfr_sndr$lit_ref$age$age_cod$age_grp$sex$e_sub$wt$wt_cod$rept_dt$to_mfr$occp_cod$reporter_country$occr_country` |
+| DRUG | 1,582,986 | 20 | **CRLF** | `primaryid$caseid$drug_seq$role_cod$drugname$prod_ai$val_vbm$route$dose_vbm$cum_dose_chr$cum_dose_unit$dechal$rechal$lot_num$exp_dt$nda_num$dose_amt$dose_unit$dose_form$dose_freq` |
+| REAC | 1,362,203 | 4 | LF | `primaryid$caseid$pt$drug_rec_act` |
+| OUTC | 287,715 | 3 | LF | `primaryid$caseid$outc_cod` |
+| INDI | 1,073,897 | 4 | LF | `primaryid$caseid$indi_drug_seq$indi_pt` |
+| THER | 334,474 | 7 | LF | `primaryid$caseid$dsg_drug_seq$start_dt$end_dt$dur$dur_cod` |
+| RPSR | 10,055 | 3 | LF | `primaryid$caseid$rpsr_cod` |
+| DELETE | 4,215 | 1 | LF | none: one `caseid` per line |
+
+Every file is valid UTF-8, and every data row has exactly the header's column
+count (no embedded delimiters or line breaks in this quarter). Rows have no
+trailing delimiter. Nothing in the layout or headers changed with the AEMS
+move.
+
+### Drug fields for mapping
+
+- 947,507 DRUG rows have a suspect role (PS or SS).
+- `prod_ai` is filled on all but one of them: 5,014 distinct values, against
+  7,788 distinct `drugname` values.
+- Combination products list ingredients separated by a **backslash**
+  (`GIMERACIL\OTERACIL POTASSIUM\TEGAFUR`). Commas are part of names
+  (`ESTROGENS, CONJUGATED`) and must not split.
+
+### Mapping spike result (M0 exit criterion)
+
+The 1,500 most frequent `prod_ai` values (96.6 % of suspect rows), looked up in
+RxNorm with `rxcui.json?search=2`:
+
+| Result | Strings | Share of their rows |
+|---|---:|---:|
+| Exact match | 1,327 | 94.8 % |
+| Combination, every part exact | 126 | 4.2 % |
+| Fuzzy (`approximateTerm`, score >= 8) | 31 | 0.7 % |
+| Combination, some part unmatched | 11 | 0.2 % |
+| Unmapped | 5 | 0.1 % |
+
+The unmapped five are non-drugs (`DEVICE`, `HERBALS`, `INVESTIGATIONAL
+PRODUCT`, `BIOFLAVONOIDS`, `PROBIOTICS NOS`) and should stay unmapped.
+RxNav answered about 21 lookups per second with eight threads.
+
+Conclusion: for quarters with `prod_ai` (2014 Q3 onward) the M2 target of
+95 % is met by exact matching alone. The mapping risk is concentrated in
+2012 Q4 to 2014 Q2 (FAERS schema, no `prod_ai`, `drugname` only) and in the
+legacy era, and is measured there in M2 and M5.
+
+## Still to measure
+
+- A 2012 Q4 to 2014 Q2 quarter (no `prod_ai`) and the 2014 Q3 change.
+- A legacy AERS quarter (M5).
+- Whether any quarter has embedded delimiters or line breaks (the parser
+  quarantines them either way; this decides how often).

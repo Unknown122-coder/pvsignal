@@ -17,6 +17,7 @@ Status: **blueprint**. No code yet.
 | [06 Validation](docs/06-validation.md) | Five layers of checking, benchmarks, lead time |
 | [07 Roadmap](docs/07-roadmap.md) | Milestones M0 to M8 with exit criteria |
 | [08 Risks and decisions](docs/08-risks-and-decisions.md) | Decision log, open questions, risks, what is verified |
+| [09 Source schema](docs/09-source-schema.md) | What the FDA files actually contain, measured |
 
 ## In one paragraph
 

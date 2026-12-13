@@ -94,9 +94,9 @@ None at 2026-12-13. The four blueprint questions were answered as D12 to D15.
 
 ## Not yet verified (M0)
 
-- Column lists of `DEMO`, `OUTC`, `INDI`, `THER` and `RPSR` in the 2026 Q3
-  zip (`REAC` and `DRUG` were read on 2026-12-13 and are unchanged), and the
-  legacy AERS schema.
+- All seven 2026 Q3 tables were profiled on 2026-12-13 (see
+  `09-source-schema.md`). Still to see: a pre-2014 Q3 quarter (no `prod_ai`)
+  and the legacy AERS schema.
 - EMA IME/DME list: current version and reuse terms.
 - The FDA's quarterly potential-signals page format (the page refused an
   automated request).
