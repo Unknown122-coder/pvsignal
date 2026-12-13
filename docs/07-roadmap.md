@@ -1,0 +1,123 @@
+# 07. Roadmap
+
+Each milestone ends with something that runs and a number that can be quoted.
+A milestone is done when its exit criteria are met, not when its code is
+written.
+
+## M0. Foundations and spikes
+
+Purpose: remove the unknowns before building on them.
+
+- Repository, uv project, ruff, pyright, pytest, CI skeleton.
+- Download two quarters (one legacy, one current) and write down the real
+  schemas, delimiters and oddities, including anything that changed with AEMS.
+- Spike: host a sample Parquet on the candidate data host; read one row group
+  from a browser on another origin with hyparquet. Decide the data host.
+- Spike: run the staged drug matcher on the 2,000 most frequent drug strings;
+  measure coverage and RxNav throughput.
+- Confirm the licences marked "to confirm" in `02-data.md` (OnSIDES, EMA
+  lists, ATC).
+- Start the full download in the background.
+- Name and visibility are decided (pvsignal, private for now; see D12 to D15).
+
+Exit: schema notes committed; data host chosen with a working demo; mapping
+coverage estimate; licence table complete.
+
+## M1. Ingest
+
+- Fetch stage: discovery, parallel resumable download, checksums, manifest.
+- Parser for the FAERS schema (2012 Q4 onward, 56 quarters) to bronze, with
+  quarantine and row accounting.
+- Synthetic test quarters and the first end-to-end CI run.
+
+Exit: all 56 quarters in bronze; row accounting balances; quarantine rate
+measured and under 0.1 %.
+
+## M2. Clean
+
+- Deterministic and probable-duplicate deduplication.
+- Drug mapping pipeline, cached and committed mapping table, coverage report.
+- Derived fields; silver layer.
+- Reconciliation against openFDA for the fixed panel.
+
+Exit: silver built; at least 95 % of drug rows mapped; reconciliation within
+the agreed band; counts of what each rule removed.
+
+## M3. Statistics core
+
+- Aggregation to pair counts and marginals.
+- PRR, ROR, IC, MGPS (zero-truncated likelihood, data squashing), BH q-values.
+- Unit, property and golden-file tests; the R golden files via Docker.
+- Sensitivity variants as switches.
+
+Exit: `signals.parquet` for the latest quarter; golden tests green; EBGM fit
+converges and its hyperparameters are plausible against published FAERS fits.
+
+## M4. Time and emerging
+
+- Counts by first-received quarter; vectorised IC history.
+- Emerging rule and the rolling-window detector.
+- Labelled status from OnSIDES (or label text), IME/DME, indication,
+  litigation and single-source flags.
+
+Exit: an emerging list for the latest quarter that a person can read through
+and find sensible; a written review of the top 50.
+
+## M5. Validation
+
+- Legacy AERS parser (2004 Q1 to 2012 Q3) and cross-era deduplication.
+- Event groups for the reference outcomes.
+- OMOP and time-indexed benchmarks; as-of-quarter replay for lead time.
+
+Exit: AUC table and lead-time distribution produced by one command; OMOP AUC
+inside the published range or the gap explained.
+
+## M6. Explorer version 1
+
+- Publish stage: shards, search index, manifest.
+- Astro site: home with the feed, drug, event, pair, methods, validation and
+  data pages.
+- Design pass, chart system, accessibility and performance gates.
+- Deployed publicly.
+
+Exit: site live; Lighthouse 95+ on the home page and a pair page; a pair
+page's numbers reproduced by hand from the published Parquet.
+
+## M7. Automation and release
+
+- A scheduled workflow detects a new quarter and opens an issue; the build,
+  validate and publish run is one local command (`pvsignal release`) while the
+  repository is private.
+- Dataset release (a DOI once the repository is public, or by manual Zenodo
+  upload); README with the headline numbers and a diagram.
+- Make the repository public when the owner decides; then move the quarterly
+  build into CI.
+- Forward-looking FDA signal tracking switched on.
+- Case study on the portfolio site.
+
+Exit: a quarterly release cut by one command, with no manual step between
+build and live site.
+
+## M8. Stretch
+
+In rough order of value:
+
+1. Workbench: DuckDB-WASM over the stratified cube.
+2. Class-comparator disproportionality.
+3. Short write-up of the validation results in the form of a methods paper or
+   preprint, following READUS-PV.
+4. Unmasking sensitivity analysis.
+5. Drug-drug interaction signals (Omega shrinkage).
+6. A second database (for example Canada Vigilance) to show which signals
+   replicate.
+
+## Sequencing notes
+
+- M1 to M3 can use the FAERS era only; legacy waits for M5, where lead time
+  needs it.
+- The first full download starts in M0 because it may take a night.
+- The site is deliberately late. Designing it before the emerging list and
+  the validation numbers exist would mean designing around guesses.
+- If time gets short, M6 can ship with M5's benchmark but without lead time,
+  and M7's automation can be a documented manual command. The statistics and
+  the validation are not the place to cut.

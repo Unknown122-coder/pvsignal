@@ -1,0 +1,114 @@
+# 05. The explorer
+
+## Principles
+
+1. **A number never appears without its uncertainty.** Every statistic is
+   shown with its interval and its case count.
+2. **The caveat is part of the page, not a footer.** Each pair page states in
+   one sentence what the result does and does not mean.
+3. **Plain language first, statistics one click down.** "Reported 4.2 times
+   more often than expected" above; `IC 2.07 [1.81, 2.30]` below.
+4. **Everything links to its evidence**: the counts, the method, the data
+   version, the download.
+5. **Wording is controlled.** "Disproportionately reported with", "signal".
+   Never "causes", "risk of", "side effect of". A lint rule on the site's copy
+   enforces the banned words.
+
+## Pages
+
+### Home
+- One-sentence statement of what the site is, and the data version
+  ("AEMS data through 2026 Q3, 19.x million cases").
+- Search box: drug (brand or generic) or adverse event.
+- **Emerging signals** feed for the latest quarter: drug, event, cases, IC
+  with interval as a small dot-and-whisker, flags as chips, a sparkline of the
+  IC history. Filters: unlabelled only, serious events only, drug class,
+  minimum cases.
+- Three headline validation numbers with a link to the validation page.
+
+### Drug page `/drug/<ingredient>`
+- Header: ingredient, brands seen in the data, ATC class, total cases, first
+  report quarter, reports per quarter chart.
+- Signal table: every event meeting the primary definition, sortable by IC025,
+  cases, EB05; columns for all four measures; chips for flags. Toggle to show
+  non-signals.
+- A **volcano-style plot**: strength (IC) against case count, one dot per
+  event, signals coloured, labelled events marked differently from unlabelled.
+- Demographics of this drug's reports against the whole database (age band,
+  sex, reporter type), because they explain a lot of apparent signals.
+- Top reported indications.
+
+### Event page `/event/<term>`
+- The mirror image: which drugs are disproportionately reported with this
+  event, with a class breakdown.
+- IME/DME badge where applicable.
+
+### Pair page `/drug/<ingredient>/<term>`
+The centre of the site.
+- Plain-language summary and the standing caveat.
+- The 2x2 table with observed and expected counts.
+- The four measures as a forest-style row plot against their thresholds.
+- **History chart**: IC with its credibility band by quarter, the threshold
+  line, the quarter the signal first appeared, and (where known) the date the
+  event was added to the label.
+- Cases per quarter, to expose notoriety spikes.
+- Sensitivity panel: does the signal hold for primary suspect only, health
+  professional reports only, without probable-duplicate removal, stratified.
+- Breakdown of the cases: outcomes, age, sex, reporter type, country, most
+  co-reported drugs.
+- Flags, each with a one-line explanation.
+- "Check it yourself": the SQL that reproduces `a`, `b`, `c`, `d` from the
+  published dataset, and a link to the same query on openFDA.
+
+### Methods `/methods`
+Generated from the run manifest, organised by the READUS-PV checklist: data
+source and version, cleaning rules with the number of rows each changed, drug
+mapping coverage, definitions, formulas, thresholds, fitted hyperparameters,
+limitations.
+
+### Validation `/validation`
+ROC curves for the four measures on each reference set, the table of
+sensitivity and specificity at the standard thresholds, the lead-time
+distribution, and the list of reference pairs with what the pipeline said
+about each. Misses are shown, not hidden.
+
+### Data `/data`
+Download links, schema, licence, citation with DOI, changelog by quarter.
+
+### Workbench `/workbench` (M8)
+DuckDB-WASM over the cube: pick a drug, restrict by sex, age band and years,
+and recompute disproportionality in the browser.
+
+## Visual direction
+
+Editorial and quiet rather than "dashboard": generous whitespace, one accent
+colour reserved for signals, a serif or humanist face for prose and a
+tabular-figure face for numbers. Light and dark themes. Charts follow one
+system (the `dataviz` skill's rules: validated palette, direct labelling,
+intervals always drawn). The design is done properly in M6, after there is
+real data to design around.
+
+## Accessibility and performance
+
+- Every chart has a table alternative and a text summary.
+- Colour is never the only carrier of meaning (flags are chips with text).
+- Keyboard-operable tables and search; WCAG AA contrast, checked in CI.
+- Static HTML for all content pages; data fetched after paint.
+
+## Routing without twenty thousand pages
+
+Drug, event and pair pages are one template each, rendered client-side from
+the shard for that entity, with clean URLs handled by a rewrite rule. The few
+hundred most-reported drugs are additionally pre-rendered for link previews
+and search engines. This keeps the deployment small and the build fast.
+
+## Legal and ethical text shown on the site
+
+- The FDA's own limitations of the data: reports are unverified, do not
+  establish causation, may be duplicated or incomplete, and cannot be used to
+  calculate incidence.
+- The openFDA disclaimer.
+- "Not medical advice. Do not stop or change a medicine because of anything on
+  this site; talk to your doctor or pharmacist."
+- Independent project, not affiliated with the FDA.
+- Only aggregate counts are published. No narratives, no case-level pages.

@@ -1,0 +1,32 @@
+# Data layers: raw, bronze, silver, gold, publish (rebuilt by the pipeline)
+/data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+*.egg-info/
+dist/
+build/
+
+# Node / site
+node_modules/
+web/dist/
+web/.astro/
+.vercel/
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Optional licensed vocabulary (MedDRA), never committed
+/meddra/
+
+# OS
+.DS_Store
+Thumbs.db

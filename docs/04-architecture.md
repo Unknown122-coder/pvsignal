@@ -1,0 +1,196 @@
+# 04. Architecture and tech stack
+
+## The one decision that shapes everything: no server
+
+Everything is computed in a batch run, written to static files, and served
+from static hosting. There is no API, no database and no container in
+production.
+
+Why:
+
+- The data changes **four times a year**. Nothing needs computing at request
+  time.
+- The free-tier constraint. vexpath on Render's free plan takes 30 to 60
+  seconds to wake, which is what a recruiter clicking a link sees first. A
+  static site answers in milliseconds, cannot go down for non-payment, and
+  costs nothing at any traffic level.
+- Reproducibility. The published files are the result. Anybody can download
+  the same Parquet the site reads and check a number.
+
+What is given up: arbitrary cohort queries on raw cases. That is recovered
+later, in the browser, with DuckDB-WASM over a pre-aggregated cube (roadmap
+M8).
+
+## System diagram
+
+```mermaid
+flowchart LR
+  subgraph Sources
+    A[AEMS/FAERS quarterly zips]
+    B[RxNav / RxClass]
+    C[OnSIDES, EMA lists]
+    D[openFDA API]
+  end
+
+  subgraph Pipeline["Pipeline (Python + DuckDB, batch)"]
+    F[fetch] --> P[parse to bronze]
+    P --> N[normalise + dedup to silver]
+    N --> G[aggregate to gold]
+    G --> S[statistics]
+    S --> E[emerging + flags]
+    E --> V[validate]
+    V --> U[publish]
+  end
+
+  A --> F
+  B --> N
+  C --> E
+  D -. count cross-check .-> V
+
+  U --> H[(Data host: Parquet + JSON shards)]
+  U --> R[(Dataset release with DOI)]
+  H --> W[Static site: Astro]
+  W --> X[Browser: charts, tables, optional DuckDB-WASM]
+```
+
+## Pipeline stages
+
+One Python package with a command per stage. Each stage reads the previous
+layer, writes the next, and records a manifest.
+
+| Stage | Command | Input | Output | Key work |
+|---|---|---|---|---|
+| Fetch | `pvsignal fetch` | FDA listing page | `raw/*.zip`, `raw/manifest.json` | Discover quarters, resumable parallel download, SHA-256 |
+| Parse | `pvsignal parse` | zips | `bronze/<quarter>/*.parquet` | Stream from zip, tolerant `$`-delimited reader, both schemas, quarantine file |
+| Map drugs | `pvsignal map-drugs` | distinct drug strings | `reference/drug_map.parquet` | Staged matching, cached RxNav calls |
+| Clean | `pvsignal clean` | bronze, drug map | `silver/*.parquet` | Deduplication, derived fields |
+| Aggregate | `pvsignal aggregate` | silver | `gold/pair_counts`, marginals, cube | Distinct-case counts by ingredient, term, first-received quarter |
+| Statistics | `pvsignal stats` | gold counts | `gold/signals`, `gold/signal_history` | PRR, ROR, IC, EBGM; sensitivity variants |
+| Emerging | `pvsignal emerging` | history, OnSIDES, EMA lists | `gold/emerging` | Emerging rule, flags |
+| Validate | `pvsignal validate` | gold, reference sets | `gold/validation.json` | Reconciliation, benchmarks, lead time |
+| Publish | `pvsignal publish` | gold | `publish/` | Site shards, search index, public Parquet, manifest |
+| All | `pvsignal build` | | | Runs the stages whose inputs changed |
+
+Design rules:
+
+- **Stages are idempotent and skip when inputs are unchanged.** Each stage
+  hashes its inputs and its own code version; bronze for a past quarter is
+  never rebuilt unless the parser changes.
+- **Heavy lifting is SQL in DuckDB**, out of core over Parquet. Python holds
+  the statistics, the drug matcher and the orchestration.
+- **History is stored as counts, statistics are derived.** IC is closed-form,
+  so a pair's whole IC history can be recomputed from four small series:
+  `a(t)`, drug total `(t)`, event total `(t)`, `N(t)`. The pipeline does this
+  vectorised in NumPy for the emerging rule; the browser does the same for
+  charts. Only flagged pairs get a stored EBGM history.
+- **The run manifest is the audit trail**: git commit, every input file with
+  its hash, row counts in and out of every stage, rows changed by every
+  cleaning rule, drug mapping coverage, EBGM hyperparameters and convergence,
+  timings. The methods page is generated from it.
+- **No randomness.** Outputs are sorted and byte-stable so two runs on the
+  same inputs can be diffed.
+
+## Published artefacts
+
+| Artefact | Shape | Consumer |
+|---|---|---|
+| `manifest.json` | Data version, quarter, counts, hyperparameters | Site footer, methods page |
+| `search.json` | Ingredients, brand synonyms, terms with case counts | Search box |
+| `emerging.json` | Current emerging and recent-change pairs with flags | Home page feed |
+| `drugs/<bucket>.json` | Per ingredient: totals, top signals, series | Drug pages |
+| `events/<bucket>.json` | Per term: totals, top drugs | Event pages |
+| `signals.parquet` | Every pair with `a >= 3`: counts, four measures, intervals, flags; sorted by ingredient, term | Pair pages (point reads by HTTP range), downloads, workbench |
+| `history.parquet` | Sparse `a(t)` per pair, plus marginal series | Pair page charts |
+| `cube.parquet` (M8) | Counts by ingredient, term, year, sex, age band | In-browser cohort queries |
+| `validation.json` | Benchmark results | Validation page |
+
+Shards are bucketed by a hash prefix rather than one file per drug, to stay
+well under static hosts' file-count limits.
+
+## Repository layout
+
+```
+pipeline/
+  src/pvsignal/
+    cli.py  config.py  manifest.py  runner.py
+    fetch.py  parse/  drugs/  clean/  aggregate.py
+    stats/        # prr.py ror.py ic.py gps.py fdr.py  (pure functions on arrays)
+    emerging.py  validate/  publish.py
+    sql/          # one .sql file per transform
+  tests/          # unit, property, golden fixtures, tiny synthetic quarters
+web/              # Astro site
+reference/        # committed: drug_map, alias tables, event groups, benchmark sets
+docs/
+data/             # gitignored: raw, bronze, silver, gold, publish
+.github/workflows/
+```
+
+`stats/` has no I/O and no DuckDB import. It takes arrays and returns arrays,
+so it can be tested in isolation and, later, published as a small library.
+
+## Tech stack
+
+### Pipeline
+
+| Concern | Choice | Why | Rejected |
+|---|---|---|---|
+| Language | Python 3.12 | Installed; SciPy has every special function needed | R: the PV community's language, but weaker for the engineering half |
+| Environment | uv (0.12 installed) | Fast, lockfile, one tool | pip + venv, Poetry |
+| Engine | DuckDB | 80M-row joins and distinct counts on a laptop, out of core, reads and writes Parquet natively | Postgres (a server for a batch job), Spark (wrong scale), pandas (memory) |
+| Storage | Parquet with zstd | Columnar, typed, readable from the browser | CSV, SQLite |
+| Numerics | NumPy, SciPy (`special`, `optimize`, `stats`) | `gammaln`, `digamma`, `gammaincinv`, L-BFGS-B | Stan/PyMC: MGPS is an empirical Bayes fit, not MCMC |
+| CLI | Typer | Typed commands with little code | argparse, Click |
+| Config and manifests | Pydantic | Validated, serialisable | dataclasses |
+| HTTP | httpx | Resume, retries, HTTP/2 | requests |
+| Orchestration | Small in-repo stage runner with input hashing | Nine stages, one machine, four runs a year | Airflow, Dagster, Prefect; dbt-duckdb (the per-quarter loops and Python statistics fit it poorly) |
+| Data checks | SQL assertions run by the validate stage | Readable, no framework | Great Expectations |
+| Tests | pytest, Hypothesis | Property tests suit the statistics | |
+| Quality | ruff, pyright | | |
+
+### Explorer
+
+| Concern | Choice | Why | Rejected |
+|---|---|---|---|
+| Framework | Astro, static output, TypeScript | Already used for the portfolio; ships almost no JavaScript by default | Next.js (server features unused), Streamlit or Dash (need a server, look like notebooks) |
+| Interactive parts | Svelte islands | Sortable, filterable tables of thousands of rows are painful in vanilla TS | React (heavier), vanilla (more code) |
+| Charts | Observable Plot, D3 where Plot runs out | Concise, statistical marks (intervals, rules, facets) built in | Chart.js, Recharts, Plotly (weight) |
+| Styling | Plain CSS with design tokens | Same approach as the portfolio | Tailwind |
+| Point reads of Parquet | hyparquet (pure JS, HTTP range) | Kilobytes, no WASM, enough for "fetch this pair's rows" | DuckDB-WASM on every page (megabytes) |
+| Ad hoc queries (M8) | DuckDB-WASM, lazy-loaded on the workbench page only | Real SQL over the cube with no server | A backend |
+| Search | Prebuilt JSON index, client-side matching | About 25k entries; no service needed | Algolia, Pagefind (built for prose) |
+| Tests | Playwright, axe, Lighthouse CI | Same gates as the portfolio | |
+
+### Hosting and automation
+
+| Concern | Choice | Why | Fallback |
+|---|---|---|---|
+| Site | Vercel Hobby | Account exists; static deploys are instant | Cloudflare Pages |
+| Data files | Hugging Face dataset repository (public) | Free, large files, CORS and range requests, and the dataset page is itself a portfolio artefact | Cloudflare R2; a GitHub Pages data repository |
+| Citable release | Zenodo, one DOI per quarterly release | A dataset with a DOI can be cited | GitHub Releases |
+| CI | GitHub Actions: lint, types, tests on synthetic quarters, site build | | |
+| Quarterly build | **Version 1: `pvsignal build` on the laptop, then publish.** A weekly workflow only checks whether a new quarter is posted and opens an issue | The repository is private (D13): small runners and a shared minute budget | Full build in CI once the repository is public |
+
+One thing here is unverified and is an M0 spike, not an assumption: that the
+data host serves range requests with CORS to a browser on the site's origin.
+Whether a full build fits a CI runner's disk matters only once the build moves
+to CI (bronze plus silver is estimated at 9 GB against about 14 GB free).
+
+## Performance targets
+
+| Thing | Target |
+|---|---|
+| Full rebuild from cached zips, laptop | under 60 minutes |
+| Incremental quarterly build | under 20 minutes |
+| Site first load (home) | under 150 KB JavaScript, Lighthouse performance 95+ |
+| Drug or event page data | one JSON fetch under 300 KB |
+| Pair page | under 1 s to chart on a normal connection |
+
+## A measured risk: download speed
+
+On 2026-12-13 the FDA's file server delivered the 60 MB 2026 Q3 zip at about
+40 KB/s from this machine. At that rate the full 5 GB history takes over a day
+on one connection. The fetch stage therefore must be resumable, checksum each
+file, and download several quarters in parallel; the first full fetch is an
+overnight job. If the server throttles per address rather than per connection,
+the fallback is to fetch in CI, where bandwidth is different, and pull bronze
+Parquet down from the data host.

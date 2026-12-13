@@ -1,0 +1,191 @@
+# 03. Statistics
+
+This is the part a pharmacovigilance reader will check line by line. Every
+formula here is implemented once, in one module, and tested against published
+values and an independent implementation (see `06-validation.md`).
+
+## Unit of analysis
+
+A **case**: one deduplicated safety report. A case counts once for a
+drug-event pair no matter how many times the drug or the event is listed in it.
+
+- Drug: RxNorm ingredient.
+- Event: MedDRA Preferred Term.
+- Primary analysis counts a drug when its role is **suspect** (primary suspect
+  PS or secondary suspect SS).
+
+## The 2x2 table
+
+For drug *i* and event *j* among *N* cases:
+
+|  | Event *j* | Not event *j* |
+|---|---|---|
+| Drug *i* | a | b |
+| Not drug *i* | c | d |
+
+Expected count under independence: `E = (a+b)(a+c) / N`.
+
+Only cells with `a >= 1` are materialised. `b`, `c`, `d` come from the drug
+total, the event total and `N`, so the full table is never enumerated.
+
+## The four measures
+
+All four are computed for every pair. They are shown side by side because
+practitioners differ on which they trust, and agreement between them is itself
+information.
+
+### PRR, proportional reporting ratio
+`PRR = [a/(a+b)] / [c/(c+d)]`,
+`SE(ln PRR) = sqrt(1/a - 1/(a+b) + 1/c - 1/(c+d))`.
+Signal by the Evans (2001) criteria: `PRR >= 2`, chi-square (Yates) `>= 4`,
+`a >= 3`.
+
+### ROR, reporting odds ratio
+`ROR = ad / bc`, `SE(ln ROR) = sqrt(1/a + 1/b + 1/c + 1/d)`.
+Signal: lower bound of the 95 % interval above 1, `a >= 3`.
+
+### IC, information component (BCPNN)
+The Uppsala Monitoring Centre measure, in the Noren (2013) shrinkage form:
+`IC = log2((a + 0.5) / (E + 0.5))`.
+The credibility interval comes from the posterior
+`lambda ~ Gamma(shape = a + 0.5, rate = E + 0.5)`:
+`IC025 = log2(q_0.025)`, `IC975 = log2(q_0.975)`.
+Signal: `IC025 > 0`.
+
+### EBGM, empirical Bayes geometric mean (MGPS)
+DuMouchel's Gamma-Poisson Shrinker, the method the FDA itself uses.
+
+- Model: `a ~ Poisson(lambda * E)`, with prior
+  `lambda ~ p * Gamma(a1, b1) + (1-p) * Gamma(a2, b2)`.
+- The five hyperparameters are fitted once per run by maximum likelihood on
+  the marginal distribution of all cells, which is a mixture of two negative
+  binomials. Two details matter and are easy to get wrong:
+  - cells with `a = 0` are not in the data, so the likelihood is the
+    **zero-truncated** one;
+  - with millions of cells the fit uses **data squashing**: identical or
+    near-identical `(a, E)` cells are binned and weighted.
+- Posterior for a cell is a two-component gamma mixture with updated weight
+  `Q`. Then
+  `EBGM = exp( Q*(digamma(a1+a) - ln(b1+E)) + (1-Q)*(digamma(a2+a) - ln(b2+E)) )`.
+- `EB05` and `EB95` are the 5th and 95th percentiles of the posterior
+  mixture, found numerically.
+- Signal: `EB05 >= 2` (the Szarfman 2002 convention).
+
+Fitted hyperparameters, the optimiser's convergence status and the number of
+cells are written into the run manifest and shown on the methods page.
+
+### The primary signal definition
+One rule decides what the site calls a signal, fixed in advance:
+
+> **`IC025 > 0` and `a >= 3`.**
+
+IC is chosen as primary because it is closed-form (no optimiser between the
+data and the answer), shrinks small counts, and is the WHO standard. EB05,
+ROR and PRR flags are shown beside it. A pair flagged by all four is marked
+"concordant".
+
+## Multiple comparisons
+
+Roughly two million pairs are tested. Frequentist thresholds alone would flag
+tens of thousands by chance. The response has three parts:
+
+1. The primary and the FDA measures are **shrinkage estimators**: a cell with
+   3 cases against 0.1 expected is pulled hard toward 1, so rare-count noise
+   does not flag.
+2. For ROR, a Benjamini-Hochberg q-value is computed across all pairs and
+   shown, so a reader can apply a false discovery rate if they prefer one.
+3. The validation benchmark gives the measured false positive rate against
+   known negative controls. That number, not a theoretical one, is what the
+   site reports.
+
+## Time: how a signal's history is built
+
+For each quarter end *t*, the 2x2 table is rebuilt from all cases first
+received on or before *t*, and the measures are recomputed. This gives every
+pair a series of `(quarter, a, E, IC, IC025, IC975, EBGM, EB05)`.
+
+To keep history honest, cases are assigned to the quarter the FDA **first
+received** them, and the as-of table for quarter *t* uses the newest case
+version available at *t*, as far as the quarterly files allow. The limitation
+(deleted cases are only known from 2019 on, and old versions are not always
+recoverable) is stated on the methods page.
+
+EBGM hyperparameters are refitted per quarter only for the benchmark run; the
+routine quarterly build fits them once on the latest data. IC needs no fit.
+
+## "Emerging": the definition
+
+A pair is **emerging** in quarter *t* when all of these hold:
+
+1. It meets the primary signal definition at *t* and at *t-1* (two
+   consecutive quarters, to damp the repeated-testing problem).
+2. It did not meet the definition at any quarter before *t-4*.
+3. `a >= 5` at *t*.
+
+Each emerging pair then carries flags, shown separately and never folded into
+an opaque score:
+
+| Flag | Meaning | Source |
+|---|---|---|
+| Unlabelled | Event not found on the drug's US label | OnSIDES; openFDA label text as fallback |
+| Serious | Share of cases with death, life-threatening or hospitalisation outcome | `OUTC` |
+| IME / DME | Term is on EMA's important or designated medical event list | EMA lists |
+| Likely indication | The event term is also among the drug's most reported indications | `INDI` |
+| Litigation-heavy | High share of cases reported by lawyers | `occp_cod` |
+| Single-source | Most cases from one manufacturer or one quarter | `mfr_sndr`, dates |
+| Concordant | Flagged by all four measures | computed |
+
+The default feed ordering is: unlabelled first, then IME/DME, then `IC025`
+descending. "Likely indication" pairs are hidden by default and one click
+away.
+
+A second detector covers old drugs, whose cumulative totals hide a recent
+shift: the same measures computed on a **rolling eight-quarter window**. A pair
+flagged in the window but not cumulatively is listed as "recent change".
+
+## Known biases and what the project does about each
+
+| Bias | What it is | Handling |
+|---|---|---|
+| No denominator | Reports are not incidence | Stated on every page; no rates are ever shown |
+| Under-reporting, and it varies | Only a fraction of events are reported | Stated; disproportionality is relative and partly robust to it |
+| Notoriety | Reports surge after publicity or an FDA alert | Per-quarter report chart on each pair page; single-quarter concentration flag |
+| Weber effect | Reporting peaks in a drug's first years | Years since first report shown on the drug page |
+| Confounding by indication | The disease, not the drug, causes the event | "Likely indication" flag; class comparator (below) |
+| Masking | A heavily reported drug hides others' signals for the same event | Documented; an unmasking sensitivity run is a stretch item |
+| Duplicates | Inflate `a` | Two-stage deduplication, with a sensitivity run |
+| Demographic confounding | Age and sex differ by drug | Stratified expected counts (below) |
+
+## Sensitivity analyses
+
+Each is a re-run of the same code with one switch changed. The pair page
+shows whether a signal survives each one.
+
+1. **Primary suspect only** (PS) instead of PS + SS.
+2. **All roles**, including concomitant drugs.
+3. **Health professional reports only.**
+4. **Without probable-duplicate removal.**
+5. **Stratified**: expected counts summed over age band x sex x report year
+   strata (the Mantel-Haenszel style adjustment DuMouchel describes).
+6. **Class comparator** (stretch): the background is other drugs in the same
+   ATC level 3 or 4 class rather than the whole database, which removes most
+   confounding by indication.
+
+## What is deliberately not done
+
+- No sequential probability ratio tests (MaxSPRT): they need exposure data.
+- No regression-based methods (LASSO, regression-adjusted GPS) in version 1.
+  They are the natural version 2 if the benchmark shows room to improve.
+- No drug-drug interaction signals in version 1 (the Omega shrinkage measure
+  is listed as a stretch item).
+
+## References to implement from
+
+- Evans, Waller, Davis (2001), PRR criteria.
+- van Puijenbroek et al. (2002), comparison of measures, ROR.
+- Bate et al. (1998) and Noren, Hopstadius, Bate (2013), IC and shrinkage.
+- DuMouchel (1999); DuMouchel and Pregibon (2001), GPS and MGPS, data
+  squashing.
+- Szarfman, Machado, O'Neill (2002), EB05 >= 2 at the FDA.
+- Harpaz et al. (2013), performance of these algorithms on FAERS.
+- Fusaroli et al. (2024), the READUS-PV reporting guideline.

@@ -1,0 +1,157 @@
+# 02. Data
+
+## Sources
+
+| Source | Used for | Access | Notes |
+|---|---|---|---|
+| **AEMS/FAERS quarterly ASCII extracts** (`fis.fda.gov/extensions/FPD-QDE-FAERS`) | Primary data, 2004 Q1 onward | Public zip per quarter, about 60 to 75 MB each | 91 quarters to 2026 Q3. Legacy AERS schema to 2012 Q3, FAERS schema after |
+| openFDA `drug/event` API | Cross-checking our counts | Public JSON, 240 requests/min without a key, 1,000/day; a free key raises the daily cap | Not the primary source: the bulk download is 1,799 files, about 115 GB zipped |
+| openFDA `drug/label` | Labelled-or-not fallback, approval context | Public JSON | Section text: `adverse_reactions`, `warnings_and_cautions`, `boxed_warning` |
+| RxNorm through the RxNav API | Drug name to ingredient | Public, no licence for the API | `approximateTerm` for fuzzy matching, `related?tty=IN` for the ingredient |
+| RxClass | ATC class per ingredient | Public API | Used for grouping and class-level comparators |
+| DiAna dictionary | Fallback for legacy free-text drug names | Open, published with the DiAna R package | Higher sensitivity than RxNorm alone on old records |
+| OnSIDES | Adverse events already on each drug's label | Open on GitHub and Hugging Face | 3.6M drug-event pairs from 47k labels. **Licence to confirm before use** |
+| EMA IME and DME lists | Flag medically serious event terms | Public spreadsheets from EMA | **Current version and reuse terms to confirm** |
+| Reference sets (OMOP, Harpaz 2014 time-indexed) | Validation | Published supplements | See `06-validation.md` |
+
+Why the ASCII extracts and not openFDA: the extracts are relational, about 5 GB
+in total against 115 GB, and carry `caseversion`, which deduplication needs.
+openFDA stays as an independent count to reconcile against.
+
+## The quarterly files
+
+Each zip holds seven `$`-delimited text files. FAERS-era columns that matter:
+
+| File | Grain | Columns used |
+|---|---|---|
+| `DEMO` | one row per report version | `primaryid`, `caseid`, `caseversion`, `fda_dt`, `init_fda_dt`, `event_dt`, `age`, `age_cod`, `sex`, `occp_cod`, `reporter_country`, `rept_cod`, `mfr_sndr` |
+| `DRUG` | one row per drug per report | `primaryid`, `drug_seq`, `role_cod` (PS, SS, C, I), `drugname`, `prod_ai`, `nda_num`, `route` |
+| `REAC` | one row per reaction per report | `primaryid`, `pt` (MedDRA Preferred Term) |
+| `OUTC` | outcomes | `outc_cod` (DE death, LT life-threatening, HO hospitalisation, DS disability, CA congenital anomaly, RI required intervention, OT other) |
+| `INDI` | indications | `indi_drug_seq`, `indi_pt` |
+| `THER` | therapy dates | `start_dt`, `end_dt` |
+| `RPSR` | report sources | `rpsr_cod` |
+
+Legacy AERS (2004 Q1 to 2012 Q3) keys on `ISR` and `CASE` instead of
+`primaryid` and `caseid`, has no `prod_ai`, and names several columns
+differently. Recent zips also ship a list of deleted case ids.
+
+Checked against the 2026 Q3 zip on 2026-12-13: the archive is `Readme.pdf`
+plus an `ASCII/` folder of files named like `DRUG26Q3.txt`, and the `REAC`
+and `DRUG` headers are unchanged after the AEMS move
+(`primaryid$caseid$pt$drug_rec_act`, and the 20-column `DRUG` header from
+`primaryid` to `dose_freq`). Two parser facts from that look: line endings
+differ between files in the same zip (`REAC` uses LF, `DRUG` uses CRLF), and
+rows end without a trailing delimiter. The other five files are from the
+published documentation and are confirmed in M0.
+
+## Cleaning rules
+
+Each rule is a named, tested function, and each reports how many rows it
+changed. Those counts go on the methods page.
+
+### 1. Schema harmonisation
+Legacy and FAERS files are read into one schema. Nothing is dropped at this
+stage; unparseable rows are written to a quarantine file with the reason.
+Known hazards: unescaped `$` and embedded line breaks in free-text fields,
+mixed encodings, and dates given as `YYYY`, `YYYYMM` or `YYYYMMDD`.
+
+### 2. Case deduplication, deterministic
+- FAERS era: keep one row per `caseid`, the highest `caseversion`; ties broken
+  by latest `fda_dt`, then highest `primaryid`.
+- Legacy era: keep the latest `ISR` per `CASE`.
+- A case appearing in both eras keeps its FAERS-era version.
+- Remove every case in any quarter's deleted list.
+
+### 3. Case deduplication, probable duplicates
+Different case ids can describe one patient (the manufacturer and the doctor
+both report). Rule: two cases are duplicates when they match on event date,
+age, sex, reporter country, the full set of drugs and the full set of
+reactions, and at least four of those fields are non-missing. Keep the most
+recent. This follows the approach of the published cleaned FAERS datasets
+(Banda 2016, Khaleel 2022); the exact field threshold is ours and is set in M2. The primary
+analysis applies it; a sensitivity run does not, and the difference is
+reported.
+
+### 4. Drug normalisation
+Target: RxNorm **ingredient** (RxCUI of type `IN`). Order of attempts:
+
+1. `prod_ai` (present from 2014 Q3), exact match to an RxNorm ingredient name.
+2. `drugname` exact match to a brand or ingredient name.
+3. Cleaned `drugname` (strip dose, form, salt, manufacturer, punctuation)
+   exact match.
+4. DiAna dictionary lookup.
+5. RxNav `approximateTerm`, accepted only above a score threshold set in M2
+   from a hand-checked sample.
+6. Otherwise unmapped, kept with its raw string.
+
+Combination products map to several ingredients and the case counts for each.
+Salts collapse to the base ingredient. Matching is done on the set of
+**distinct** strings (a few hundred thousand), never per row, and results are
+cached in a versioned mapping table that is committed, so a rebuild never
+depends on the API being up.
+
+Target for M2: at least 95 % of drug rows and 90 % of distinct cases with a
+suspect drug mapped. The unmapped remainder is listed publicly, most frequent
+first.
+
+### 5. Reaction terms
+`pt` values are MedDRA Preferred Terms and are kept as published. Normalise
+case and whitespace only. The MedDRA version differs by quarter and old terms
+are not recoded here (see the licence note below); a small, hand-maintained
+alias table covers renamed terms that affect the benchmarks.
+
+### 6. Derived fields
+Age in years and an age band (0-17, 18-44, 45-64, 65-74, 75+, unknown), sex,
+report year and quarter from `init_fda_dt` (the date the FDA first received the
+case, so a case stays in the quarter it first appeared), reporter type
+(health professional, consumer, lawyer, other), serious outcome flags.
+
+## The MedDRA licence constraint
+
+The Preferred Terms in the FDA's files are public and can be shown. The
+MedDRA **hierarchy** (System Organ Class, HLT, HLGT) and the Standardised
+MedDRA Queries are licensed by the MSSO and may not be redistributed. A free
+academic subscription exists, but it does not permit publishing the hierarchy
+on a public site.
+
+Decisions that follow:
+
+- The public site and published dataset are PT-level only.
+- Event grouping on the site uses sources that are free to publish: the EMA
+  IME/DME flags (pending the reuse check), and a small set of event groups
+  defined in this repository from cited papers for the benchmark outcomes
+  (acute liver injury, acute kidney injury, acute myocardial infarction,
+  gastrointestinal bleeding).
+- The pipeline accepts an optional local MedDRA directory. If present it
+  recodes old terms and adds SOC columns to **local** outputs only. Tests
+  enforce that no licensed column reaches a published artefact.
+
+## Data layers
+
+| Layer | Contents | Format | Size estimate |
+|---|---|---|---|
+| `raw/` | Zips as downloaded, with a manifest of URL, size, SHA-256, fetch date | zip | about 5 GB |
+| `bronze/` | One Parquet set per quarter, harmonised schema, nothing removed | Parquet, zstd | about 6 GB |
+| `silver/` | Deduplicated `cases`, `case_drugs`, `case_reactions`, `case_outcomes`, `case_indications`; `drug_map`, `ingredients`, `terms` | Parquet | about 3 GB |
+| `gold/` | `pair_counts` by quarter, marginals, `signals` (latest), `signal_history`, stratified `cube` | Parquet | under 1 GB |
+| `publish/` | What the site and the public dataset serve | Parquet and JSON | under 500 MB |
+
+Expected scale after deduplication: roughly 18 to 20 million cases, 70 to 90
+million drug rows, 60 to 70 million reaction rows, a few thousand ingredients
+with enough data to analyse, about 20 thousand Preferred Terms, and on the
+order of two million drug-event pairs with three or more cases. These are
+estimates; M1 and M2 replace them with measured numbers.
+
+## Licence and attribution of what we publish
+
+- FDA data is US government work in the public domain; openFDA asks for its
+  disclaimer to be shown. Both the FDA and openFDA disclaimers appear on the
+  site.
+- RxNorm ingredient names and RxCUIs are publishable (NLM, no restriction on
+  RxNorm-sourced content).
+- ATC codes belong to the WHO Collaborating Centre; show class names with
+  attribution, and confirm reuse terms in M0.
+- Our derived dataset is released under CC BY 4.0 if every input allows it.
+  OnSIDES is the one that may force a non-commercial clause; if so, the
+  labelled flag ships as a separate file under its own licence.
