@@ -207,3 +207,49 @@ def test_benchmark_counts_cases_once_per_group(silver: Path) -> None:
     (early,) = benchmark.group_counts(con, pairs, events, "narrow", "2020q4")
     # Only cases first received in 2020 Q1 (1, 3, 5): X in 1 and 3.
     assert (early["a"], early["n_drug"], early["n"]) == (2, 2, 3)
+
+
+def test_publish_end_to_end(silver: Path, tmp_path: Path) -> None:
+    import gzip
+    import json
+
+    from pvsignal import flags, history, publish
+
+    gold = tmp_path / "gold"
+    out = gold / "primary"
+    aggregate.build(silver, out, aggregate.PRIMARY)
+    signals.run(out)
+    history.build(silver, out, aggregate.PRIMARY)
+    lab = tmp_path / "labelled.parquet"
+    pq.write_table(pa.table({"drug_rxcui": ["1"], "event_key": ["nausea"],
+                             "sections": [["AR"]]}), lab)  # fmt: skip
+    flags.build(silver, out, lab, all_pairs=True)
+    pub = tmp_path / "publish"
+    m = publish.build(gold, silver, pub, tmp_path)
+
+    def load(p: Path) -> Any:
+        return json.loads(gzip.decompress(p.read_bytes()))
+
+    assert m["counts"]["drugs"] == 2 and m["counts"]["published_pairs"] == 0  # a < 3 here
+    assert m["quarters"][0] == "2004q1" and len(m["cases_cumulative"]) == len(m["quarters"])
+    x = load(pub / "drugs" / "drug-x.json.gz")
+    assert x["drug"] == "drug x" and x["rows"] == []
+    assert sum(x["per_quarter"]) == x["cases"]
+    events = load(pub / "search_events.json.gz")
+    assert {e[0] for e in events} >= {"Nausea", "Rash"}
+    nausea = load(pub / "events" / f"{publish.event_bucket('nausea')}.json.gz")
+    assert nausea["events"]["nausea"]["cases"] >= 1
+    assert (pub / "feed.json.gz").exists() and (pub / "validation.json").exists()
+    # The download holds the same scope as the site: pairs with a >= MIN_CASES.
+    sig = pq.read_table(pub / "parquet" / "signals.parquet")
+    assert sig.num_rows == m["counts"]["published_pairs"]
+    assert set(m["parquet_bytes"]) >= {"signals", "flags", "history", "series", "margins"}
+
+    # Same inputs, same bytes, for every file but the manifest (build date, timing).
+    def snapshot() -> dict[str, bytes]:
+        return {str(f.relative_to(pub)): f.read_bytes() for f in sorted(pub.rglob("*"))
+                if f.is_file() and f.name != "manifest.json"}  # fmt: skip
+
+    before = snapshot()
+    publish.build(gold, silver, pub, tmp_path)
+    assert snapshot() == before

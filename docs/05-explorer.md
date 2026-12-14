@@ -82,25 +82,37 @@ and recompute disproportionality in the browser.
 ## Visual direction
 
 Editorial and quiet rather than "dashboard": generous whitespace, one accent
-colour reserved for signals, a serif or humanist face for prose and a
-tabular-figure face for numbers. Light and dark themes. Charts follow one
-system (the `dataviz` skill's rules: validated palette, direct labelling,
-intervals always drawn). The design is done properly in M6, after there is
-real data to design around.
+colour reserved for signals, light and dark themes (a toggle that overrides
+the system setting). As built in M6:
+
+- One system sans throughout, numbers in tabular figures only where they align
+  in columns. The planned serif was dropped: the chart system keeps one face
+  for prose, figures and charts.
+- Accent blue `#257de0` light / `#338ced` dark (validated against both
+  surfaces), used only for signal marks; non-signal marks are grey. Text never
+  wears the data colour.
+- Charts: 2px lines, 4px rounded column ends, solid hairline grids, dashed
+  reference lines labelled with their name and value, hover tooltips and a
+  table view under every chart, one axis each.
+- Flags are text chips; amber only for the artefact flags, with the label
+  carrying the meaning.
 
 ## Accessibility and performance
 
 - Every chart has a table alternative and a text summary.
 - Colour is never the only carrier of meaning (flags are chips with text).
-- Keyboard-operable tables and search; WCAG AA contrast, checked in CI.
+- Keyboard-operable tables and search; WCAG AA contrast, checked with Lighthouse (accessibility 100 on every page type).
 - Static HTML for all content pages; data fetched after paint.
 
 ## Routing without twenty thousand pages
 
 Drug, event and pair pages are one template each, rendered client-side from
-the shard for that entity, with clean URLs handled by a rewrite rule. The few
-hundred most-reported drugs are additionally pre-rendered for link previews
-and search engines. This keeps the deployment small and the build fast.
+the shard for that entity, with clean URLs handled by a rewrite rule
+(`web/vercel.json`; the dev server and `scripts/serve-dist.mjs` apply the
+same rules). Pre-rendering the most-reported drugs for link previews was
+planned and is not done in M6. Measured on the built site (local server, no
+compression): Lighthouse 100/100/100/100 on the home page, 96/100/100/100 on
+a pair page, 98 to 99 performance on drug and event pages.
 
 ## Legal and ethical text shown on the site
 

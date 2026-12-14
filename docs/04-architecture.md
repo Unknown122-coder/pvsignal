@@ -92,20 +92,28 @@ Design rules:
 
 ## Published artefacts
 
+As built in M6 (`pipeline/src/pvsignal/publish.py`, `PUBLISH_VERSION` 1). All
+JSON is gzip-compressed and byte-stable (sorted keys, gzip mtime 0); the site
+decompresses it with `DecompressionStream`, so any static host works.
+
 | Artefact | Shape | Consumer |
 |---|---|---|
-| `manifest.json` | Data version, quarter, counts, hyperparameters | Site footer, methods page |
-| `search.json` | Ingredients, brand synonyms, terms with case counts | Search box |
-| `emerging.json` | Current emerging and recent-change pairs with flags | Home page feed |
-| `drugs/<bucket>.json` | Per ingredient: totals, top signals, series | Drug pages |
-| `events/<bucket>.json` | Per term: totals, top drugs | Event pages |
-| `signals.parquet` | Every pair with `a >= 3`: counts, four measures, intervals, flags; sorted by ingredient, term | Pair pages (point reads by HTTP range), downloads, workbench |
-| `history.parquet` | Sparse `a(t)` per pair, plus marginal series | Pair page charts |
-| `cube.parquet` (M8) | Counts by ingredient, term, year, sex, age band | In-browser cohort queries |
-| `validation.json` | Benchmark results | Validation page |
+| `manifest.json` | Data version, quarters, cumulative N(t), counts, prior, headline validation numbers, sizes | Every page (copied into `web/src/data` at publish) |
+| `search_drugs.json.gz`, `search_events.json.gz` | Ingredients with their most-reported product names; terms with case and signal counts | Search box |
+| `feed.json.gz`, `feed_rest.json.gz`, `feed_more.json.gz` | Default feed (first 300 rows, then the rest), then hidden emerging and recent-change pairs; each row has a 12-quarter IC025 sparkline | Home page feed |
+| `drugs/<slug>.json.gz` | One ingredient: per-quarter cases, names, every pair with `a >= 3` (counts, IC, EBGM, status and flag bits) | Drug page, pair page |
+| `pairs/<slug>/<b>.json.gz` | Pair detail by `fnv1a(event_key) % pair_buckets`: cumulative `a` change points (ever-signal pairs), sensitivity variants and flag detail | Pair page |
+| `events/<000-511>.json.gz` | Terms by `fnv1a(event_key) % 512`: per-quarter cases, every drug with `a >= 3` | Event page, pair page (event margin) |
+| `validation.json`, `methods.json` | Benchmarks, per-pair scores, lead times; the stage manifests | Validation and methods pages (built in, at build time) |
+| `parquet/signals.parquet` | Every pair with `a >= 3`: exact counts, the four measures (float32, 4 decimals) | Download, hand reproduction |
+| `parquet/{flags,history,series,margins,benchmark}.parquet` | Flags, signal history, cumulative `a` series, margins, benchmark scores | Download |
 
-Shards are bucketed by a hash prefix rather than one file per drug, to stay
-well under static hosts' file-count limits.
+PRR, ROR, chi-square and the expected count are not shipped in the JSON: the
+site computes them from `(a, n_drug, n_event, N)` (`web/src/lib/stats.ts`,
+tested against `stats.py` through `web/src/lib/stats.golden.json`). The IC
+history is recomputed in the browser from the cumulative series and margins.
+The 2026 Q3 publish is about 10,600 files and 195 MB of JSON, the largest file
+2.1 MB (`feed_more`), plus 169 MB of Parquet.
 
 ## Repository layout
 
@@ -153,12 +161,12 @@ so it can be tested in isolation and, later, published as a small library.
 |---|---|---|---|
 | Framework | Astro, static output, TypeScript | Already used for the portfolio; ships almost no JavaScript by default | Next.js (server features unused), Streamlit or Dash (need a server, look like notebooks) |
 | Interactive parts | Svelte islands | Sortable, filterable tables of thousands of rows are painful in vanilla TS | React (heavier), vanilla (more code) |
-| Charts | Observable Plot, D3 where Plot runs out | Concise, statistical marks (intervals, rules, facets) built in | Chart.js, Recharts, Plotly (weight) |
+| Charts | Hand-written SVG in Svelte (as built) | Five chart forms (columns, interval line, dot-and-whisker, sparkline, histogram) need a few hundred lines; the home page ships about 70 KB of JS | Observable Plot (planned; not needed), Chart.js, Recharts, Plotly (weight) |
 | Styling | Plain CSS with design tokens | Same approach as the portfolio | Tailwind |
-| Point reads of Parquet | hyparquet (pure JS, HTTP range) | Kilobytes, no WASM, enough for "fetch this pair's rows" | DuckDB-WASM on every page (megabytes) |
+| Point reads | Gzip JSON shards per drug, pair bucket and event bucket (as built) | One to three requests of a few hundred KB at most; no range requests, works on any host | hyparquet range reads (planned; JSON shards proved simpler), DuckDB-WASM on every page (megabytes) |
 | Ad hoc queries (M8) | DuckDB-WASM, lazy-loaded on the workbench page only | Real SQL over the cube with no server | A backend |
 | Search | Prebuilt JSON index, client-side matching | About 25k entries; no service needed | Algolia, Pagefind (built for prose) |
-| Tests | Playwright, axe, Lighthouse CI | Same gates as the portfolio | |
+| Tests | `node --test` (stats port, hashing), `astro check`, wording lint, Lighthouse run locally against `scripts/serve-dist.mjs` | The gates that matter at this size | |
 
 ### Hosting and automation
 

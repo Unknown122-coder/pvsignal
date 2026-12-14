@@ -1,0 +1,276 @@
+/* pvsignal design tokens. Quiet and editorial: one accent, reserved for signals.
+   Chart colours follow the dataviz reference palette (slot 1 blue, validated for
+   both surfaces); text never wears a data colour. */
+
+:root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --surface-2: #f3f3f3;
+  --ink: #191919;
+  --ink-2: #555555; /* secondary text; 7.4:1 on the page */
+  --ink-3: #6b6b6b; /* axis ticks, captions; 5.0:1 on the page */
+  --hairline: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.1);
+  --accent: #257de0; /* signal marks */
+  --accent-wash: rgba(37, 125, 224, 0.12);
+  --accent-ink: #1757ac; /* links and accent text; 7.0:1 on white */
+  --muted-mark: #9a9a9a; /* non-signal marks */
+  --chip: #eeeeee;
+  --chip-ink: #333333;
+  --warn-chip: #fff3d6;
+  --warn-ink: #6b4a00;
+  --focus: #1757ac;
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.6rem;
+  --step-3: 2.2rem;
+  --radius: 8px;
+  --measure: 68ch;
+  --wide: 76rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --surface-2: #222222;
+    --ink: #efefef;
+    --ink-2: #b4b4b4;
+    --ink-3: #9c9c9c;
+    --hairline: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.1);
+    --accent: #338ced;
+    --accent-wash: rgba(51, 140, 237, 0.16);
+    --accent-ink: #84b9f3;
+    --muted-mark: #6f6f6f;
+    --chip: #2a2a2a;
+    --chip-ink: #dddddd;
+    --warn-chip: #3a2e10;
+    --warn-ink: #f2d38a;
+    --focus: #84b9f3;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b;
+  --surface: #191919;
+  --surface-2: #222222;
+  --ink: #efefef;
+  --ink-2: #b4b4b4;
+  --ink-3: #9c9c9c;
+  --hairline: #303030;
+  --axis: #474747;
+  --border: rgba(255, 255, 255, 0.1);
+  --accent: #338ced;
+  --accent-wash: rgba(51, 140, 237, 0.16);
+  --accent-ink: #84b9f3;
+  --muted-mark: #6f6f6f;
+  --chip: #2a2a2a;
+  --chip-ink: #dddddd;
+  --warn-chip: #3a2e10;
+  --warn-ink: #f2d38a;
+  --focus: #84b9f3;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 var(--step-0) / 1.55 var(--font);
+}
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.5em;
+}
+h1 {
+  font-size: var(--step-3);
+}
+h2 {
+  font-size: var(--step-2);
+  margin-top: 2rem;
+}
+h3 {
+  font-size: var(--step-1);
+  margin-top: 1.5rem;
+}
+p {
+  margin: 0 0 1em;
+  max-width: var(--measure);
+}
+a {
+  color: var(--accent-ink);
+  text-underline-offset: 0.15em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+code,
+pre {
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+pre {
+  background: var(--surface-2);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  max-width: 100%;
+}
+small,
+.small {
+  font-size: var(--step--1);
+}
+.muted {
+  color: var(--ink-2);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.wrap {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* tables */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--step--1);
+}
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--hairline);
+  vertical-align: top;
+}
+th {
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+}
+td > a,
+td .small a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+}
+td.n,
+th.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+th button {
+  all: unset;
+  cursor: pointer;
+}
+th button:focus-visible {
+  outline: 2px solid var(--focus);
+}
+
+/* chips: flags carry text, never colour alone */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.chip {
+  display: inline-block;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--chip-ink);
+  white-space: nowrap;
+}
+.chip.warn {
+  background: var(--warn-chip);
+  color: var(--warn-ink);
+}
+.chip.signal {
+  background: var(--accent-wash);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+button.btn,
+a.btn {
+  font: inherit;
+  font-size: var(--step--1);
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+}
+button.btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+}
+.caveat {
+  border-left: 3px solid var(--axis);
+  padding: 0.25rem 0 0.25rem 1rem;
+  color: var(--ink-2);
+  max-width: var(--measure);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

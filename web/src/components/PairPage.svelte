@@ -1,0 +1,207 @@
+<script lang="ts">
+  import {
+    load, NotFound, pathParts, rowsOf, eventBucket, eventKey, drugUrl, eventUrl, fnv1a,
+    fromChangePoints, cumulative, S, F, has,
+    type DrugDoc, type DrugPair, type EventBucket, type PairDetail,
+  } from "../lib/data.ts";
+  import { pairChips } from "../lib/flags.ts";
+  import { fixed, n, pct, plainIC, quarter, ratio, STANDING_CAVEAT } from "../lib/format.ts";
+  import { ic, measures } from "../lib/stats.ts";
+  import Chips from "./Chips.svelte";
+  import History, { type Point } from "./History.svelte";
+
+  let { quarters, casesCumulative }: { quarters: string[]; casesCumulative: number[] } = $props();
+  const N = casesCumulative.at(-1)!;
+
+  let drug: DrugDoc | null = $state(null);
+  let row: DrugPair | null = $state(null);
+  let detail: PairDetail = $state({});
+  let eventPerQuarter: number[] | null = $state(null);
+  let error: string | null = $state(null);
+  let wanted = $state("");
+
+  $effect(() => {
+    const [, slug = "", ev = ""] = pathParts();
+    const key = eventKey(ev);
+    wanted = ev;
+    (async () => {
+      const d = await load<DrugDoc>(`drugs/${slug}.json.gz`);
+      drug = d;
+      const r = rowsOf<DrugPair>(d.columns, d.rows).find((x) => eventKey(x.event) === key);
+      if (!r) { error = "nopair"; return; }
+      row = r;
+      document.title = `${d.drug} and ${r.event} | pvsignal`;
+      const [bucket, events] = await Promise.all([
+        load<Record<string, PairDetail>>(`pairs/${slug}/${fnv1a(key) % d.pair_buckets}.json.gz`),
+        load<EventBucket>(`events/${eventBucket(key)}.json.gz`),
+      ]);
+      detail = bucket[key] ?? {};
+      eventPerQuarter = events.events[key]?.per_quarter ?? null;
+    })().catch((e) => (error = e instanceof NotFound ? "notfound" : String(e)));
+  });
+
+  const m = $derived(row && drug ? measures(row.a, drug.cases, row.n_event, N) : null);
+  const icHere = $derived(row && m ? ic(row.a, m.expected) : null);
+
+  const points: Point[] = $derived.by(() => {
+    if (!drug || !detail.history || !eventPerQuarter) return [];
+    const L = quarters.length;
+    const a = fromChangePoints(detail.history, L);
+    const nd = cumulative(drug.per_quarter), ne = cumulative(eventPerQuarter);
+    const out: Point[] = [];
+    // From the first quarter with a report of the pair: before it the interval says nothing.
+    const start = a.findIndex((x) => x > 0);
+    for (let i = Math.max(0, start); i < L; i++) {
+      if (nd[i]! === 0 || ne[i]! === 0) continue;
+      const e = (nd[i]! * ne[i]!) / casesCumulative[i]!;
+      const v = ic(a[i]!, e);
+      out.push({ q: quarters[i]!, a: a[i]!, e, est: v.est, lo: v.lo, hi: v.hi });
+    }
+    return out;
+  });
+
+  const VARIANTS: Record<string, string> = {
+    primary_suspect_only: "Primary suspect only",
+    health_professional: "Reports from health professionals only",
+    with_duplicates: "Probable duplicates kept",
+    stratified: "Expected count stratified by sex, age band and year",
+  };
+  const det = $derived((detail.detail ?? {}) as Record<string, string | number | null>);
+  const num = (k: string) => (typeof det[k] === "number" ? (det[k] as number) : null);
+  const signal = $derived(row ? has(row.status, S.signal) : false);
+</script>
+
+{#if error === "notfound"}
+  <h1>Not found</h1>
+  <p>No medicine has this address. Try the <a href="/">search</a>.</p>
+{:else if error === "nopair" && drug}
+  <p class="small muted crumbs"><a href="/">Signals</a> / <a href={drugUrl(drug.slug)}>{drug.drug}</a></p>
+  <h1>{drug.drug} and {wanted}</h1>
+  <p>This event has fewer than three reports with {drug.drug}, or none, so no statistics are published for it.
+    See <a href={drugUrl(drug.slug)}>all events reported with {drug.drug}</a>.</p>
+{:else if error}
+  <h1>Could not load this pair</h1>
+  <p>The data files did not load ({error}). Please try again later.</p>
+{:else if !drug || !row || !m || !icHere}
+  <p class="muted" aria-live="polite">Loading…</p>
+{:else}
+  <p class="small muted crumbs"><a href="/">Signals</a> / <a href={drugUrl(drug.slug)}>{drug.drug}</a> /
+    <a href={eventUrl(row.event)}>{row.event}</a></p>
+  <h1>{row.event} reported with {drug.drug}</h1>
+  <Chips chips={pairChips(row.status, row.flags)} />
+
+  <p class="verdict">
+    {#if signal}<strong>A signal.</strong>{:else}<strong>Not a signal.</strong>{/if}
+    {plainIC(row.ic, row.ic025)}
+    {n(row.a)} reports name both, against {fixed(m.expected, 1)} expected if {drug.drug} were reported with this
+    event as often as all other medicines are.
+  </p>
+  <p class="caveat small">{STANDING_CAVEAT}</p>
+
+  <div class="tiles">
+    <div class="tile"><div class="label">Reports with both</div><div class="value">{n(row.a)}</div></div>
+    <div class="tile"><div class="label">Expected</div><div class="value">{fixed(m.expected, 1)}</div></div>
+    <div class="tile"><div class="label">IC025 (signal if above 0)</div><div class="value">{fixed(row.ic025)}</div></div>
+    <div class="tile"><div class="label">EB05 (FDA convention: 2 or more)</div><div class="value">{ratio(row.eb05)}</div></div>
+  </div>
+
+  <h2>The four measures</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Measure</th><th scope="col" class="n">Estimate</th><th scope="col" class="n">95% interval</th>
+        <th scope="col">Threshold</th><th scope="col">Met</th></tr></thead>
+      <tbody>
+        <tr><td><strong>IC</strong> (primary; WHO, shrunk)</td><td class="n">{fixed(row.ic)}</td><td class="n">{fixed(row.ic025)} to {fixed(row.ic975)}</td>
+          <td>IC025 &gt; 0 and 3+ reports</td><td>{has(row.status, S.signal) ? "Yes" : "No"}</td></tr>
+        <tr><td><strong>EBGM</strong> (FDA, MGPS)</td><td class="n">{ratio(row.ebgm)}</td><td class="n">{ratio(row.eb05)} to {ratio(row.eb95)} <span class="small muted">(90%)</span></td>
+          <td>EB05 ≥ 2</td><td>{has(row.status, S.eb) ? "Yes" : "No"}</td></tr>
+        <tr><td><strong>PRR</strong></td><td class="n">{ratio(m.prr.est)}</td><td class="n">{ratio(m.prr.lo)} to {ratio(m.prr.hi)}</td>
+          <td>PRR ≥ 2, χ² ≥ 4 (here {m.chi2 >= 100 ? n(Math.round(m.chi2)) : fixed(m.chi2, 1)}), 3+ reports</td><td>{has(row.status, S.prr) ? "Yes" : "No"}</td></tr>
+        <tr><td><strong>ROR</strong></td><td class="n">{ratio(m.ror.est)}</td><td class="n">{ratio(m.ror.lo)} to {ratio(m.ror.hi)}</td>
+          <td>Lower bound &gt; 1, 3+ reports</td><td>{has(row.status, S.ror) ? "Yes" : "No"}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted">IC and EBGM are shrinkage estimates: few reports pull them toward no difference. PRR and ROR are
+    computed in your browser from the counts below; IC is published and checked here against a recomputation
+    ({fixed(icHere.est, 3)}, interval {fixed(icHere.lo, 3)} to {fixed(icHere.hi, 3)}).</p>
+
+  <details class="work">
+    <summary>Reproduce these numbers</summary>
+    <p>All reports after cleaning that name a suspect medicine and an event: N = {n(N)}. The 2×2 table:</p>
+    <div class="table-wrap narrow-table">
+      <table>
+        <thead><tr><th scope="col"></th><th scope="col" class="n">{row.event}</th><th scope="col" class="n">Other events</th><th scope="col" class="n">Total</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">{drug.drug}</th><td class="n">a = {n(m.table.a)}</td><td class="n">b = {n(m.table.b)}</td><td class="n">{n(drug.cases)}</td></tr>
+          <tr><th scope="row">Other medicines</th><td class="n">c = {n(m.table.c)}</td><td class="n">d = {n(m.table.d)}</td><td class="n">{n(N - drug.cases)}</td></tr>
+          <tr><th scope="row">Total</th><td class="n">{n(row.n_event)}</td><td class="n">{n(N - row.n_event)}</td><td class="n">{n(N)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre>E    = (a+b)(a+c) / N = {n(drug.cases)} × {n(row.n_event)} / {n(N)} = {fixed(m.expected, 3)}
+IC   = log2((a + 0.5) / (E + 0.5)) = log2({fixed(row.a + 0.5, 1)} / {fixed(m.expected + 0.5, 3)}) = {fixed(icHere.est, 3)}
+IC025, IC975 = log2(Gamma(shape a+0.5, rate E+0.5) quantiles 0.025, 0.975) = {fixed(icHere.lo, 3)}, {fixed(icHere.hi, 3)}
+PRR  = [a/(a+b)] / [c/(c+d)] = {ratio(m.prr.est)}
+ROR  = ad / bc = {ratio(m.ror.est)}</pre>
+    <p class="small muted">A table with a zero cell gets 0.5 added to every cell before PRR and ROR (Haldane–Anscombe).
+      EBGM needs the fitted prior shown on the <a href="/methods#mgps">methods page</a>. The same counts are in the
+      published Parquet files (<a href="/data">data</a>).</p>
+  </details>
+
+  <h2>History</h2>
+  {#if points.length}
+    <History {points} firstSignal={row.first_signal_quarter} />
+  {:else if !has(row.status, S.ever)}
+    <p class="muted">This pair has never been a signal, so its quarterly history is not published.</p>
+  {:else}
+    <p class="muted">Loading the history…</p>
+  {/if}
+
+  {#if detail.variants}
+    <h2>Does it hold up?</h2>
+    <p class="small muted">The same IC rule on differently built data. A signal that disappears under one of these depends on that choice.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Analysis</th><th scope="col" class="n">Reports</th><th scope="col" class="n">IC025</th><th scope="col">Signal</th></tr></thead>
+        <tbody>
+          <tr><td>Primary: all suspect medicines, duplicates removed</td><td class="n">{n(row.a)}</td><td class="n">{fixed(row.ic025)}</td><td>{signal ? "Yes" : "No"}</td></tr>
+          {#each Object.entries(VARIANTS) as [k, label] (k)}
+            {@const v = detail.variants[k]}
+            <tr><td>{label}</td><td class="n">{v ? n(v[0]) : "0"}</td><td class="n">{v ? fixed(v[1]) : "–"}</td><td>{v?.[2] ? "Yes" : "No"}</td></tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+  {/if}
+
+  {#if detail.detail}
+    <h2>About these reports</h2>
+    <dl class="facts">
+      <dt>Serious outcome</dt><dd>{pct(num("serious_share"))} of reports (death {pct(num("death_share"))})</dd>
+      <dt>On the US label</dt><dd>{has(row.flags, F.label_known) ? (has(row.flags, F.on_label) ? `Yes${det["label_sections"] ? `, in ${det["label_sections"]}` : ""}` : "Not found (OnSIDES)") : "No US label in OnSIDES"}</dd>
+      <dt>Given for this event</dt><dd>{pct(num("indication_share"))} of reports with a stated reason{#if det["related_indication"]}; related indication “{det["related_indication"]}” in {pct(num("related_indication_share"))}{/if}</dd>
+      <dt>Largest sender</dt><dd>{det["top_sender"] ?? "–"}, {pct(num("top_sender_share"))} of these reports</dd>
+      <dt>Reported by lawyers</dt><dd>{pct(num("litigation_share"))}</dd>
+      <dt>Busiest quarter</dt><dd>{pct(num("peak_quarter_share"))} of reports</dd>
+      <dt>Pregnancy reports</dt><dd>{pct(num("pregnancy_share"))}</dd>
+      {#if det["co_drug"]}<dt>Also named</dt><dd>{det["co_drug"]}, in {pct(num("co_reported_share"))} of reports</dd>{/if}
+      {#if det["emerging_first_quarter"]}<dt>Emerging since</dt><dd>{quarter(det["emerging_first_quarter"] as string)}</dd>{/if}
+    </dl>
+  {/if}
+{/if}
+
+<style>
+  .crumbs { margin-bottom: 0.25rem; }
+  .verdict { font-size: 1.1rem; margin-top: 0.75rem; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; margin: 1.25rem 0; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.9rem 1rem; }
+  .tile .label { font-size: var(--step--1); color: var(--ink-2); }
+  .tile .value { font-size: 1.75rem; font-weight: 600; }
+  .work { margin-top: 1rem; }
+  .work summary { cursor: pointer; font-weight: 600; }
+  .narrow-table { max-width: 40rem; margin-bottom: 1rem; }
+  .facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1.25rem; max-width: 50rem; }
+  .facts dt { color: var(--ink-2); }
+  .facts dd { margin: 0; }
+</style>

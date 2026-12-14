@@ -1,0 +1,43 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="About" description="What pvsignal is, who it is for, and what it is not.">
+  <article>
+    <h1>About</h1>
+    <p class="lede">
+      pvsignal is an independent, open project that applies the standard methods of pharmacovigilance signal
+      detection to the FDA's public adverse event reports and shows every step.
+    </p>
+    <h2>What a signal is, and is not</h2>
+    <p>
+      When doctors, patients or manufacturers suspect a medicine has harmed someone, they can report it to the FDA.
+      A <strong>signal</strong> here means one adverse event is reported with one medicine more often than with all
+      other medicines, by more than chance would explain. Drug safety teams use exactly this kind of screen to decide
+      what to investigate.
+    </p>
+    <p>
+      It is a reason to look, not a finding. Reports are unverified; people report what they suspect, more so after
+      news coverage; the illness being treated can produce the event; and the number of people taking each medicine
+      is unknown, so nothing here tells you how often an event happens. Many signals are already well known and on
+      the label, and some are artefacts, which the flags try to point out.
+    </p>
+    <h2>Not medical advice</h2>
+    <p>
+      Do not start, stop or change any medicine because of this site. If you are worried about a medicine you take,
+      talk to your doctor or pharmacist. To report a side effect in the US, use
+      <a href="https://www.fda.gov/safety/medwatch-fda-safety-information-and-adverse-event-reporting-program">FDA MedWatch</a>.
+    </p>
+    <h2>Who made it</h2>
+    <p>
+      A portfolio project by an independent developer, not affiliated with or endorsed by the FDA, the EMA or any
+      manufacturer. The <a href="/methods">methods</a> and <a href="/validation">validation</a> pages say exactly
+      what was done and how well it works. Corrections are welcome.
+    </p>
+  </article>
+</Base>
+
+<style>
+  article { max-width: 46rem; }
+  .lede { font-size: 1.1rem; color: var(--ink-2); }
+</style>

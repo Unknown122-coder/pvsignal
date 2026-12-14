@@ -256,6 +256,29 @@ def flags() -> None:
 
 
 @app.command()
+def publish() -> None:
+    """Gold to the explorer's static files in data/publish/ (needs flags and benchmark)."""
+    import shutil
+
+    from pvsignal import publish as pb
+    from pvsignal.config import REPO_ROOT, gold_dir, silver_dir
+
+    out = data_dir() / "publish"
+    m = pb.build(gold_dir(), silver_dir(), out, REPO_ROOT)
+    # The site renders its static pages (home counts, methods, validation) from these.
+    site = REPO_ROOT / "web" / "src" / "data"
+    site.mkdir(parents=True, exist_ok=True)
+    for name in ("manifest.json", "methods.json", "validation.json"):
+        shutil.copyfile(out / name, site / name)
+    for k, v in m["counts"].items():
+        typer.echo(f"{k:16} {v:>12,}")
+    for k, v in m["sizes_bytes"].items():
+        typer.echo(f"{k:8} {v['files']:>5} files  {v['total'] / 1e6:8.1f} MB  "
+                   f"max {v['max'] / 1e3:8.1f} KB")  # fmt: skip
+    typer.echo(f"done in {m['seconds']}s -> {out}")
+
+
+@app.command()
 def onsides() -> None:
     """Download OnSIDES (data CC BY 4.0) and write reference/onsides_us_labelled.parquet."""
     import urllib.request

@@ -1,0 +1,231 @@
+---
+import Base from "../layouts/Base.astro";
+import validation from "../data/validation.json";
+
+type Result = { auc: number; ci95: number[]; sensitivity?: number; specificity?: number };
+type Block = { positive: number; negative: number; scored: number; as_of: string; results: Record<string, Result>;
+  drugs_unmapped: string[]; lead_time?: Record<string, any> };
+const V = validation.variants as unknown as Record<string, Record<string, Block>>;
+const primary = V["primary"]!;
+const omop = primary["omop/narrow"]!;
+const harpaz = primary["harpaz2014/narrow"]!;
+const lead = harpaz.lead_time!["ic025"] as {
+  distribution: Record<string, number>; flagged_before_label_change: number; flagged_ever: number;
+  lead_quartiles: number[]; median_lead_quarters: number; never_flagged: string[]; share_before: number;
+};
+const leadPositives = harpaz.lead_time!["positives"] as number;
+
+const MEASURES: [string, string][] = [
+  ["ic025", "IC025 (primary)"], ["ic", "IC"], ["eb05", "EB05"], ["ebgm", "EBGM"],
+  ["prr_lower", "PRR, lower 95%"], ["prr", "PRR"], ["ror_lower", "ROR, lower 95%"], ["ror", "ROR"],
+];
+const VARIANTS: [string, string][] = [
+  ["primary", "Primary: suspect medicines, duplicates removed"],
+  ["primary_suspect_only", "Primary suspect only"],
+  ["health_professional", "Health professionals' reports only"],
+  ["with_duplicates", "Probable duplicates kept"],
+  ["all_roles", "All roles, concomitant medicines included"],
+];
+const f2 = (x: number | undefined) => (x == null ? "–" : x.toFixed(2));
+const p0 = (x: number | undefined) => (x == null ? "–" : `${Math.round(x * 100)}%`);
+
+// AUC dot-and-interval chart (one series, one axis, 0.5 = chance as the reference line).
+const W = 720, rowH = 30, top = 8, left = 150, right = 24, H = top + MEASURES.length * rowH + 30;
+const lo = 0.5, hi = 1;
+const ax = (v: number) => left + ((v - lo) / (hi - lo)) * (W - left - right);
+const aucTicks = [0.5, 0.6, 0.7, 0.8, 0.9, 1];
+
+// Lead-time histogram in 4-quarter bins (negative = signal after the label change).
+const leads = Object.entries(lead.distribution).flatMap(([k, c]) => Array(c).fill(Number(k)) as number[]);
+const binOf = (x: number) => Math.floor(x / 4) * 4;
+const bins = new Map<number, number>();
+for (let b = binOf(Math.min(...leads)); b <= binOf(Math.max(...leads)); b += 4) bins.set(b, 0);
+for (const x of leads) bins.set(binOf(x), (bins.get(binOf(x)) ?? 0) + 1);
+const binList = [...bins.entries()];
+const LW = 720, LH = 200, lm = { t: 10, r: 12, b: 30, l: 36 };
+const maxBin = Math.max(...binList.map(([, c]) => c));
+const lyTicks = Array.from({ length: maxBin + 1 }, (_, i) => i).filter((t) => t % (maxBin > 6 ? 2 : 1) === 0);
+const band = (LW - lm.l - lm.r) / binList.length;
+const bw = Math.min(24, band - 2);
+const lx = (i: number) => lm.l + i * band + (band - bw) / 2;
+const ly = (v: number) => lm.t + (1 - v / maxBin) * (LH - lm.t - lm.b);
+const zeroX = lm.l + binList.findIndex(([b]) => b === 0) * band - 1;
+function colPath(i: number, v: number) {
+  if (!v) return "";
+  const x0 = lx(i), y0 = ly(v), base = ly(0), r = Math.min(4, bw / 2);
+  return `M${x0},${base}V${y0 + r}Q${x0},${y0} ${x0 + r},${y0}H${x0 + bw - r}Q${x0 + bw},${y0} ${x0 + bw},${y0 + r}V${base}Z`;
+}
+const ltRows = (validation.lead_time_narrow as any[]).slice().sort((a, b) => (b.ic025_lead ?? -999) - (a.ic025_lead ?? -999));
+---
+
+<Base title="Validation" description="How well pvsignal's signals separate known adverse reactions from non-reactions, and how early they came before label changes.">
+  <article>
+    <h1>Validation</h1>
+    <p class="lede">
+      A signal detector is only worth its false alarms and its misses. Both are measured here against published
+      reference sets of drug–event pairs whose answer is known, using the same code and data as the rest of the site.
+    </p>
+
+    <h2 id="auc">Known reactions against known non-reactions</h2>
+    <p>
+      The <strong>OMOP reference set</strong> (Ryan et al. 2013) lists {omop.positive} drug–outcome pairs that are
+      established adverse reactions and {omop.negative} that are not, for 4 outcomes: acute liver injury, acute
+      kidney injury, acute myocardial infarction and upper gastrointestinal bleeding. Each outcome is matched to a
+      narrow group of Preferred Terms. The AUC is the chance that a random true reaction scores higher than a random
+      non-reaction: 0.5 is a coin toss, 1 is perfect. The interval is a 95% bootstrap interval.
+    </p>
+    <figure>
+      <figcaption class="small muted">AUC on the OMOP reference set ({omop.scored} pairs scored), by measure, with 95% interval.</figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="AUC by measure on the OMOP reference set; all eight measures between 0.82 and 0.83." class="chart">
+        {aucTicks.map((t) => (
+          <g>
+            <line x1={ax(t)} x2={ax(t)} y1={top} y2={H - 24} class="grid" />
+            <text x={ax(t)} y={H - 8} text-anchor="middle" class="tick">{t.toFixed(1)}</text>
+          </g>
+        ))}
+        <line x1={ax(0.5)} x2={ax(0.5)} y1={top} y2={H - 24} class="ref" />
+        {MEASURES.map(([k, label], i) => {
+          const r = omop.results[k]!;
+          const y = top + i * rowH + rowH / 2;
+          return (
+            <g>
+              <title>{`${label}: AUC ${f2(r.auc)} (${f2(r.ci95[0])} to ${f2(r.ci95[1])})`}</title>
+              <text x={left - 10} y={y} dy="0.32em" text-anchor="end" class="label">{label}</text>
+              <line x1={ax(r.ci95[0]!)} x2={ax(r.ci95[1]!)} y1={y} y2={y} class="whisker" />
+              <circle cx={ax(r.auc)} cy={y} r="5" class="dot" />
+              {i === 0 && <text x={ax(r.ci95[1]!) + 8} y={y} dy="0.32em" class="value">{f2(r.auc)}</text>}
+            </g>
+          );
+        })}
+        <text x={ax(0.5) + 6} y={top + 10} class="ref-label">0.5 = chance</text>
+      </svg>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Measure</th><th scope="col" class="n">AUC</th><th scope="col" class="n">95% interval</th>
+          <th scope="col" class="n">Sensitivity at its threshold</th><th scope="col" class="n">Specificity</th></tr></thead>
+        <tbody>
+          {MEASURES.map(([k, label]) => {
+            const r = omop.results[k]!;
+            return <tr><td>{label}</td><td class="n">{f2(r.auc)}</td><td class="n">{f2(r.ci95[0])} to {f2(r.ci95[1])}</td>
+              <td class="n">{p0(r.sensitivity)}</td><td class="n">{p0(r.specificity)}</td></tr>;
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">
+      Sensitivity and specificity are given for the four thresholded measures: the share of true reactions
+      that are signals, and the share of non-reactions that are not. At the site's own rule (IC025 &gt; 0, 3+ reports){" "}
+      {p0(omop.results["ic025"]!.sensitivity)} of known reactions are flagged and {p0(1 - omop.results["ic025"]!.specificity!)} of
+      non-reactions are false alarms. Published studies of these methods on FDA data report AUCs of about 0.7 to 0.8 on
+      this set (Harpaz et al. 2013). One OMOP drug (an enzyme mixture) has no RxNorm ingredient and is not scored.
+    </p>
+
+    <h2 id="sensitivity">Do the choices matter?</h2>
+    <p>IC025's AUC when the data is built differently. The second reference set is described below.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Analysis</th><th scope="col" class="n">OMOP, narrow</th><th scope="col" class="n">OMOP, broad</th>
+          <th scope="col" class="n">Harpaz, narrow</th><th scope="col" class="n">Harpaz, broad</th></tr></thead>
+        <tbody>
+          {VARIANTS.map(([k, label]) => (
+            <tr><td>{label}</td>
+              {["omop/narrow", "omop/broad", "harpaz2014/narrow", "harpaz2014/broad"].map((s) =>
+                <td class="n">{f2(V[k]?.[s]?.results["ic025"]?.auc)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">
+      Counting concomitant medicines lowers every AUC: a medicine taken alongside the real cause picks up its events.
+      That is why the primary analysis uses suspect medicines only. Restricting to the primary suspect scores highest
+      on OMOP but discards secondary suspects, so it is shown as a sensitivity analysis rather than adopted after
+      seeing the result.
+    </p>
+
+    <h2 id="lead">How early, before the label changed?</h2>
+    <p>
+      The <strong>time-indexed reference set</strong> of Harpaz et al. (2014) lists {harpaz.positive} adverse reactions
+      added to US labels in 2013 and {harpaz.negative} negative controls. Scored on the reports received by the end of
+      2012 (before any of those changes), IC025 reaches an AUC of {f2(harpaz.results["ic025"]!.auc)}{" "}
+      ({f2(harpaz.results["ic025"]!.ci95[0])} to {f2(harpaz.results["ic025"]!.ci95[1])}).
+    </p>
+    <p>
+      Replaying the history quarter by quarter, {lead.flagged_before_label_change} of the {leadPositives} label changes
+      ({p0(lead.share_before)}) were preceded by a signal here, a median of {lead.median_lead_quarters} quarters
+      (quartiles {Math.round(lead.lead_quartiles[0]!)} and {lead.lead_quartiles[2]}) before the change.
+      {lead.flagged_ever - lead.flagged_before_label_change} became signals only afterwards, and {lead.never_flagged.length} never have.
+      Many of the 2013 changes concern medicines on the market for years, so a long lead often means the label was
+      slow, not that the signal was fast.
+    </p>
+    <figure>
+      <figcaption class="small muted">Lead time from the first IC025 signal to the label change, in quarters, for the {lead.flagged_ever} label changes that became signals (4-quarter bins).</figcaption>
+      <svg viewBox={`0 0 ${LW} ${LH}`} width="100%" role="img" aria-label={`Lead time histogram: ${lead.flagged_before_label_change} signals before the label change, ${lead.flagged_ever - lead.flagged_before_label_change} after.`} class="chart">
+        {lyTicks.map((t) => (
+          <g>
+            <line x1={lm.l} x2={LW - lm.r} y1={ly(t)} y2={ly(t)} class={t === 0 ? "base" : "grid"} />
+            <text x={lm.l - 6} y={ly(t)} dy="0.32em" text-anchor="end" class="tick">{t}</text>
+          </g>
+        ))}
+        {binList.map(([b, c], i) => (
+          <g>
+            <title>{`${b} to ${b + 3} quarters: ${c} label change${c === 1 ? "" : "s"}`}</title>
+            <rect x={lx(i) - (band - bw) / 2} y={lm.t} width={band} height={LH - lm.t - lm.b} fill="transparent" />
+            <path d={colPath(i, c)} class={b < 0 ? "col after" : "col"} />
+            {b % 8 === 0 && <text x={lm.l + i * band} y={LH - 10} text-anchor="middle" class="tick">{b}</text>}
+          </g>
+        ))}
+        <line x1={zeroX} x2={zeroX} y1={lm.t} y2={LH - lm.b} class="ref" />
+        <text x={zeroX + 6} y={lm.t + 10} class="ref-label">0 = label change; right of it, signal first</text>
+      </svg>
+    </figure>
+    <details>
+      <summary class="small">Table view: all {ltRows.length} label changes</summary>
+      <div class="table-wrap tall">
+        <table>
+          <thead><tr><th scope="col">Medicine</th><th scope="col">Event</th><th scope="col">Label change</th>
+            <th scope="col">First IC025 signal</th><th scope="col" class="n">Lead (quarters)</th></tr></thead>
+          <tbody>
+            {ltRows.map((r) => (
+              <tr><td>{r.drug}</td><td>{r.event}</td><td>{r.label_quarter.replace("q", " Q")}</td>
+                <td>{r.ic025_first ? r.ic025_first.replace("q", " Q") : "never"}</td><td class="n">{r.ic025_lead ?? "–"}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <h2 id="caveats">What this does not show</h2>
+    <ul>
+      <li>Reference sets are small, and biased toward well-studied medicines and outcomes.</li>
+      <li>Four OMOP outcomes say little about rarer events. The Harpaz set is broader but has fewer pairs.</li>
+      <li>A good AUC across many pairs does not make any one signal right; each needs clinical review.</li>
+    </ul>
+    <p class="small muted">
+      Sources: Ryan PB et al., <em>Drug Saf</em> 2013;36 Suppl 1:S33–47 (OMOP reference set, Apache 2.0, via OHDSI
+      MethodEvaluation). Harpaz R et al., <em>Sci Data</em> 2014;1:140043 (CC0). Per-pair scores are in{" "}
+      <a href="/data">the published files</a>.
+    </p>
+  </article>
+</Base>
+
+<style>
+  article { max-width: 52rem; }
+  .lede { font-size: 1.1rem; color: var(--ink-2); }
+  figure { margin: 1rem 0; }
+  .chart { display: block; max-width: 100%; height: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+  .grid { stroke: var(--hairline); }
+  .base { stroke: var(--axis); }
+  .tick { fill: var(--ink-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .label { fill: var(--ink); font-size: 12px; }
+  .value { fill: var(--ink-2); font-size: 12px; }
+  .whisker { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+  .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+  .ref { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  .ref-label { fill: var(--ink-2); font-size: 11px; }
+  .col { fill: var(--accent); }
+  .col.after { fill: var(--muted-mark); }
+  .tall { max-height: 24rem; overflow-y: auto; }
+  li { margin-bottom: 0.35rem; }
+</style>

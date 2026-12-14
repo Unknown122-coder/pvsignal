@@ -1,0 +1,238 @@
+---
+import Base from "../layouts/Base.astro";
+import manifest from "../data/manifest.json";
+import methods from "../data/methods.json";
+
+const n = (x: number) => new Intl.NumberFormat("en-US").format(x);
+const pct = (x: number, d = 1) => `${(x * 100).toFixed(d)}%`;
+const q = (s: string) => s.replace(/^(\d{4})q(\d)$/, "$1 Q$2");
+const c = methods.clean.counts;
+const l = methods.link.counts;
+const s = methods.signals;
+const hp = s.mgps.hyperparameters;
+const fl = methods.flags;
+const cov = methods.drug_map.coverage;
+const rec = methods.reconciliation;
+const recRatios = rec.rows.map((r) => r.ratio);
+---
+
+<Base title="Methods" description="How pvsignal cleans FDA adverse event reports and computes PRR, ROR, IC and EBGM, with every threshold and the fitted model.">
+  <article class="prose">
+    <h1>Methods</h1>
+    <p class="lede">
+      Every number on this site comes from one pipeline run over the FDA's public quarterly adverse event files,
+      {q(manifest.quarters[0]!)} to {q(manifest.data_through)}. This page gives each step, its rule, and what it
+      did to this run's data. The code and its tests are in the project repository.
+    </p>
+    <nav class="toc" aria-label="On this page">
+      <a href="#data">Data</a> · <a href="#cleaning">Cleaning</a> · <a href="#duplicates">Duplicates</a> ·
+      <a href="#drugs">Drug names</a> · <a href="#table">The 2×2 table</a> · <a href="#measures">Measures</a> ·
+      <a href="#mgps">EBGM model</a> · <a href="#time">History</a> · <a href="#flags">Flags</a> ·
+      <a href="#checks">Checks</a> · <a href="#limits">Limitations</a> · <a href="#refs">References</a>
+    </nav>
+
+    <h2 id="data">Data</h2>
+    <p>
+      The FDA Adverse Event Monitoring System (AEMS, called FAERS until March 2026, and the legacy AERS before
+      September 2012) publishes every report it receives as quarterly files: who reported, the medicines, the
+      reactions as MedDRA Preferred Terms, outcomes and stated indications. Reports come from manufacturers
+      (who must send them), health professionals, patients and lawyers. They are unverified.
+    </p>
+
+    <h2 id="cleaning">Cleaning</h2>
+    <p>
+      A case is reported many times as follow-ups arrive. The files held {n(c.report_versions)} report versions
+      for {n(c.distinct_cases)} cases; only each case's latest version is kept. {n(c.cases_on_deletion_lists)}{" "}
+      cases are on the FDA's deletion lists and {n(c.deleted_removed)} were removed ({n(c.deleted_republished_kept)}{" "}
+      deleted cases were later republished and are kept). That leaves {n(c.cases_kept)} cases.
+    </p>
+    <p>
+      Each case is placed in the quarter the FDA <em>first</em> received it, so that a quarter's numbers only use
+      what was known at the time. The case's content is its latest version, so a follow-up that adds a reaction
+      is counted from the first quarter: the files do not keep every older version.
+    </p>
+
+    <h2 id="duplicates">Duplicates</h2>
+    <p>
+      The same event can reach the FDA from a doctor and from the manufacturer as two cases. Two rules find
+      them. The exact rule needs event date, age, sex, country, the full set of medicines and the full set of
+      reactions to be known and equal in both cases, with a full event date that is not the 1st of a month
+      (a 1st is usually a month typed into a day field). The content rule catches rich reports without a date:
+      the same country and age, no conflict on sex or event date, medicines and reactions overlapping by at least
+      80%, and receipt within a year of each other. Matches are joined into groups ({n(l.duplicate_groups)}, the
+      largest {l.largest_group} cases) and one case per group is kept. {n(l.probable_duplicates_flagged)} cases
+      were flagged as probable duplicates and left out of the primary analysis; a sensitivity analysis keeps
+      them. Erring strict misses some duplicates among sparse reports, which is the safer error: merging
+      different patients would delete real evidence.
+    </p>
+
+    <h2 id="drugs">Drug names</h2>
+    <p>
+      Reports name products as free text ("OZEMPIC 1MG PEN", "semaglutide inj"). Each name is mapped to its active
+      ingredients in RxNorm, the US National Library of Medicine's drug vocabulary, using the active-ingredient
+      field where the report has one, an exact name lookup, approximate matching, and {methods.drug_map.overrides} hand
+      overrides. {pct(cov.suspect_rows.mapped_share)} of suspect-drug rows were mapped ({pct(cov.suspect_rows_2014q3_on.mapped_share)} from 2014 Q3,
+      when the ingredient field arrived; {pct(cov.suspect_rows_legacy_2004q1_2012q3.mapped_share)} in the legacy files). A combination product counts
+      for each of its ingredients. The analysis uses suspect medicines only (primary and secondary suspect).
+    </p>
+
+    <h2 id="table">The 2×2 table</h2>
+    <p>
+      For a medicine and an event, every case falls in one cell. N is the number of cases with at least one mapped
+      suspect medicine and one event: {n(manifest.counts.cases)} in this run.
+    </p>
+    <div class="table-wrap small-table">
+      <table>
+        <thead><tr><th scope="col"></th><th scope="col">The event</th><th scope="col">Other events</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">The medicine</th><td>a</td><td>b</td></tr>
+          <tr><th scope="row">Other medicines</th><td>c</td><td>d</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The expected count if the medicine and the event were reported independently is
+      <code>E = (a+b)(a+c) / N</code>. Events are matched on the Preferred Term name, ignoring case. A table with
+      a zero cell gets 0.5 added to every cell before PRR and ROR (the Haldane–Anscombe correction).
+    </p>
+
+    <h2 id="measures">The four measures</h2>
+    <p>
+      All four are computed for every pair with at least one case ({n(s.pairs)} pairs). They are shown side by
+      side because practitioners differ on which they trust, and agreement between them is itself information.
+    </p>
+    <dl class="measures">
+      <dt>IC, information component <span class="tag">primary</span></dt>
+      <dd>
+        The Uppsala Monitoring Centre's measure, in its shrunk form: <code>IC = log2((a + 0.5) / (E + 0.5))</code>.
+        Its 95% credibility interval comes from the posterior <code>Gamma(a + 0.5, E + 0.5)</code>.
+        <strong>Signal: IC025 &gt; 0 and a ≥ 3.</strong> This one rule decides what the site calls a signal. It was
+        fixed in advance: IC is closed-form, shrinks small counts toward no difference, and is the WHO standard.
+        {n(s.flagged.signal)} pairs meet it.
+      </dd>
+      <dt>EBGM, empirical Bayes geometric mean</dt>
+      <dd>
+        DuMouchel's multi-item gamma Poisson shrinker, the measure the FDA uses. Each pair's observed/expected
+        ratio is shrunk toward a prior fitted to all pairs at once (below). Signal: EB05, the lower end of the 90%
+        interval, ≥ 2. {n(s.flagged.eb_signal)} pairs.
+      </dd>
+      <dt>PRR, proportional reporting ratio</dt>
+      <dd>
+        <code>PRR = [a/(a+b)] / [c/(c+d)]</code>, with <code>SE(ln PRR) = √(1/a − 1/(a+b) + 1/c − 1/(c+d))</code>.
+        Signal by Evans' criteria: PRR ≥ 2, Yates-corrected χ² ≥ 4, a ≥ 3. {n(s.flagged.prr_signal)} pairs.
+      </dd>
+      <dt>ROR, reporting odds ratio</dt>
+      <dd>
+        <code>ROR = ad / bc</code>, with <code>SE(ln ROR) = √(1/a + 1/b + 1/c + 1/d)</code>. Signal: lower end of the 95%
+        interval above 1, a ≥ 3. {n(s.flagged.ror_signal)} pairs.
+      </dd>
+    </dl>
+    <p>
+      A pair flagged by all four is <strong>concordant</strong> ({n(s.flagged.concordant)} pairs). Roughly
+      {(s.pairs / 1e6).toFixed(1)} million pairs are tested, so thresholds alone would flag many by chance; the two
+      shrinkage measures pull few-case pairs hard toward no difference, and the
+      <a href="/validation">validation</a> page measures the false positive rate against known non-reactions instead
+      of assuming one.
+    </p>
+
+    <h2 id="mgps">The EBGM model</h2>
+    <p>
+      Counts are modelled as <code>a ~ Poisson(λE)</code> with prior{" "}
+      <code>λ ~ p·Gamma(α₁, β₁) + (1−p)·Gamma(α₂, β₂)</code>. The five parameters are fitted once, by maximum
+      likelihood over all {n(s.mgps.cells)} medicine–event cells including the {n(s.mgps.cells - s.mgps.observed_cells)} with no
+      reports (so no truncation is needed). Cells with the same count and an expected count within 1% are merged
+      ({n(s.mgps.squashed_points)} points) to make the fit tractable. L-BFGS-B from five starts; {s.mgps.starts_at_best} reached the best value.
+    </p>
+    <div class="table-wrap small-table">
+      <table>
+        <thead><tr><th scope="col">Parameter</th><th scope="col" class="n">Fitted value</th></tr></thead>
+        <tbody>
+          <tr><td>α₁</td><td class="n">{hp.alpha1.toFixed(4)}</td></tr>
+          <tr><td>β₁</td><td class="n">{hp.beta1.toFixed(6)}</td></tr>
+          <tr><td>α₂</td><td class="n">{hp.alpha2.toFixed(4)}</td></tr>
+          <tr><td>β₂</td><td class="n">{hp.beta2.toFixed(4)}</td></tr>
+          <tr><td>p</td><td class="n">{hp.p.toFixed(4)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="time">History, emerging and recent change</h2>
+    <p>
+      For each quarter the 2×2 table is rebuilt from the cases received by then, and the IC recomputed. The pair
+      pages draw this series and recompute it in the browser from the published counts.
+    </p>
+    <p>
+      A pair is <strong>emerging</strong> when it is a signal in the latest quarter and the one before, was never a
+      signal before the past year, and has at least 5 cases ({n(manifest.counts.emerging)} pairs now). Old medicines'
+      cumulative totals can hide a recent shift, so the same measures are also computed on the last eight quarters
+      alone: a pair that is a signal there but not cumulatively is a <strong>recent change</strong>{" "}
+      ({n(manifest.counts.recent_change)} pairs).
+    </p>
+
+    <h2 id="flags">Flags</h2>
+    <p>
+      Emerging, recent-change and signal pairs carry flags that point at common artefacts. They are shown, never
+      folded into a score, and the thresholds were fixed before looking at the ranking. {n(fl.pairs)} pairs were checked.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Flag</th><th scope="col">Rule</th><th scope="col" class="n">Pairs</th></tr></thead>
+        <tbody>
+          <tr><td>Likely indication</td><td>The event, or a closely worded indication, is the stated reason for the medicine in at least {pct(fl.thresholds.indication_share, 0)} of its cases with a reason</td><td class="n">{n(fl.flagged.likely_indication)}</td></tr>
+          <tr><td>Not a clinical event</td><td>A product, device, error, efficacy, exposure or administrative term</td><td class="n">{n(fl.flagged.non_clinical)}</td></tr>
+          <tr><td>Co-reported</td><td>At least {pct(fl.thresholds.series_share, 0)} of the cases also name one other medicine with the same event</td><td class="n">{n(fl.flagged.co_reported)}</td></tr>
+          <tr><td>Single sender</td><td>At least {pct(fl.thresholds.sender_share, 0)} of the cases from one sender that sends under half of the medicine's own cases</td><td class="n">{n(fl.flagged.single_sender)}</td></tr>
+          <tr><td>Litigation</td><td>At least {pct(fl.thresholds.litigation_share, 0)} of the cases reported by lawyers</td><td class="n">{n(fl.flagged.litigation_heavy)}</td></tr>
+          <tr><td>Burst</td><td>At least {pct(fl.thresholds.burst_share, 0)} of the cases (and at least 5) first received in one quarter</td><td class="n">{n(fl.flagged.burst)}</td></tr>
+          <tr><td>Pregnancy reports</td><td>At least half the cases carry a pregnancy, foetal, neonatal or congenital term</td><td class="n">{n(fl.flagged.pregnancy_reports)}</td></tr>
+          <tr><td>On US label</td><td>The reaction is on the medicine's US label as extracted by OnSIDES; "not found" otherwise, since extraction can miss reactions worded differently</td><td class="n">{n(fl.flagged.on_label)}</td></tr>
+          <tr><td>IME, DME</td><td>The term is on the European Medicines Agency's Important or Designated Medical Event list</td><td class="n">{n(fl.flagged.ime)}, {n(fl.flagged.dme)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="checks">Checks against independent counts</h2>
+    <p>
+      For {rec.total} medicine and medicine–event combinations, case counts were compared with openFDA's own
+      index of the same reports since {rec.received_from.slice(0, 4)}. {rec.in_band} of {rec.total} fall within
+      the agreed band of {rec.band[0]} to {rec.band[1]}; the ratios run from {Math.min(...recRatios).toFixed(2)} to
+      {Math.max(...recRatios).toFixed(2)}. The statistics themselves are checked against published implementations
+      and closed forms in the test suite, and the browser's own PRR, ROR and IC against the pipeline's.
+    </p>
+
+    <h2 id="limits">Limitations</h2>
+    <ul>
+      <li><strong>No denominator.</strong> Reports are not a count of people treated or harmed, so no rate is ever shown.</li>
+      <li><strong>Under-reporting</strong>, which varies by medicine, event and year.</li>
+      <li><strong>Notoriety.</strong> Reports surge after publicity or a safety alert; the burst flag and the quarterly charts show it.</li>
+      <li><strong>Confounding by indication.</strong> The illness being treated can produce the event; see the likely-indication flag.</li>
+      <li><strong>Masking.</strong> A heavily reported medicine can hide another's signal for the same event.</li>
+      <li><strong>Demographics.</strong> Age and sex differ between medicines; a sensitivity analysis stratifies the expected count.</li>
+      <li><strong>Backdating.</strong> A follow-up's content counts from the case's first quarter, and deletions are only known from 2019.</li>
+    </ul>
+
+    <h2 id="refs">References</h2>
+    <ul class="refs small">
+      <li>Evans SJW, Waller PC, Davis S. Use of proportional reporting ratios (PRRs) for signal generation. <em>Pharmacoepidemiol Drug Saf</em> 2001.</li>
+      <li>van Puijenbroek EP et al. A comparison of measures of disproportionality for signal detection. <em>Pharmacoepidemiol Drug Saf</em> 2002.</li>
+      <li>Bate A et al. A Bayesian neural network method for adverse drug reaction signal generation. <em>Eur J Clin Pharmacol</em> 1998.</li>
+      <li>Norén GN, Hopstadius J, Bate A. Shrinkage observed-to-expected ratios for robust and transparent large-scale pattern discovery. <em>Stat Methods Med Res</em> 2013.</li>
+      <li>DuMouchel W. Bayesian data mining in large frequency tables. <em>Am Stat</em> 1999. DuMouchel W, Pregibon D. Empirical Bayes screening for multi-item associations. KDD 2001.</li>
+      <li>Szarfman A, Machado SG, O'Neill RT. Use of screening algorithms and computer systems to efficiently signal higher-than-expected combinations of drugs and events in the US FDA's spontaneous reports database. <em>Drug Saf</em> 2002.</li>
+      <li>Harpaz R et al. Performance of pharmacovigilance signal-detection algorithms for the FDA adverse event reporting system. <em>Clin Pharmacol Ther</em> 2013.</li>
+      <li>Fusaroli M et al. The REporting of A Disproportionality analysis for DrUg Safety signal detection using individual case safety reports in PharmacoVigilance (READUS-PV). <em>Drug Saf</em> 2024.</li>
+    </ul>
+  </article>
+</Base>
+
+<style>
+  .prose { max-width: 50rem; }
+  .lede { font-size: 1.1rem; color: var(--ink-2); }
+  .toc { font-size: var(--step--1); margin: 1rem 0 0.5rem; color: var(--ink-3); }
+  .small-table { max-width: 28rem; margin-bottom: 1rem; }
+  .measures dt { font-weight: 650; margin-top: 1rem; }
+  .measures dd { margin: 0.25rem 0 0; }
+  .tag { font-size: 0.75rem; font-weight: 600; padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--accent-wash); color: var(--accent-ink); }
+  li { margin-bottom: 0.4rem; }
+  h2 { scroll-margin-top: 1rem; }
+</style>

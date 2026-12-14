@@ -1,0 +1,94 @@
+---
+import Base from "../layouts/Base.astro";
+import manifest from "../data/manifest.json";
+
+const base = (import.meta.env.PUBLIC_DATA_URL as string | undefined) ?? "/data";
+const n = (x: number) => new Intl.NumberFormat("en-US").format(x);
+const mb = (b: number | undefined) => (b == null ? "–" : `${(b / 1e6).toFixed(b < 1e7 ? 1 : 0)} MB`);
+const pq = (manifest as { parquet_bytes?: Record<string, number> }).parquet_bytes ?? {};
+const tables: [string, string][] = [
+  ["signals", `Every medicine–event pair with at least ${manifest.min_cases} reports (${n(manifest.counts.published_pairs)} pairs): the counts a, n_drug, n_event and N, and all four measures with their intervals and signal flags.`],
+  ["flags", "The flags for signal, emerging and recent-change pairs, with the shares behind them."],
+  ["history", "Per pair: first quarter, first signal quarter, first emerging quarter, and the quarterly signal status as a string (one character per quarter)."],
+  ["series", "For every pair that was ever a signal: its cumulative report count by quarter."],
+  ["margins", "Cumulative report counts by quarter for each medicine (kind = drug), each event (kind = event) and all reports (kind = all)."],
+  ["benchmark", "Scores for every reference-set pair used on the validation page."],
+];
+---
+
+<Base title="Data" description="Download pvsignal's results as Parquet, and how to reproduce any number on the site.">
+  <article>
+    <h1>Data</h1>
+    <p class="lede">
+      Everything on this site is published as files: Parquet tables for analysis, and the compressed JSON the
+      pages themselves read. Data version {manifest.built}{manifest.commit ? `, code ${manifest.commit}` : ""}, reports through
+      {" "}{manifest.data_through.replace("q", " Q")}. Results are released under
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; please cite pvsignal and the sources below.
+    </p>
+
+    <h2>Tables</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">File</th><th scope="col">Contents</th><th scope="col" class="n">Size</th></tr></thead>
+        <tbody>
+          {tables.map(([name, what]) => (
+            <tr><td><a href={`${base}/parquet/${name}.parquet`} download><code>{name}.parquet</code></a></td><td>{what}</td><td class="n">{mb(pq[name])}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">
+      Medicines are keyed by RxNorm ingredient (<code>drug_rxcui</code>), events by the lower-cased MedDRA Preferred
+      Term name (<code>event_key</code>). Counts are exact; measures are rounded to 4 decimals. Quarters run from
+      {" "}{manifest.quarters[0]!.replace("q", " Q")} to {manifest.data_through.replace("q", " Q")}, the index of each series
+      position.
+    </p>
+
+    <h2>Reproduce a pair page</h2>
+    <p>With <a href="https://duckdb.org/">DuckDB</a>, from the downloaded <code>signals.parquet</code>:</p>
+    <pre><code>{`SELECT drug, event, a, n_drug, n_event, n,
+       n_drug * n_event / n                                AS my_expected,
+       log2((a + 0.5) / (n_drug * n_event / n + 0.5))      AS my_ic,
+       (a / n_drug) / ((n_event - a) / (n - n_drug))       AS my_prr,
+       a * (n - n_drug - n_event + a)
+         / ((n_drug - a) * (n_event - a))                  AS my_ror,
+       expected, ic, prr, ror                -- the published values
+FROM 'signals.parquet'
+WHERE drug = 'semaglutide' AND event_key = 'pancreatitis';`}</code></pre>
+    <p>
+      The interval of the IC needs the gamma quantile: in Python,
+      <code>scipy.stats.gamma.ppf([0.025, 0.975], a + 0.5, scale=1 / (expected + 0.5))</code>, then log2. A table
+      with a zero cell (b or c = 0) gets 0.5 added to every cell before PRR and ROR. EBGM needs the fitted prior,
+      on the <a href="/methods#mgps">methods page</a>. Every pair page also shows its 2×2 table and the arithmetic.
+    </p>
+
+    <h2>What is not here</h2>
+    <ul>
+      <li>No individual reports: only counts of reports. The FDA's own quarterly files have the reports.</li>
+      <li>No MedDRA codes or hierarchy, which are licensed: only the Preferred Term names the FDA itself publishes.
+        The EMA's Important and Designated Medical Event lists are used as yes/no flags and not republished.</li>
+      <li>Pairs with one or two reports: too few for any of the measures to flag.</li>
+    </ul>
+
+    <h2 id="sources">Sources and licences</h2>
+    <ul class="small">
+      <li>FDA Adverse Event Monitoring System quarterly data files (formerly FAERS and AERS), US Food and Drug
+        Administration. Public domain. Case counts were checked against openFDA. Do not rely on openFDA to make
+        decisions regarding medical care; while we make every effort to ensure that data is accurate, you should
+        assume all results are unvalidated.</li>
+      <li>RxNorm, US National Library of Medicine, through the RxNav API.</li>
+      <li>OnSIDES v3.1.1, Tatonetti lab, CC BY 4.0. Tanaka Y et al. OnSIDES database: extracting adverse drug events
+        from drug labels using natural language processing models. <em>Med</em> 2025. doi:10.1016/j.medj.2025.100642.
+        Used to mark reactions found on US labels.</li>
+      <li>Important Medical Event and Designated Medical Event lists, European Medicines Agency.</li>
+      <li>OMOP reference set, Ryan PB et al., <em>Drug Saf</em> 2013, via OHDSI MethodEvaluation (Apache 2.0).</li>
+      <li>Time-indexed reference standard, Harpaz R et al., <em>Sci Data</em> 2014 (CC0).</li>
+    </ul>
+  </article>
+</Base>
+
+<style>
+  article { max-width: 52rem; }
+  .lede { font-size: 1.1rem; color: var(--ink-2); }
+  li { margin-bottom: 0.4rem; }
+</style>

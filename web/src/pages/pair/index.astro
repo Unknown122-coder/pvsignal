@@ -1,0 +1,12 @@
+---
+// Template: served for /drug/<slug>/<event> by rewrites
+// (vercel.json, astro.config.mjs in dev). The page reads the address in the browser.
+import Base from "../../layouts/Base.astro";
+import PairPage from "../../components/PairPage.svelte";
+import manifest from "../../data/manifest.json";
+---
+
+<Base title="Loading" app>
+  <PairPage client:load quarters={manifest.quarters} casesCumulative={manifest.cases_cumulative} />
+  <noscript><p>This page needs JavaScript to load its data. The same data is available as files on the <a href="/data">data page</a>.</p></noscript>
+</Base>

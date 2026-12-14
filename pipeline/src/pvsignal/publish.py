@@ -1,0 +1,513 @@
+"""Publish stage: gold -> the static files the explorer reads (docs/04, docs/05).
+
+Everything is gzip-compressed JSON (the browser decompresses it), so any
+static host works, compressed or not. Files are byte-stable: sorted keys,
+fixed number formats, gzip with mtime 0.
+
+    manifest.json           data version, quarters, N(t), counts, prior
+    search_drugs.json.gz    drugs with commonly reported names; search_events.json.gz, events
+    feed.json.gz            the first FEED_FIRST pairs of the default feed (fast first paint)
+    feed_rest.json.gz       the rest of the default feed
+    feed_more.json.gz       hidden emerging pairs and recent-change pairs
+    validation.json         benchmark tables, ROC points and lead time
+    methods.json            the stage manifests the methods page is generated from
+    drugs/<slug>.json.gz    one drug: per-quarter cases, names, every pair with a >= 3
+    pairs/<slug>/<b>.json.gz one drug's pair detail (history, flags, sensitivity variants),
+                            in ``pair_buckets`` files by fnv1a(event_key)
+    events/<bucket>.json.gz events by bucket(event_key): per-quarter cases, drugs with a >= 3
+    parquet/*.parquet       the same results as tables, for download (see write_parquet)
+
+Only aggregate counts are published, and only Preferred Term names (no MedDRA
+codes or hierarchy). IME/DME appear as yes/no flags, never as lists.
+"""
+
+import gzip
+import json
+import re
+import subprocess
+import time
+from collections import defaultdict
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import duckdb
+import numpy as np
+
+from pvsignal import __version__, stats
+from pvsignal.history import quarter_range
+from pvsignal.jsonio import read_json, write_json
+from pvsignal.terms import is_non_clinical
+
+PUBLISH_VERSION = "1"
+EVENT_BUCKETS = 512
+MIN_CASES = 3  # pairs published with their measures
+SPARK_QUARTERS = 12
+SENSITIVITY = ("primary_suspect_only", "health_professional", "with_duplicates", "stratified")
+NAMES_PER_DRUG = 6
+PAIRS_PER_BUCKET = 800  # pair-detail entries per file; big drugs split by event hash
+FEED_FIRST = 300
+MIN_NAME_ROWS = 100
+
+# Pair status bits (also decoded by web/src/lib/data.ts).
+SIGNAL, PRR, ROR, EB, CONCORDANT, EMERGING, RECENT, EVER = (1 << i for i in range(8))
+# Pair flag bits, from flags.parquet (null when the pair was not flagged at all).
+FLAG_BITS = {
+    "likely_indication": 1, "litigation_heavy": 2, "single_sender": 4, "burst": 8,
+    "non_clinical": 16, "co_reported": 32, "pregnancy_reports": 64, "ime": 128,
+    "dme": 256, "on_label": 512,
+}  # fmt: skip
+LABEL_KNOWN = 1024
+# Event bits.
+EV_IME, EV_DME, EV_NON_CLINICAL = 1, 2, 4
+
+
+def fnv1a(text: str) -> int:
+    """32-bit FNV-1a over UTF-8; the site computes the same to find an event's bucket."""
+    h = 0x811C9DC5
+    for b in text.encode("utf-8"):
+        h = ((h ^ b) * 0x01000193) & 0xFFFFFFFF
+    return h
+
+
+def event_bucket(event_key: str) -> str:
+    return f"{fnv1a(event_key) % EVENT_BUCKETS:03d}"
+
+
+def slugify(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "drug"
+
+
+def r(x: Any, digits: int) -> float | None:
+    """Rounded float, or None for NaN/inf (JSON has neither)."""
+    if x is None:
+        return None
+    v = float(x)
+    return round(v, digits) if np.isfinite(v) else None
+
+
+def write_gz(path: Path, obj: Any) -> int:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    raw = json.dumps(obj, separators=(",", ":"), ensure_ascii=False, sort_keys=True)
+    data = gzip.compress(raw.encode("utf-8"), compresslevel=9, mtime=0)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_bytes(data)
+    tmp.replace(path)
+    return len(data)
+
+
+def per_quarter(cumulative: list[int]) -> list[int]:
+    out: list[int] = []
+    prev = 0
+    for c in cumulative:
+        out.append(int(c) - prev)
+        prev = int(c)
+    return out
+
+
+def change_points(cumulative: list[int]) -> list[list[int]]:
+    """[[quarter index, cumulative a], ...] at each quarter where a grows."""
+    out: list[list[int]] = []
+    prev = 0
+    for i, c in enumerate(cumulative):
+        if c != prev:
+            out.append([i, int(c)])
+            prev = int(c)
+    return out
+
+
+def git_commit(repo: Path) -> str | None:
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=repo, capture_output=True,
+            text=True, check=True,
+        ).stdout.strip() or None  # fmt: skip
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+# Measures are rounded to 4 decimals as float32 in the download; the counts that
+# reproduce them (a, n_drug, n_event, n) stay exact.
+PARQUET_MEASURES = ("expected", "expected_stratified", "prr", "prr_lower", "prr_upper",
+                    "chi2_yates", "ror", "ror_lower", "ror_upper", "ror_q", "ic", "ic025",
+                    "ic975", "ebgm", "eb05", "eb95")  # fmt: skip
+
+
+def write_parquet(con: duckdb.DuckDBPyConnection, p: Path, out: Path) -> dict[str, int]:
+    """The primary analysis as Parquet: pairs with a >= MIN_CASES and their measures,
+    flags, signal history, the cumulative count series and the margins they need."""
+    d = out / "parquet"
+    d.mkdir(parents=True, exist_ok=True)
+    opts = "(FORMAT parquet, COMPRESSION zstd, COMPRESSION_LEVEL 9)"
+    measures = ", ".join(f"round({m}, 4)::FLOAT AS {m}" for m in PARQUET_MEASURES)
+    tables = ("signals", "flags", "history", "series", "margins", "benchmark")
+    src = {n: (p / f"{n}.parquet").as_posix() for n in tables}
+    queries = {
+        "signals": f"""SELECT drug_rxcui, drug, event_key, event, a, n_drug, n_event, n,
+                       {measures}, signal, prr_signal, ror_signal, eb_signal, concordant
+                       FROM '{src['signals']}' WHERE a >= {MIN_CASES}
+                       ORDER BY drug_rxcui, event_key""",
+        "flags": f"SELECT * FROM '{src['flags']}' ORDER BY drug_rxcui, event_key",
+        "history": f"SELECT * FROM '{src['history']}' WHERE a >= {MIN_CASES} "
+                   "ORDER BY drug_rxcui, event_key",
+        "series": f"SELECT * FROM '{src['series']}' ORDER BY drug_rxcui, event_key",
+        "margins": f"SELECT * FROM '{src['margins']}' ORDER BY kind, key",
+        "benchmark": f"SELECT * FROM '{src['benchmark']}' ORDER BY ALL",
+    }  # fmt: skip
+    sizes: dict[str, int] = {}
+    for name, sql in queries.items():
+        if not Path(src[name]).exists():
+            continue
+        target = d / f"{name}.parquet"
+        con.execute(f"COPY ({sql}) TO '{target.as_posix()}' {opts}")
+        sizes[name] = target.stat().st_size
+    return sizes
+
+
+def _rows(con: duckdb.DuckDBPyConnection, sql: str) -> list[dict[str, Any]]:
+    cur = con.execute(sql)
+    names = [d[0] for d in cur.description or []]
+    return [dict(zip(names, row, strict=True)) for row in cur.fetchall()]
+
+
+def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
+    t0 = time.time()
+    p = gold / "primary"
+    hist_m = read_json(p / "_history_manifest.json")
+    first_q, last_q = hist_m["quarters"][0], hist_m["quarters"][1]
+    quarters = quarter_range(first_q, last_q)
+    sig_m = read_json(p / "_signals_manifest.json")
+    con = duckdb.connect()
+    con.execute("SET preserve_insertion_order = false")
+    f = {n: (p / f"{n}.parquet").as_posix()
+         for n in ("signals", "history", "flags", "series", "margins")}  # fmt: skip
+
+    # --- margins ---------------------------------------------------------------
+    margins: dict[tuple[str, str], list[int]] = {
+        (str(k), str(key)): [int(x) for x in cum]
+        for k, key, cum in con.execute(
+            f"SELECT kind, key, cumulative FROM '{f['margins']}'"
+        ).fetchall()
+    }
+    n_t = margins[("all", "*")]
+
+    # --- drugs, slugs, reported names ------------------------------------------
+    drugs = _rows(con, f"""
+        SELECT drug_rxcui, any_value(drug) AS drug, any_value(n_drug) AS cases,
+               count(*) FILTER (WHERE a >= {MIN_CASES}) AS pairs,
+               count(*) FILTER (WHERE signal) AS signals
+        FROM '{f['signals']}' GROUP BY 1 ORDER BY 1
+    """)  # fmt: skip
+    slugs: dict[str, str] = {}
+    taken: set[str] = set()
+    for d in sorted(drugs, key=lambda d: (-d["cases"], d["drug_rxcui"])):
+        s = slugify(d["drug"])
+        if s in taken:
+            s = f"{s}-{d['drug_rxcui']}"
+        taken.add(s)
+        slugs[d["drug_rxcui"]] = s
+    names: dict[str, list[str]] = defaultdict(list)
+    has_drugs = (silver / "case_drugs.parquet").exists()
+    for rx, name in [] if not has_drugs else con.execute(f"""
+        WITH n AS (
+          SELECT i.ingredient_rxcui AS rx, upper(trim(d.drugname)) AS name, count(*) AS k
+          FROM '{(silver / "case_ingredients.parquet").as_posix()}' i
+          JOIN '{(silver / "case_drugs.parquet").as_posix()}' d USING (caseid, drug_seq)
+          WHERE i.ingredient_rxcui IS NOT NULL AND d.drugname IS NOT NULL
+          GROUP BY ALL HAVING count(*) >= {MIN_NAME_ROWS}
+        )
+        SELECT rx, name FROM n
+        QUALIFY row_number() OVER (PARTITION BY rx ORDER BY k DESC, name) <= {NAMES_PER_DRUG + 1}
+        ORDER BY rx, k DESC, name
+    """).fetchall():  # fmt: skip
+        names[str(rx)].append(str(name))
+
+    # --- events -----------------------------------------------------------------
+    ime_dme = {
+        (str(k)): (bool(i), bool(d))
+        for k, i, d in con.execute(
+            f"SELECT event_key, bool_or(ime), bool_or(dme) FROM '{f['flags']}' GROUP BY 1"
+        ).fetchall()
+    }
+    events = _rows(con, f"""
+        SELECT event_key, any_value(event) AS event, any_value(n_event) AS cases,
+               count(*) FILTER (WHERE a >= {MIN_CASES}) AS pairs,
+               count(*) FILTER (WHERE signal) AS signals
+        FROM '{f['signals']}' GROUP BY 1 ORDER BY 1
+    """)  # fmt: skip
+    event_bits: dict[str, int] = {}
+    for e in events:
+        ime, dme = ime_dme.get(e["event_key"], (False, False))
+        event_bits[e["event_key"]] = (
+            (EV_IME if ime else 0) | (EV_DME if dme else 0)
+            | (EV_NON_CLINICAL if is_non_clinical(e["event_key"]) else 0)
+        )  # fmt: skip
+
+    # --- pairs with a >= MIN_CASES ----------------------------------------------
+    flag_cols = ", ".join(f"fl.{c}" for c in FLAG_BITS)
+    pairs = _rows(con, f"""
+        SELECT s.drug_rxcui, s.event_key, s.event, s.a, s.n_drug, s.n_event, s.expected,
+               s.ic, s.ic025, s.ic975, s.ebgm, s.eb05, s.eb95, s.prr, s.prr_lower,
+               s.prr_upper, s.ror, s.ror_lower, s.ror_upper, s.chi2_yates,
+               s.signal, s.prr_signal, s.ror_signal, s.eb_signal, s.concordant,
+               h.emerging_now, h.recent_change, h.first_signal_quarter,
+               h.emerging_first_quarter, h.first_quarter,
+               fl.drug_rxcui IS NOT NULL AS flagged, {flag_cols},
+               fl.serious_share, fl.death_share, fl.litigation_share, fl.top_sender,
+               fl.top_sender_share, fl.top_sender_drug_share, fl.peak_quarter_share,
+               fl.indication_share, fl.related_indication, fl.related_indication_share,
+               fl.label_sections, fl.pregnancy_share, fl.co_reported_share, fl.co_drug
+        FROM '{f['signals']}' s
+        LEFT JOIN '{f['history']}' h USING (drug_rxcui, event_key)
+        LEFT JOIN '{f['flags']}' fl USING (drug_rxcui, event_key)
+        WHERE s.a >= {MIN_CASES}
+        ORDER BY s.drug_rxcui, s.ic025 DESC, s.event_key
+    """)  # fmt: skip
+
+    def status(row: dict[str, Any]) -> int:
+        return (
+            (SIGNAL if row["signal"] else 0) | (PRR if row["prr_signal"] else 0)
+            | (ROR if row["ror_signal"] else 0) | (EB if row["eb_signal"] else 0)
+            | (CONCORDANT if row["concordant"] else 0)
+            | (EMERGING if row["emerging_now"] else 0)
+            | (RECENT if row["recent_change"] else 0)
+            | (EVER if row["first_signal_quarter"] else 0)
+        )  # fmt: skip
+
+    def flag_bits(row: dict[str, Any]) -> int | None:
+        if not row["flagged"]:
+            return None
+        bits = sum(b for c, b in FLAG_BITS.items() if row[c])
+        return bits | (LABEL_KNOWN if row["on_label"] is not None else 0)
+
+    # --- sensitivity variants -----------------------------------------------------
+    variant: dict[tuple[str, str], dict[str, list[Any]]] = defaultdict(dict)
+    for v in SENSITIVITY:
+        vp = gold / v / "signals.parquet"
+        if not vp.exists():
+            continue
+        for rx, ek, a, ic025, sig in con.execute(f"""
+            SELECT v.drug_rxcui, v.event_key, v.a, v.ic025, v.signal
+            FROM '{vp.as_posix()}' v SEMI JOIN '{f['flags']}' fl USING (drug_rxcui, event_key)
+        """).fetchall():  # fmt: skip
+            variant[(str(rx), str(ek))][v] = [int(a), r(ic025, 3), bool(sig)]
+
+    # --- history change points (ever-signal pairs) -----------------------------
+    series: dict[tuple[str, str], list[int]] = {
+        (str(rx), str(ek)): [int(x) for x in a]
+        for rx, ek, a in con.execute(
+            f"SELECT drug_rxcui, event_key, a FROM '{f['series']}'"
+        ).fetchall()
+    }
+
+    # --- write drug and pair files ------------------------------------------------
+    # Rows carry the counts; PRR, ROR, chi-square and the expected count are
+    # closed forms of (a, n_drug, n_event, N), so the site computes them
+    # (web/src/lib/stats.ts, tested against stats.py). IC and EBGM are shipped.
+    by_drug: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in pairs:
+        by_drug[row["drug_rxcui"]].append(row)
+    pair_cols = ["event", "a", "n_event", "ic", "ic025", "ic975", "ebgm", "eb05", "eb95",
+                 "status", "flags", "first_signal_quarter"]  # fmt: skip
+    sizes: dict[str, list[int]] = defaultdict(list)
+    drug_meta: dict[str, dict[str, Any]] = {d["drug_rxcui"]: d for d in drugs}
+    for rx, d in drug_meta.items():
+        slug = slugs[rx]
+        rows = by_drug.get(rx, [])
+        cum = margins.get(("drug", rx), [0] * len(quarters))
+        first = next((quarters[i] for i, c in enumerate(cum) if c > 0), None)
+        own = d["drug"].upper()
+        detail: dict[str, Any] = {}
+        for x in rows:
+            key = (rx, x["event_key"])
+            item: dict[str, Any] = {}
+            if key in series:
+                item["history"] = change_points(series[key])
+            if key in variant:
+                item["variants"] = variant[key]
+            if x["flagged"]:
+                item["detail"] = {
+                    k: (r(x[k], 4) if isinstance(x[k], float) else x[k])
+                    for k in ("serious_share", "death_share", "litigation_share", "top_sender",
+                              "top_sender_share", "top_sender_drug_share",
+                              "peak_quarter_share", "indication_share", "related_indication",
+                              "related_indication_share", "label_sections",
+                              "pregnancy_share", "co_reported_share", "co_drug",
+                              "emerging_first_quarter")
+                }  # fmt: skip
+            if item:
+                detail[x["event_key"]] = item
+        n_buckets = max(1, -(-len(detail) // PAIRS_PER_BUCKET))
+        split: dict[int, dict[str, Any]] = defaultdict(dict)
+        for k, v in detail.items():
+            split[fnv1a(k) % n_buckets][k] = v
+        for b in range(n_buckets):
+            sizes["pairs"].append(write_gz(out / "pairs" / slug / f"{b}.json.gz", split[b]))
+        doc = {
+            "rxcui": rx, "drug": d["drug"], "slug": slug, "cases": int(d["cases"]),
+            "first_quarter": first, "per_quarter": per_quarter(cum),
+            "names": [n for n in names.get(rx, []) if n != own][:NAMES_PER_DRUG],
+            "pair_buckets": n_buckets, "columns": pair_cols,
+            "rows": [[
+                x["event"], int(x["a"]), int(x["n_event"]), r(x["ic"], 3), r(x["ic025"], 3),
+                r(x["ic975"], 3), r(x["ebgm"], 3), r(x["eb05"], 3), r(x["eb95"], 3),
+                status(x), flag_bits(x), x["first_signal_quarter"],
+            ] for x in rows],
+        }  # fmt: skip
+        sizes["drugs"].append(write_gz(out / "drugs" / f"{slug}.json.gz", doc))
+
+    # --- event bucket files ---------------------------------------------------------
+    by_event: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in pairs:
+        by_event[row["event_key"]].append(row)
+    buckets: dict[str, dict[str, Any]] = defaultdict(dict)
+    ev_cols = ["slug", "drug", "a", "n_drug", "ic", "ic025", "ic975", "eb05", "status",
+               "flags"]  # fmt: skip
+    for e in events:
+        k = e["event_key"]
+        rows = sorted(by_event.get(k, []), key=lambda x: (-(x["ic025"] or -99), x["drug_rxcui"]))
+        cum = margins.get(("event", k), [0] * len(quarters))
+        buckets[event_bucket(k)][k] = {
+            "event": e["event"], "cases": int(e["cases"]), "bits": event_bits[k],
+            "per_quarter": per_quarter(cum),
+            "rows": [[slugs[x["drug_rxcui"]], drug_meta[x["drug_rxcui"]]["drug"], int(x["a"]),
+                      int(x["n_drug"]), r(x["ic"], 3), r(x["ic025"], 3), r(x["ic975"], 3),
+                      r(x["eb05"], 3), status(x), flag_bits(x)] for x in rows],
+        }  # fmt: skip
+    for b, doc in sorted(buckets.items()):
+        sizes["events"].append(
+            write_gz(out / "events" / f"{b}.json.gz", {"columns": ev_cols, "events": doc})
+        )
+
+    # --- search (event key = lowercased name, checked here) --------------------------------
+    for e in events:
+        if e["event_key"] != str(e["event"]).lower():
+            raise ValueError(f"event key is not the lowercased name: {e['event_key']!r}")
+    by_cases = sorted(drugs, key=lambda d: (-int(d["cases"]), d["drug_rxcui"]))
+    ev_by_cases = sorted(events, key=lambda e: (-int(e["cases"]), e["event_key"]))
+    sizes["search"].append(write_gz(out / "search_drugs.json.gz", [
+        [slugs[d["drug_rxcui"]], d["drug"], int(d["cases"]), int(d["signals"]),
+         [n for n in names.get(d["drug_rxcui"], []) if n != d["drug"].upper()][:NAMES_PER_DRUG]]
+        for d in by_cases]))  # fmt: skip
+    sizes["search"].append(write_gz(out / "search_events.json.gz", [
+        [e["event"], int(e["cases"]), int(e["signals"]), event_bits[e["event_key"]]]
+        for e in ev_by_cases]))  # fmt: skip
+
+    # --- feed ------------------------------------------------------------------------------
+    feed_rows = [x for x in pairs if x["emerging_now"] or x["recent_change"]]
+    spark_from = max(0, len(quarters) - SPARK_QUARTERS)
+
+    def sparkline(x: dict[str, Any]) -> list[float | None] | None:
+        a = series.get((x["drug_rxcui"], x["event_key"]))
+        if a is None:
+            return None
+        sl = slice(spark_from, len(quarters))
+        nd = np.array(margins[("drug", x["drug_rxcui"])][sl], dtype=np.float64)
+        ne = np.array(margins[("event", x["event_key"])][sl], dtype=np.float64)
+        nn = np.array(n_t[sl], dtype=np.float64)
+        aa = np.array(a[sl], dtype=np.float64)
+        e = nd * ne / np.maximum(nn, 1)
+        _, lo, _ = stats.ic(aa, e)
+        return [r(v, 2) for v in lo]
+
+    def default_feed(x: dict[str, Any]) -> bool:
+        return bool(x["emerging_now"] and x["concordant"] and not x["non_clinical"]
+                    and not x["likely_indication"])  # fmt: skip
+
+    feed_cols = ["drug_slug", "drug", "event", "a", "n_drug", "n_event", "ic", "ic025",
+                 "ic975", "eb05", "status", "flags", "emerging_first_quarter",
+                 "first_signal_quarter", "serious_share", "co_drug", "spark"]  # fmt: skip
+
+    def feed_row(x: dict[str, Any]) -> list[Any]:
+        return [slugs[x["drug_rxcui"]], drug_meta[x["drug_rxcui"]]["drug"], x["event"],
+                int(x["a"]), int(x["n_drug"]), int(x["n_event"]), r(x["ic"], 3),
+                r(x["ic025"], 3), r(x["ic975"], 3), r(x["eb05"], 3), status(x), flag_bits(x),
+                x["emerging_first_quarter"], x["first_signal_quarter"],
+                r(x["serious_share"], 3), x["co_drug"] if x["co_reported"] else None,
+                sparkline(x)]  # fmt: skip
+
+    clean = ("co_reported", "single_sender", "litigation_heavy", "pregnancy_reports")
+
+    def order(x: dict[str, Any]) -> tuple[Any, ...]:
+        return (any(x[c] for c in clean), x["on_label"] is True, not x["ime"],
+                -(x["ic025"] or 0), x["drug_rxcui"], x["event_key"])  # fmt: skip
+
+    main = sorted([x for x in feed_rows if default_feed(x)], key=order)
+    more = sorted([x for x in feed_rows if not default_feed(x)], key=order)
+    meta = {"columns": feed_cols, "spark_quarters": quarters[spark_from:]}
+    # The first FEED_FIRST rows come first, for a fast first paint; the rest after.
+    parts = (("feed.json.gz", main[:FEED_FIRST]), ("feed_rest.json.gz", main[FEED_FIRST:]),
+             ("feed_more.json.gz", more))  # fmt: skip
+    for name, part in parts:
+        sizes["feed"].append(write_gz(out / name, {**meta, "rows": [feed_row(x) for x in part]}))
+
+    # --- validation and methods ------------------------------------------------------------
+    validation: dict[str, Any] = {"variants": {}}
+    for vdir in sorted(gold.iterdir()):
+        bj = vdir / "_benchmark.json"
+        if bj.exists():
+            validation["variants"][vdir.name] = read_json(bj)
+    bench = p / "benchmark.parquet"
+    scores = _rows(con, f"""
+        SELECT "set", level, drug, event, ground_truth, a, expected, ic025, eb05, prr_lower,
+               ror_lower, ic, ebgm, prr, ror, signal_ic, signal_prr, signal_ror
+        FROM '{bench.as_posix()}' ORDER BY "set", level, drug, event
+    """) if bench.exists() else []  # fmt: skip
+    validation["pairs"] = [{k: (r(v, 4) if isinstance(v, float) else v) for k, v in s.items()}
+                           for s in scores]  # fmt: skip
+    for level in ("narrow", "broad"):
+        lt = p / f"lead_time_{level}.json"
+        if lt.exists():
+            validation[f"lead_time_{level}"] = read_json(lt)
+    write_json(out / "validation.json", validation)
+
+    repo_ref = repo / "reference"
+    methods: dict[str, Any] = {}
+    for name, path in {
+        "clean": silver / "_clean_manifest.json", "link": silver / "_link_manifest.json",
+        "pairs": p / "_pairs_manifest.json", "signals": p / "_signals_manifest.json",
+        "history": p / "_history_manifest.json", "flags": p / "_flags_manifest.json",
+        "drug_map": repo_ref / "drug_map_report.json",
+        "reconciliation": repo_ref / "reconciliation_report.json",
+    }.items():  # fmt: skip
+        if path.exists():
+            m = read_json(path)
+            if name == "drug_map":
+                m = {k: v for k, v in m.items() if k != "strings"}
+            methods[name] = m
+    write_json(out / "methods.json", methods)
+    parquet_sizes = write_parquet(con, p, out)
+
+    # --- manifest ----------------------------------------------------------------------------
+    primary_bench = validation["variants"].get("primary", {})
+    manifest: dict[str, Any] = {
+        "publish_version": PUBLISH_VERSION, "pvsignal_version": __version__,
+        "commit": git_commit(repo), "built": datetime.now(UTC).strftime("%Y-%m-%d"),
+        "data_through": last_q, "quarters": quarters, "cases_cumulative": n_t,
+        "counts": {
+            "cases": int(n_t[-1]), "drugs": len(drugs), "events": len(events),
+            "pairs": int(sig_m.get("pairs", 0)) or len(pairs),
+            "published_pairs": len(pairs),
+            "signals": sum(1 for x in pairs if x["signal"]),
+            "emerging": sum(1 for x in pairs if x["emerging_now"]),
+            "recent_change": sum(1 for x in pairs if x["recent_change"]),
+            "default_feed": len(main),
+        },
+        "prior": sig_m["mgps"]["hyperparameters"],
+        "event_buckets": EVENT_BUCKETS, "min_cases": MIN_CASES,
+        "headline": {
+            k: primary_bench.get(k, {}).get("results", {}).get("ic025", {}).get("auc")
+            for k in ("omop/narrow", "harpaz2014/narrow")
+        } | {
+            "lead_share_before": primary_bench.get("harpaz2014/narrow", {}).get("lead_time", {})
+            .get("ic025", {}).get("share_before"),
+            "lead_median_quarters": primary_bench.get("harpaz2014/narrow", {})
+            .get("lead_time", {}).get("ic025", {}).get("median_lead_quarters"),
+        },
+        "sizes_bytes": {k: {"files": len(v), "total": sum(v), "max": max(v)}
+                        for k, v in sorted(sizes.items())},
+        "parquet_bytes": parquet_sizes,
+        "seconds": round(time.time() - t0),
+    }  # fmt: skip
+    write_json(out / "manifest.json", manifest)
+    return manifest

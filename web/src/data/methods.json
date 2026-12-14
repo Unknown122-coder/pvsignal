@@ -1,0 +1,780 @@
+{
+  "clean": {
+    "counts": {
+      "cases_kept": 20948060,
+      "cases_on_deletion_lists": 106169,
+      "deleted_removed": 106091,
+      "deleted_republished_kept": 78,
+      "distinct_cases": 21054151,
+      "report_versions": 25233821,
+      "twice_published_versions": 5401
+    },
+    "rows": {
+      "case_drugs": 76241635,
+      "case_indications": 49913848,
+      "case_outcomes": 15258794,
+      "case_reactions": 62195990,
+      "cases": 20948060
+    },
+    "silver_version": "2"
+  },
+  "drug_map": {
+    "approx_min_score": 8.0,
+    "approx_min_similarity": 0.85,
+    "coverage": {
+      "all_rows": {
+        "mapped_share": 0.94509,
+        "rows": 76241635
+      },
+      "concomitant_and_other_rows": {
+        "mapped_share": 0.89905,
+        "rows": 33223321
+      },
+      "strings_by_method": [
+        {
+          "method": "exact",
+          "strings": 21840,
+          "suspect_rows": 38388323
+        },
+        {
+          "method": "combo",
+          "strings": 7883,
+          "suspect_rows": 2570138
+        },
+        {
+          "method": "unmapped",
+          "strings": 69960,
+          "suspect_rows": 681828
+        },
+        {
+          "method": "override",
+          "strings": 85,
+          "suspect_rows": 444155
+        },
+        {
+          "method": "cleaned",
+          "strings": 20583,
+          "suspect_rows": 347143
+        },
+        {
+          "method": "retired",
+          "strings": 2571,
+          "suspect_rows": 315561
+        },
+        {
+          "method": "approx",
+          "strings": 20986,
+          "suspect_rows": 120708
+        },
+        {
+          "method": "excluded",
+          "strings": 10,
+          "suspect_rows": 87354
+        }
+      ],
+      "suspect_rows": {
+        "mapped_share": 0.98065,
+        "rows": 43018308
+      },
+      "suspect_rows_2012q4_2014q2": {
+        "mapped_share": 0.92695,
+        "rows": 2347204
+      },
+      "suspect_rows_2014q3_on": {
+        "mapped_share": 0.99355,
+        "rows": 35953840
+      },
+      "suspect_rows_legacy_2004q1_2012q3": {
+        "mapped_share": 0.90908,
+        "rows": 4717264
+      },
+      "top_unmapped_suspect": [
+        {
+          "field": "prod_ai",
+          "string": "UNSPECIFIED INGREDIENT",
+          "suspect_rows": 34904
+        },
+        {
+          "field": "drugname",
+          "string": "DIANEAL",
+          "suspect_rows": 32160
+        },
+        {
+          "field": "prod_ai",
+          "string": "DEVICE",
+          "suspect_rows": 17555
+        },
+        {
+          "field": "drugname",
+          "string": "ADVAIR DISKUS 100/50",
+          "suspect_rows": 14358
+        },
+        {
+          "field": "prod_ai",
+          "string": "INVESTIGATIONAL PRODUCT",
+          "suspect_rows": 8694
+        },
+        {
+          "field": "prod_ai",
+          "string": "THYMOCYTE IMMUNE GLOBULIN NOS",
+          "suspect_rows": 7997
+        },
+        {
+          "field": "drugname",
+          "string": "NICODERM CQ",
+          "suspect_rows": 7984
+        },
+        {
+          "field": "prod_ai",
+          "string": "AZD-1222",
+          "suspect_rows": 7655
+        },
+        {
+          "field": "drugname",
+          "string": "SOLOSTAR",
+          "suspect_rows": 7121
+        },
+        {
+          "field": "prod_ai",
+          "string": "COVID-19 VACCINE NOS",
+          "suspect_rows": 5018
+        },
+        {
+          "field": "drugname",
+          "string": "GAMMAGARD LIQUID",
+          "suspect_rows": 4052
+        },
+        {
+          "field": "prod_ai",
+          "string": "VITAMINS",
+          "suspect_rows": 3951
+        },
+        {
+          "field": "prod_ai",
+          "string": "HERBALS",
+          "suspect_rows": 3491
+        },
+        {
+          "field": "prod_ai",
+          "string": "ANTIHEMOPHILIC FACTOR, PEGYLATED (MW 20000) HUMAN SEQUENCE RECOMBINANT",
+          "suspect_rows": 3470
+        },
+        {
+          "field": "prod_ai",
+          "string": "INFLUENZA VIRUS VACCINE",
+          "suspect_rows": 3408
+        },
+        {
+          "field": "drugname",
+          "string": "ADVAIR HFA",
+          "suspect_rows": 3371
+        },
+        {
+          "field": "drugname",
+          "string": "FLUDARA",
+          "suspect_rows": 3245
+        },
+        {
+          "field": "drugname",
+          "string": "DETROL LA",
+          "suspect_rows": 3126
+        },
+        {
+          "field": "prod_ai",
+          "string": "HUMAN COAGULATION FACTOR VIII/VON WILLEBRAND FACTOR COMPLEX",
+          "suspect_rows": 2878
+        },
+        {
+          "field": "prod_ai",
+          "string": "GRANULOCYTE COLONY-STIMULATING FACTOR NOS",
+          "suspect_rows": 2664
+        },
+        {
+          "field": "drugname",
+          "string": "MULTIHANCE",
+          "suspect_rows": 2580
+        },
+        {
+          "field": "prod_ai",
+          "string": "DIETARY SUPPLEMENT",
+          "suspect_rows": 2571
+        },
+        {
+          "field": "drugname",
+          "string": "RASILEZ",
+          "suspect_rows": 2509
+        },
+        {
+          "field": "drugname",
+          "string": "EXTRA STRENGTH TYLENOL",
+          "suspect_rows": 2329
+        },
+        {
+          "field": "prod_ai",
+          "string": "GIMERACIL\\OTERACIL\\TEGAFUR",
+          "suspect_rows": 2320
+        },
+        {
+          "field": "drugname",
+          "string": "RHEUMATREX",
+          "suspect_rows": 2319
+        },
+        {
+          "field": "prod_ai",
+          "string": "DELAMANID",
+          "suspect_rows": 2197
+        },
+        {
+          "field": "prod_ai",
+          "string": "PENICILLIN",
+          "suspect_rows": 2167
+        },
+        {
+          "field": "prod_ai",
+          "string": "DIETARY SUPPLEMENT\\HERBALS",
+          "suspect_rows": 2027
+        },
+        {
+          "field": "drugname",
+          "string": "ADRIAMYCIN PFS",
+          "suspect_rows": 1906
+        },
+        {
+          "field": "prod_ai",
+          "string": "TETRAFERRIC TRICITRATE DECAHYDRATE",
+          "suspect_rows": 1894
+        },
+        {
+          "field": "prod_ai",
+          "string": "DELORAZEPAM",
+          "suspect_rows": 1871
+        },
+        {
+          "field": "prod_ai",
+          "string": "MINERALS\\VITAMINS",
+          "suspect_rows": 1850
+        },
+        {
+          "field": "prod_ai",
+          "string": "MIDOMAFETAMINE",
+          "suspect_rows": 1843
+        },
+        {
+          "field": "prod_ai",
+          "string": "COSMETICS",
+          "suspect_rows": 1815
+        },
+        {
+          "field": "prod_ai",
+          "string": "GIMERACIL\\OTERACIL POTASSIUM\\TEGAFUR",
+          "suspect_rows": 1802
+        },
+        {
+          "field": "prod_ai",
+          "string": "SIRUKUMAB",
+          "suspect_rows": 1785
+        },
+        {
+          "field": "drugname",
+          "string": "DIANEAL LOW CALCIUM W/ DEXTROSE 1.5%",
+          "suspect_rows": 1760
+        },
+        {
+          "field": "drugname",
+          "string": "DEFINITY",
+          "suspect_rows": 1719
+        },
+        {
+          "field": "drugname",
+          "string": "ULTRAVIST 300",
+          "suspect_rows": 1715
+        }
+      ]
+    },
+    "mapper_version": "3",
+    "min_count_concomitant_drugname": 5,
+    "overrides": 95,
+    "overrides_unused": [],
+    "seconds": 2650
+  },
+  "flags": {
+    "flagged": {
+      "burst": 72840,
+      "co_reported": 14872,
+      "dme": 16148,
+      "ime": 258272,
+      "likely_indication": 18043,
+      "litigation_heavy": 11238,
+      "non_clinical": 40486,
+      "on_label": 14205,
+      "pregnancy_reports": 74365,
+      "single_sender": 28209
+    },
+    "flags_version": "5",
+    "label_unknown": 234436,
+    "pairs": 808243,
+    "seconds": 140,
+    "thresholds": {
+      "burst_share": 0.5,
+      "indication_share": 0.01,
+      "litigation_share": 0.25,
+      "min_related_chars": 8,
+      "sender_share": 0.8,
+      "series_share": 0.8
+    }
+  },
+  "history": {
+    "cases": 20044729,
+    "counts": {
+      "emerging_ever": 557474,
+      "emerging_now": 21132,
+      "ever_signal": 911778,
+      "pairs": 3921570,
+      "recent_change": 33615,
+      "signal_now": 774628
+    },
+    "history_version": "1",
+    "lookback": 4,
+    "min_cases_emerging": 5,
+    "quarters": [
+      "2004q1",
+      "2026q3",
+      91
+    ],
+    "seconds": 99,
+    "variant": "primary",
+    "window": 8
+  },
+  "link": {
+    "counts": {
+      "cases": 20948060,
+      "cases_eligible_for_duplicate_check": 5019699,
+      "cases_eligible_for_twin_check": 5592919,
+      "drug_rows_unmapped": 4186260,
+      "duplicate_groups": 337658,
+      "exact_matches": 297127,
+      "flagged_exact_groups": 117120,
+      "ingredient_rows": 82787443,
+      "largest_group": 153,
+      "probable_duplicates_flagged": 650314,
+      "twin_matches": 1190965
+    },
+    "link_version": "4"
+  },
+  "pairs": {
+    "aggregate_version": "1",
+    "cases_in_analysis": 20044729,
+    "drugs": 4814,
+    "events": 25090,
+    "pairs": 3921570,
+    "seconds": 17,
+    "variant": {
+      "exclude_duplicates": true,
+      "health_professional_only": false,
+      "name": "primary",
+      "roles": "suspect",
+      "stratified": false
+    }
+  },
+  "reconciliation": {
+    "band": [
+      0.8,
+      1.25
+    ],
+    "in_band": 40,
+    "received_from": "20121001",
+    "rows": [
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "metformin",
+        "openfda": 407534,
+        "ours": 537143,
+        "ours_comparable": 405710,
+        "ratio": 0.9955
+      },
+      {
+        "event": "Lactic acidosis",
+        "in_band": true,
+        "ingredient": "metformin",
+        "openfda": 18956,
+        "ours": 22826,
+        "ours_comparable": 18874,
+        "ratio": 0.9957
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "atorvastatin",
+        "openfda": 427552,
+        "ours": 546519,
+        "ours_comparable": 425214,
+        "ratio": 0.9945
+      },
+      {
+        "event": "Rhabdomyolysis",
+        "in_band": true,
+        "ingredient": "atorvastatin",
+        "openfda": 4478,
+        "ours": 6142,
+        "ours_comparable": 4437,
+        "ratio": 0.9908
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "adalimumab",
+        "openfda": 565372,
+        "ours": 742572,
+        "ours_comparable": 555065,
+        "ratio": 0.9818
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "etanercept",
+        "openfda": 389303,
+        "ours": 595178,
+        "ours_comparable": 379066,
+        "ratio": 0.9737
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "infliximab",
+        "openfda": 195629,
+        "ours": 253438,
+        "ours_comparable": 188246,
+        "ratio": 0.9623
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "rituximab",
+        "openfda": 226085,
+        "ours": 247787,
+        "ours_comparable": 216529,
+        "ratio": 0.9577
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "natalizumab",
+        "openfda": 69626,
+        "ours": 181241,
+        "ours_comparable": 69737,
+        "ratio": 1.0016
+      },
+      {
+        "event": "Progressive multifocal leukoencephalopathy",
+        "in_band": true,
+        "ingredient": "natalizumab",
+        "openfda": 1581,
+        "ours": 2060,
+        "ours_comparable": 1690,
+        "ratio": 1.0689
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "lenalidomide",
+        "openfda": 381560,
+        "ours": 432553,
+        "ours_comparable": 380951,
+        "ratio": 0.9984
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "dupilumab",
+        "openfda": 518538,
+        "ours": 517620,
+        "ours_comparable": 517605,
+        "ratio": 0.9982
+      },
+      {
+        "event": "Conjunctivitis",
+        "in_band": true,
+        "ingredient": "dupilumab",
+        "openfda": 6099,
+        "ours": 6088,
+        "ours_comparable": 6088,
+        "ratio": 0.9982
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "secukinumab",
+        "openfda": 162770,
+        "ours": 160150,
+        "ours_comparable": 160147,
+        "ratio": 0.9839
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "nivolumab",
+        "openfda": 99202,
+        "ours": 97269,
+        "ours_comparable": 97212,
+        "ratio": 0.9799
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "pembrolizumab",
+        "openfda": 109044,
+        "ours": 108024,
+        "ours_comparable": 107989,
+        "ratio": 0.9903
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "semaglutide",
+        "openfda": 111228,
+        "ours": 111105,
+        "ours_comparable": 111027,
+        "ratio": 0.9982
+      },
+      {
+        "event": "Pancreatitis",
+        "in_band": true,
+        "ingredient": "semaglutide",
+        "openfda": 1734,
+        "ours": 1731,
+        "ours_comparable": 1731,
+        "ratio": 0.9983
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "tirzepatide",
+        "openfda": 181240,
+        "ours": 181178,
+        "ours_comparable": 181140,
+        "ratio": 0.9994
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "rivaroxaban",
+        "openfda": 193700,
+        "ours": 208537,
+        "ours_comparable": 192916,
+        "ratio": 0.996
+      },
+      {
+        "event": "Gastrointestinal haemorrhage",
+        "in_band": true,
+        "ingredient": "rivaroxaban",
+        "openfda": 20865,
+        "ours": 21729,
+        "ours_comparable": 20857,
+        "ratio": 0.9996
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "apixaban",
+        "openfda": 278743,
+        "ours": 280135,
+        "ours_comparable": 276672,
+        "ratio": 0.9926
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "warfarin",
+        "openfda": 138107,
+        "ours": 223486,
+        "ours_comparable": 137988,
+        "ratio": 0.9991
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "methotrexate",
+        "openfda": 415369,
+        "ours": 512630,
+        "ours_comparable": 403417,
+        "ratio": 0.9712
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "pregabalin",
+        "openfda": 208797,
+        "ours": 274655,
+        "ours_comparable": 205562,
+        "ratio": 0.9845
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "gabapentin",
+        "openfda": 307378,
+        "ours": 378385,
+        "ours_comparable": 305482,
+        "ratio": 0.9938
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "levothyroxine",
+        "openfda": 457329,
+        "ours": 591677,
+        "ours_comparable": 454966,
+        "ratio": 0.9948
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "omeprazole",
+        "openfda": 378538,
+        "ours": 487989,
+        "ours_comparable": 376743,
+        "ratio": 0.9953
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "ranitidine",
+        "openfda": 490875,
+        "ours": 527811,
+        "ours_comparable": 487408,
+        "ratio": 0.9929
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "oxycodone",
+        "openfda": 379437,
+        "ours": 457398,
+        "ours_comparable": 376537,
+        "ratio": 0.9924
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "fentanyl",
+        "openfda": 144260,
+        "ours": 201060,
+        "ours_comparable": 143759,
+        "ratio": 0.9965
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "sertraline",
+        "openfda": 172012,
+        "ours": 227454,
+        "ours_comparable": 170783,
+        "ratio": 0.9929
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "quetiapine",
+        "openfda": 138053,
+        "ours": 201340,
+        "ours_comparable": 135487,
+        "ratio": 0.9814
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "aripiprazole",
+        "openfda": 100739,
+        "ours": 125071,
+        "ours_comparable": 96211,
+        "ratio": 0.9551
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "montelukast",
+        "openfda": 146360,
+        "ours": 181161,
+        "ours_comparable": 144869,
+        "ratio": 0.9898
+      },
+      {
+        "event": "Suicidal ideation",
+        "in_band": true,
+        "ingredient": "montelukast",
+        "openfda": 1949,
+        "ours": 3131,
+        "ours_comparable": 1945,
+        "ratio": 0.9979
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "isotretinoin",
+        "openfda": 39823,
+        "ours": 59989,
+        "ours_comparable": 40183,
+        "ratio": 1.009
+      },
+      {
+        "event": null,
+        "in_band": true,
+        "ingredient": "levonorgestrel",
+        "openfda": 138762,
+        "ours": 220600,
+        "ours_comparable": 138527,
+        "ratio": 0.9983
+      },
+      {
+        "event": "Neutropenia",
+        "in_band": true,
+        "ingredient": "clozapine",
+        "openfda": 19526,
+        "ours": 20291,
+        "ours_comparable": 19348,
+        "ratio": 0.9909
+      },
+      {
+        "event": "Interstitial lung disease",
+        "in_band": true,
+        "ingredient": "amiodarone",
+        "openfda": 1634,
+        "ours": 2007,
+        "ours_comparable": 1615,
+        "ratio": 0.9884
+      }
+    ],
+    "total": 40
+  },
+  "signals": {
+    "expected": "expected",
+    "flagged": {
+      "concordant": 501944,
+      "eb_signal": 530759,
+      "prr_signal": 786387,
+      "ror_signal": 898822,
+      "signal": 774628
+    },
+    "mgps": {
+      "cells": 120783260,
+      "converged": true,
+      "hyperparameters": {
+        "alpha1": 0.10034448362677005,
+        "alpha2": 0.4478699256666758,
+        "beta1": 0.006181205594573338,
+        "beta2": 0.5911079649462473,
+        "p": 0.07880223712065186
+      },
+      "likelihood": "full (zero cells included)",
+      "log_likelihood": -17812449.400031652,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "observed_cells": 3921570,
+      "squashed_points": 194656,
+      "starts_at_best": "5 of 5"
+    },
+    "pairs": 3921570,
+    "seconds": 128,
+    "signals_version": "1"
+  }
+}

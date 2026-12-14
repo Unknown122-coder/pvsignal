@@ -1,0 +1,30 @@
+{
+  "name": "pvsignal-web",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "pvsignal explorer: drug safety signals from FDA adverse event reports",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node scripts/lint-copy.mjs && astro build",
+    "check": "astro check",
+    "test": "node --test --experimental-strip-types src/lib/*.test.ts",
+    "lint:copy": "node scripts/lint-copy.mjs",
+    "serve": "node scripts/serve-dist.mjs"
+  },
+  "dependencies": {
+    "@astrojs/svelte": "^9.1.7",
+    "astro": "^7.5.1",
+    "svelte": "^5.61.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.8",
+    "lighthouse": "^12.8.2",
+    "playwright": "1.64",
+    "typescript": "^6.0.3"
+  }
+}

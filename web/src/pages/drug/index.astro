@@ -1,0 +1,12 @@
+---
+// Template: served for /drug/<key> by rewrites
+// (vercel.json, astro.config.mjs in dev). The page reads the address in the browser.
+import Base from "../../layouts/Base.astro";
+import DrugPage from "../../components/DrugPage.svelte";
+import manifest from "../../data/manifest.json";
+---
+
+<Base title="Loading" app>
+  <DrugPage client:load quarters={manifest.quarters} />
+  <noscript><p>This page needs JavaScript to load its data. The same data is available as files on the <a href="/data">data page</a>.</p></noscript>
+</Base>

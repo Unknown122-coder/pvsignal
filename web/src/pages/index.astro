@@ -1,0 +1,54 @@
+---
+import Base from "../layouts/Base.astro";
+import Search from "../components/Search.svelte";
+import Feed from "../components/Feed.svelte";
+import manifest from "../data/manifest.json";
+
+const fmt = new Intl.NumberFormat("en-US");
+const h = manifest.headline;
+const q = (s: string) => s.replace(/^(\d{4})q(\d)$/, "$1 Q$2");
+---
+
+<Base title="pvsignal">
+  <section class="hero">
+    <h1>Which medicines are being reported with which adverse events more often than expected?</h1>
+    <p class="lede">
+      pvsignal runs the statistics drug safety teams use on every report sent to the FDA since 2004, and
+      shows its working. {fmt.format(manifest.counts.cases)} reports, {fmt.format(manifest.counts.drugs)} medicines,
+      data through {q(manifest.data_through)}.
+    </p>
+    <Search client:load />
+  </section>
+
+  <section class="numbers" aria-label="How well the method works">
+    <a class="stat" href="/validation#auc">
+      <span class="value">{h["omop/narrow"]?.toFixed(2)}</span>
+      <span class="label">AUC against the OMOP reference set: how well signals separate 165 known reactions from 230 non-reactions</span>
+    </a>
+    <a class="stat" href="/validation#lead">
+      <span class="value">{Math.round((h.lead_share_before ?? 0) * 100)}%</span>
+      <span class="label">of 62 safety label changes made in 2013 (Harpaz reference set) were preceded by a signal in the reports received before them</span>
+    </a>
+    <a class="stat" href="/validation#lead">
+      <span class="value">{h.lead_median_quarters} quarters</span>
+      <span class="label">median lead time from that first signal to the label change</span>
+    </a>
+  </section>
+
+  <Feed client:visible />
+</Base>
+
+<style>
+  .hero { padding: 1rem 0 2rem; }
+  .hero h1 { max-width: 30ch; font-size: clamp(1.8rem, 4vw, 2.6rem); }
+  .lede { font-size: 1.15rem; color: var(--ink-2); max-width: 62ch; }
+  .numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 0 0 1.5rem; }
+  .stat {
+    display: flex; flex-direction: column; gap: 0.35rem; padding: 1rem 1.15rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    color: var(--ink); text-decoration: none;
+  }
+  .stat:hover { border-color: var(--axis); }
+  .stat .value { font-size: 2rem; font-weight: 650; line-height: 1.1; }
+  .stat .label { font-size: var(--step--1); color: var(--ink-2); }
+</style>

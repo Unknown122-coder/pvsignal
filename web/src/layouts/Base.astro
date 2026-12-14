@@ -1,0 +1,165 @@
+---
+import "../styles/global.css";
+import manifest from "../data/manifest.json";
+
+interface Props {
+  title: string;
+  description?: string;
+  wide?: boolean;
+  /** Client-rendered page: keep the footer below the fold until the data arrives (no layout shift). */
+  app?: boolean;
+}
+const { title, description = "Drug safety signals from FDA adverse event reports, with the statistics shown.", wide = true, app = false } = Astro.props;
+const fullTitle = title === "pvsignal" ? "pvsignal: drug safety signals from FDA adverse event reports" : `${title} | pvsignal`;
+const cases = new Intl.NumberFormat("en-US").format(manifest.counts.cases);
+const path = Astro.url.pathname;
+const nav = [
+  ["/", "Signals"],
+  ["/methods", "Methods"],
+  ["/validation", "Validation"],
+  ["/data", "Data"],
+  ["/about", "About"],
+] as const;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      try {
+        const t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site">
+      <div class="wrap bar">
+        <a class="brand" href="/" aria-label="pvsignal home">pv<span>signal</span></a>
+        <nav aria-label="Main">
+          {nav.map(([href, label]) => (
+            <a href={href} aria-current={(href === "/" ? path === "/" : path.startsWith(href)) ? "page" : undefined}>{label}</a>
+          ))}
+        </nav>
+        <button class="theme" type="button" aria-label="Toggle dark theme" title="Toggle theme">◐</button>
+      </div>
+    </header>
+    <main id="main" class:list={["wrap", { narrow: !wide, app }]}>
+      <slot />
+    </main>
+    <footer class="site">
+      <div class="wrap">
+        <p>
+          <strong>Not medical advice.</strong> Do not stop or change a medicine because of anything on this
+          site; talk to your doctor or pharmacist.
+        </p>
+        <p class="small muted">
+          Adverse event reports are unverified and do not establish that a medicine caused the event. They
+          may be duplicated or incomplete, and they cannot be used to calculate how often an event happens.
+          A signal here means an event was reported with a medicine more often than expected, nothing more.
+          Data: FDA Adverse Event Monitoring System (formerly FAERS) quarterly files through
+          {" "}{manifest.data_through.replace("q", " Q")}, {cases} cases after cleaning. Independent project,
+          not affiliated with or endorsed by the FDA. Data version {manifest.built}{manifest.commit ? ` (${manifest.commit})` : ""}.
+        </p>
+      </div>
+    </footer>
+    <script>
+      const btn = document.querySelector<HTMLButtonElement>("button.theme");
+      btn?.addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme
+          ? root.dataset.theme === "dark"
+          : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try {
+          localStorage.setItem("theme", root.dataset.theme);
+        } catch {}
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: -999px;
+  }
+  .skip:focus {
+    left: 1rem;
+    top: 0.5rem;
+    background: var(--surface);
+    padding: 0.5rem 1rem;
+    z-index: 10;
+  }
+  header.site {
+    border-bottom: 1px solid var(--hairline);
+    background: var(--surface);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: 3.5rem;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--ink);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+  }
+  .brand span {
+    color: var(--accent-ink);
+  }
+  nav {
+    display: flex;
+    gap: 1.1rem;
+    flex-wrap: wrap;
+    font-size: var(--step--1);
+  }
+  nav a {
+    color: var(--ink-2);
+    text-decoration: none;
+    padding: 0.2rem 0;
+  }
+  nav a[aria-current="page"] {
+    color: var(--ink);
+    box-shadow: inset 0 -2px 0 var(--ink);
+  }
+  .theme {
+    margin-left: auto;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    width: 2rem;
+    height: 2rem;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  main {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+    min-height: 60vh;
+  }
+  main.app {
+    min-height: calc(100vh - 3.5rem);
+  }
+  footer.site {
+    border-top: 1px solid var(--hairline);
+    padding: 1.5rem 0 2.5rem;
+    background: var(--surface);
+  }
+  footer p {
+    max-width: 90ch;
+  }
+</style>
