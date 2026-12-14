@@ -132,13 +132,13 @@ related wordings, which caught both M4 indication misses.
 Exit: site live; Lighthouse 95+ on the home page and a pair page; a pair
 page's numbers reproduced by hand from the published Parquet.
 
-Status (2026-12-15): built and verified locally, not yet deployed. Publish
-stage, all pages, charts and the wording lint are done; Lighthouse 100 on the
-home page and 96 on a pair page (all other categories 100); the faricimab /
+Status: **done 2026-12-15.** Live at https://pvsignal.vercel.app, data at
+https://huggingface.co/datasets/MLBrat/pvsignal (public, CC BY 4.0).
+Lighthouse on the live site: home 100/100/100/100, pair pages 98 to 100
+performance and 100 in the other three; drug pages 99; event pages 90 (their
+bucket still comes from Hugging Face through a redirect). The faricimab /
 retinal thickening page reproduced from `parquet/signals.parquet` with the SQL
-on the data page (IC 10.256, IC025 10.181, PRR 18,796, ROR 22,717). Waiting on
-the owner's approval for the two public steps: uploading `data/publish` to a
-public Hugging Face dataset and deploying the site to Vercel.
+on the data page (IC 10.256, IC025 10.181, PRR 18,796, ROR 22,717).
 
 ## M7. Automation and release
 

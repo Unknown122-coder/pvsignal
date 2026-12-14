@@ -30,3 +30,6 @@ web/.astro/
 # OS
 .DS_Store
 Thumbs.db
+
+# Drug shards staged for deploy (scripts/stage-drugs.mjs)
+web/public/data/

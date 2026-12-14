@@ -13,6 +13,17 @@
   let failed = $state(false);
   let active = $state(-1);
   let open = $state(false);
+  let input: HTMLInputElement | undefined = $state();
+
+  // Text typed before this island hydrated: Svelte copies it into `q`, but the focus
+  // that would have loaded the index came before hydration. Load it and open now.
+  $effect(() => {
+    if (input && input.value) {
+      if (!q) q = input.value;
+      prime();
+      open = document.activeElement === input;
+    }
+  });
 
   async function prime() {
     if (ready || failed) return;
@@ -87,8 +98,9 @@
     aria-autocomplete="list"
     aria-activedescendant={active >= 0 ? `q-${active}` : undefined}
     bind:value={q}
+    bind:this={input}
     onfocus={() => { prime(); open = true; }}
-    oninput={() => { open = true; active = -1; }}
+    oninput={() => { prime(); open = true; active = -1; }}
     onkeydown={key}
     onblur={() => setTimeout(() => (open = false), 150)}
     {autofocus}

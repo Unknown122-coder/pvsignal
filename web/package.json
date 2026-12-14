@@ -13,7 +13,9 @@
     "check": "astro check",
     "test": "node --test --experimental-strip-types src/lib/*.test.ts",
     "lint:copy": "node scripts/lint-copy.mjs",
-    "serve": "node scripts/serve-dist.mjs"
+    "serve": "node scripts/serve-dist.mjs",
+    "stage-drugs": "node scripts/stage-drugs.mjs",
+    "deploy": "node scripts/stage-drugs.mjs && npx vercel@69 deploy --prod --yes"
   },
   "dependencies": {
     "@astrojs/svelte": "^9.1.7",

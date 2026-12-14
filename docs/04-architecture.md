@@ -112,6 +112,16 @@ PRR, ROR, chi-square and the expected count are not shipped in the JSON: the
 site computes them from `(a, n_drug, n_event, N)` (`web/src/lib/stats.ts`,
 tested against `stats.py` through `web/src/lib/stats.golden.json`). The IC
 history is recomputed in the browser from the cumulative series and margins.
+Hosting as deployed (2026-12-15): the dataset is public on Hugging Face
+(`MLBrat/pvsignal`, uploaded by `pipeline/scripts/hf_upload.py`), and the site
+reads it through `PUBLIC_DATA_URL`. Hugging Face answers every file with a
+redirect to its CDN, about 250 ms per file before any data, so the `drugs/`
+shards (57.6 MB, the first request of drug and pair pages) also ship inside
+the Vercel deployment (`npm run deploy` stages them; Hobby allows 100 MB and
+15,000 files per deployment). That took the live pair page from 92 to 98+.
+Event buckets (46 MB) would pass the 100 MB limit, so they stay on Hugging
+Face.
+
 The 2026 Q3 publish is about 10,600 files and 195 MB of JSON, the largest file
 2.1 MB (`feed_more`), plus 169 MB of Parquet.
 

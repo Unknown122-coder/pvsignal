@@ -1,0 +1,23 @@
+---
+// Starts a template page's main data request while the HTML is still parsing, before
+// the island's script loads; lib/data.ts load() picks up the same Response.
+// kind: "drug" and "pair" fetch drugs/<slug>.json.gz; "event" fetches its event bucket.
+interface Props { kind: "drug" | "event" | "pair" }
+const { kind } = Astro.props;
+const base = (import.meta.env.PUBLIC_DATA_URL as string | undefined) ?? "/data";
+---
+
+<script is:inline define:vars={{ kind, base }}>
+  (() => {
+    const parts = location.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+    let path = null;
+    if (kind !== "event" && parts[1]) path = `drugs/${parts[1]}.json.gz`;
+    if (kind === "event" && parts[1]) {
+      let h = 0x811c9dc5;
+      for (const b of new TextEncoder().encode(parts[1].toLowerCase())) h = Math.imul(h ^ b, 0x01000193) >>> 0;
+      path = `events/${String(h % 512).padStart(3, "0")}.json.gz`;
+    }
+    const url = path && path.startsWith("drugs/") ? `/data/${path}` : `${base}/${path}`;
+    if (path) (window.__pvEarly = window.__pvEarly || {})[path] = fetch(url);
+  })();
+</script>

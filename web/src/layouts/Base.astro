@@ -13,6 +13,12 @@ const { title, description = "Drug safety signals from FDA adverse event reports
 const fullTitle = title === "pvsignal" ? "pvsignal: drug safety signals from FDA adverse event reports" : `${title} | pvsignal`;
 const cases = new Intl.NumberFormat("en-US").format(manifest.counts.cases);
 const path = Astro.url.pathname;
+const dataUrl = (import.meta.env.PUBLIC_DATA_URL as string | undefined) ?? "";
+// Hugging Face answers each file with a redirect to its CDN: warm both connections
+// (drug files come from the site itself, see lib/data.ts).
+const preconnect = dataUrl.startsWith("https://huggingface.co")
+  ? ["https://huggingface.co", "https://us.aws.cdn.hf.co"]
+  : dataUrl.startsWith("http") ? [new URL(dataUrl).origin] : [];
 const nav = [
   ["/", "Signals"],
   ["/methods", "Methods"],
@@ -33,6 +39,7 @@ const nav = [
     <meta property="og:description" content={description} />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {preconnect.map((o) => <link rel="preconnect" href={o} crossorigin="anonymous" />)}
     <script is:inline>
       try {
         const t = localStorage.getItem("theme");

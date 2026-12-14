@@ -4,9 +4,11 @@
 import Base from "../../layouts/Base.astro";
 import EventPage from "../../components/EventPage.svelte";
 import manifest from "../../data/manifest.json";
+import Prefetch from "../../components/Prefetch.astro";
 ---
 
 <Base title="Loading" app>
+  <Prefetch kind="event" />
   <EventPage client:load quarters={manifest.quarters} />
   <noscript><p>This page needs JavaScript to load its data. The same data is available as files on the <a href="/data">data page</a>.</p></noscript>
 </Base>

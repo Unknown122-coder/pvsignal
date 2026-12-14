@@ -3,6 +3,11 @@
 
 export const DATA_URL: string = (import.meta.env?.PUBLIC_DATA_URL as string | undefined) ?? "/data";
 
+/** Drug files ship with the site (same origin, no redirect: they hold the first paint of
+ * drug and pair pages); everything else is read from DATA_URL. See scripts/stage-drugs.mjs. */
+export const dataUrl = (path: string): string =>
+  path.startsWith("drugs/") ? `/data/${path}` : `${DATA_URL}/${path}`;
+
 export const EVENT_BUCKETS = 512;
 
 /** 32-bit FNV-1a over UTF-8, as publish.fnv1a. */
@@ -54,7 +59,9 @@ export function load<T>(path: string): Promise<T> {
   let p = cache.get(path);
   if (!p) {
     p = (async () => {
-      const res = await fetch(`${DATA_URL}/${path}`);
+      // Template pages start their main request from an inline script (Prefetch.astro).
+      const early = (globalThis as { __pvEarly?: Record<string, Promise<Response>> }).__pvEarly?.[path];
+      const res = await (early ?? fetch(dataUrl(path)));
       if (res.status === 404) throw new NotFound(path);
       if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
       const text = path.endsWith(".gz") ? await gunzip(await res.arrayBuffer()) : await res.text();
