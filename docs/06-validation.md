@@ -31,6 +31,21 @@ files that are committed. The Python results must match:
   (both fits must reach the same likelihood to `1e-6` relative), and EBGM,
   EB05 to `1e-3`.
 
+**As built (2026-12-14):** R 4.4.2 and openEBGM 0.9.1, in
+`validation/golden/`, on 50,000 real cells. These checks run in CI:
+
+- Closed-form measures match to `1e-9`.
+- At openEBGM's hyperparameters, our likelihood (in openEBGM's form) matches
+  to 2e-16 and EBGM to 1.4e-10. EB05 and EB95 match to openEBGM's 6-digit
+  rounding.
+- The fit criterion became **"at least openEBGM's likelihood"**, because
+  openEBGM's own fit stops short. Our fit is 24 log-likelihood units higher.
+  R's `nlminb`, started at our optimum, does not move; started at
+  openEBGM's, it climbs part way and reports false convergence. Comparing
+  EBGM between two different fits would then test openEBGM's optimiser, not
+  our code. The posterior check above, at identical hyperparameters, is the
+  code test.
+
 R is not needed after the golden files exist, and Docker is already installed.
 
 ## Layer 3: the data

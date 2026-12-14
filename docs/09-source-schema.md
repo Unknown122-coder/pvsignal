@@ -249,6 +249,66 @@ A bug was caught on the first attempt and is worth recording. Joining query
 terms with a literal `+AND+` sent `%2B` to openFDA and every count came back
 0, which openFDA reports as HTTP 404 "no matches".
 
+## M3: the statistics on the whole FAERS era (2026-12-14)
+
+### The primary analysis
+
+- **Cases:** 17,580,571, those with a suspect drug mapped to an ingredient
+  and at least one event, probable duplicates excluded.
+- **Table:** 4,710 drugs × 23,651 events, giving 3,480,562 pairs with
+  `a >= 1` and 107,915,648 zero cells.
+- **Run time:** aggregation 15 s; measures and the MGPS fit about 2 minutes.
+
+**MGPS fit.** Full likelihood, zeros included, 199,424 squashed points. It
+converged, with all 5 starts agreeing and no parameter at a bound.
+
+| | Signal component | Background component |
+|---|---|---|
+| This fit | weight 0.084; α 0.0877, β 0.00495 (prior mean 17.7) | α 0.398, β 0.546 (mean 0.73) |
+| DuMouchel 1999, FDA SRS | weight 0.10; α 0.2, β 0.06 (mean 3.3) | α 1.4, β 1.8 (mean 0.78) |
+
+The structure matches the published fit: a small, wide high-signal
+component, and a background centred just below 1.
+
+**The likelihood choice, measured on this data:**
+
+| Likelihood | Fit | EB05 ≥ 2 flags |
+|---|---|---|
+| Full, zeros included (adopted) | converged, 5 of 5 starts | 552,249 |
+| Mixture zero-truncated | a component at the α = 1e-5 bound | 580,518 (28,269 more) |
+| Component zero-truncated (openEBGM) | a component at the α = 1e-5 bound | 525,906 (34,760 lost, 8,417 gained) |
+
+### Pairs flagged, by variant
+
+| Variant | Cases | Pairs | IC025 > 0, a ≥ 3 | PRR (Evans) | ROR | EB05 ≥ 2 | All four |
+|---|---|---|---|---|---|---|---|
+| **Primary** | 17,580,571 | 3,480,562 | **769,537** | 773,318 | 874,122 | 552,249 | 526,632 |
+| Primary suspect only | 17,556,889 | 2,512,716 | 391,159 | 398,204 | 463,442 | 242,936 | 230,149 |
+| All roles | 17,602,859 | 6,389,577 | 1,376,397 | 1,342,236 | 1,626,245 | 792,853 | 764,995 |
+| Health professional | 8,139,339 | 2,663,966 | 606,544 | 619,098 | 691,877 | 438,970 | 418,624 |
+| With duplicates | 17,865,785 | 3,481,024 | 780,293 | 781,419 | 883,501 | 559,444 | 534,349 |
+| Stratified (age band × sex × year) | 17,580,571 | 3,480,562 | 747,360 | 773,318 | 874,122 | 521,201 | 497,664 |
+
+About 22 % of pairs meet the primary rule. That is what whole-database
+disproportionality gives on FAERS, where indications, drug classes and
+reporting campaigns are everywhere; the emerging rule and its flags (M4)
+narrow it. The multiple-comparison count is honest only against the M6
+benchmark's negative controls.
+
+### Face validity
+
+| Drug – event | a | E | IC025 | EB05 | Concordant |
+|---|---|---|---|---|---|
+| pioglitazone – bladder cancer | 7,749 | 41.6 | 7.49 | 182.7 | yes |
+| levofloxacin – tendon rupture | 1,584 | 20.2 | 6.19 | 75.1 | yes |
+| natalizumab – PML | 1,834 | 43.0 | 5.33 | 41.0 | yes |
+| clozapine – neutropenia | 18,670 | 657.3 | 4.81 | 28.1 | yes |
+| atorvastatin – rhabdomyolysis | 3,466 | 134.9 | 4.63 | 25.0 | yes |
+| montelukast – suicidal ideation | 1,504 | 106.5 | 3.74 | 13.5 | yes |
+| semaglutide – pancreatitis | 1,647 | 188.0 | 3.06 | 8.4 | yes |
+| adalimumab – headache | 23,701 | 17,949.7 | 0.38 | 1.31 | no (IC only, barely) |
+| atorvastatin – pneumonia | 992 | 1,370.7 | −0.56 | 0.69 | no |
+
 ## Still to measure
 
 - A legacy AERS quarter (M5).

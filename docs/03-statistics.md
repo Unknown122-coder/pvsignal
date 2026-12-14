@@ -28,6 +28,18 @@ Expected count under independence: `E = (a+b)(a+c) / N`.
 Only cells with `a >= 1` are materialised. `b`, `c`, `d` come from the drug
 total, the event total and `N`, so the full table is never enumerated.
 
+`N` is the number of cases with at least one counted drug and at least one
+event, and the margins are taken within those cases, so every table is
+consistent. Events are keyed on the lower-cased Preferred Term, since older
+quarters spell terms in capitals.
+
+**Zero cells in a table.** With `a >= 1`, `b`, `c` or `d` can still be 0. A
+`b` of 0 means the drug is only ever reported with this event; a `c` of 0
+means the event is only ever reported with this drug. Either makes PRR or
+ROR infinite. The Haldane–Anscombe correction applies to those tables only:
+0.5 is added to all four cells. The ROR p-value used for the Benjamini–
+Hochberg q-value is one-sided, for ROR > 1.
+
 ## The four measures
 
 All four are computed for every pair. They are shown side by side because
@@ -59,11 +71,38 @@ DuMouchel's Gamma-Poisson Shrinker, the method the FDA itself uses.
   `lambda ~ p * Gamma(a1, b1) + (1-p) * Gamma(a2, b2)`.
 - The five hyperparameters are fitted once per run by maximum likelihood on
   the marginal distribution of all cells, which is a mixture of two negative
-  binomials. Two details matter and are easy to get wrong:
-  - cells with `a = 0` are not in the data, so the likelihood is the
-    **zero-truncated** one;
-  - with millions of cells the fit uses **data squashing**: identical or
-    near-identical `(a, E)` cells are binned and weighted.
+  binomials. Three details matter and are easy to get wrong:
+  - **The zero cells.** Cells with `a = 0` are not materialised, but they
+    are fully known: every drug × event combination not observed, with
+    `E = n_drug n_event / N` (107,915,648 of them in the 2012–2026 primary
+    analysis). The fit uses the **full likelihood, zeros included**, so no
+    truncation is needed.
+    - The blueprint planned a zero-truncated likelihood, and two published
+      forms exist. On the real data the hierarchical model's exact form,
+      which truncates the whole mixture, drove one component to the
+      `alpha = 1e-5` bound. A component piled up at λ ≈ 0 produces only zero
+      counts, truncation removes exactly those, and the likelihood is free
+      to use it.
+    - DuMouchel & Pregibon's form, used by openEBGM, truncates each
+      component separately. That is a different model from the one its own
+      posterior assumes. On simulated data it misplaced about a third of the
+      `EB05 >= 2` flags.
+
+    Both truncated forms remain in the code (`truncation=`), the second
+    validated exactly against openEBGM.
+  - **Data squashing.** With millions of cells, cells with equal `a` and `E`
+    within 1 % on the log scale are merged into one weighted point.
+    openEBGM's bins of 50 consecutive cells moved EBGM by up to 16 % on
+    simulated data, because in the sparse tail they span wide ranges of `E`.
+    The 1 % bins move it by under 1e-5.
+  - **The optimiser.** L-BFGS-B, from five starts, within openEBGM's bounds
+    (`[1e-5, 20]`). The number of starts reaching the best value is recorded.
+    Unbounded, the optimiser ran to `alpha ~ 1e16`, where the log-gamma
+    differences lose all precision.
+- In the stratified sensitivity run the prior is still fitted on crude
+  expected counts, since the stratified expected count of every zero cell is
+  impractical to enumerate. Stratification enters through each pair's `E` in
+  the posterior and in IC.
 - Posterior for a cell is a two-component gamma mixture with updated weight
   `Q`. Then
   `EBGM = exp( Q*(digamma(a1+a) - ln(b1+E)) + (1-Q)*(digamma(a2+a) - ln(b2+E)) )`.

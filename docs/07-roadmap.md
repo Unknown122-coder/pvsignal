@@ -69,6 +69,21 @@ Every count and the reasoning behind each rule are in `09-source-schema.md`.
 Exit: `signals.parquet` for the latest quarter; golden tests green; EBGM fit
 converges and its hyperparameters are plausible against published FAERS fits.
 
+**Done 2026-12-14.**
+
+- **Data:** 3,480,562 pairs over 17,580,571 cases. Six variants, each a
+  switch on one query.
+- **Golden tests against R and openEBGM in CI:** closed forms to 1e-9, the
+  likelihood to 2e-16, EBGM to 1.4e-10.
+- **MGPS:** a full-likelihood fit, zero cells included. All starts agree,
+  and the structure matches DuMouchel's published fit.
+- **Primary rule:** flags 769,537 pairs.
+- **Two findings:**
+  - openEBGM's default fit stops short of the maximum.
+  - Both zero-truncated likelihoods degenerate on this data.
+
+Details in `03-statistics.md` and `09-source-schema.md`.
+
 ## M4. Time and emerging
 
 - Counts by first-received quarter; vectorised IC history.
