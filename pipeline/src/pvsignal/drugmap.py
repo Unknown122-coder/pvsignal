@@ -22,6 +22,7 @@ import pyarrow.parquet as pq
 
 from pvsignal.drugs import (
     APPROX_MIN_SCORE,
+    APPROX_MIN_SIMILARITY,
     MAPPER_VERSION,
     Cache,
     Ingredient,
@@ -177,17 +178,21 @@ def run(
             resolver, todo, workers=workers,
             progress=lambda n: log(f"  {n:,}/{len(todo):,}  {time.time() - t0:5.0f}s"),
         )  # fmt: skip
-    resolved.update(
-        {k: v for k, v in overrides.items() if k in {(f, s) for f, s, *_ in candidates}}
-    )
+    present = {(f, s) for f, s, *_ in candidates}
+    resolved.update({k: v for k, v in overrides.items() if k in present})
+    unused = sorted(f"{f}:{s}" for f, s in overrides if (f, s) not in present)
+    if unused:
+        log(f"WARNING: {len(unused)} overrides match no drug string: {unused[:5]}")
     map_path = reference / MAP_FILE
     write_map(map_path, candidates, resolved)
     report = {
         "mapper_version": MAPPER_VERSION,
         "approx_min_score": APPROX_MIN_SCORE,
+        "approx_min_similarity": APPROX_MIN_SIMILARITY,
         "min_count_concomitant_drugname": min_count,
         "strings": len(candidates),
         "overrides": len(overrides),
+        "overrides_unused": unused,
         "seconds": round(time.time() - t0),
         "coverage": coverage(silver, map_path),
     }

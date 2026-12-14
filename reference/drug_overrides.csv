@@ -1,1 +1,51 @@
 field,string,rxcuis,names,note
+prod_ai,DEVICE,,,not a drug
+prod_ai,INVESTIGATIONAL PRODUCT,,,blinded or unnamed trial product
+prod_ai,VITAMINS,,,unspecified class
+prod_ai,HERBALS,,,unspecified class
+prod_ai,DIETARY SUPPLEMENT,,,unspecified class
+prod_ai,COVID-19 VACCINE NOS,,,product unspecified
+prod_ai,INFLUENZA VIRUS VACCINE,,,product unspecified
+drugname,UNSPECIFIED INGREDIENT,,,approximate match gave caviar
+drugname,SOLOSTAR,,,"pen device, insulin not named"
+prod_ai,AZTREONAM LYSINE,1272,aztreonam,salt
+prod_ai,ASPIRIN DL-LYSINE,1191,aspirin,salt
+prod_ai,PANTOPRAZOLE MAGNESIUM,40790,pantoprazole,salt
+drugname,GLIVEC,282388,imatinib,EU brand
+drugname,MABTHERA,121191,rituximab,EU brand
+drugname,ACLASTA,77655,zoledronic acid,EU brand
+drugname,ZOMETA,77655,zoledronic acid,brand
+drugname,JAKAVI,1193326,ruxolitinib,EU brand
+drugname,ACTILYSE,8410,alteplase,EU brand; approximate match gave charcoal
+drugname,SERETIDE,41126;36117,fluticasone;salmeterol,EU brand; approximate match gave seractide
+drugname,CO-DIOVAN,5487;69749,hydrochlorothiazide;valsartan,EU brand
+drugname,INCIVO,1102261,telaprevir,EU brand
+drugname,TELAVIC,1102261,telaprevir,JP brand
+drugname,INCIVEK,1102261,telaprevir,withdrawn brand
+drugname,VX-950 (TELAPREVIR),1102261,telaprevir,development code
+drugname,VICTRELIS,1102129,boceprevir,withdrawn brand
+drugname,PEGINTRON,253453,peginterferon alfa-2b,brand
+drugname,REBETOL,9344,ribavirin,withdrawn brand
+drugname,AVANDIA,84108,rosiglitazone,brand
+drugname,YAZ,11636;4124,drospirenone;ethinyl estradiol,brand
+drugname,YASMIN,11636;4124,drospirenone;ethinyl estradiol,brand
+drugname,OCELLA,11636;4124,drospirenone;ethinyl estradiol,brand
+drugname,IMPLANON,14584,etonogestrel,brand
+drugname,LANTUS SOLOSTAR,274783,insulin glargine,brand + pen
+drugname,HUMALOG LISPRO,86009,insulin lispro,brand
+drugname,OXYTROL FOR WOMEN,32675,oxybutynin,brand
+drugname,ALEVE CAPLET,7258,naproxen,brand
+drugname,"ALEVE CAPLET/TABLET,MIDOL EXTENDED RELIEF CAPLET",7258,naproxen,brand
+drugname,INVEGA SUSTENNA,679314,paliperidone,brand
+drugname,LUPRON DEPOT,42375,leuprolide,brand
+drugname,SANDOSTATIN LAR,7617,octreotide,brand
+drugname,DURAGESIC,4337,fentanyl,brand
+drugname,SANDOZ FENTANYL TRANSDERMAL SYSTEM,4337,fentanyl,generic
+drugname,BAYER GENUINE ASPIRIN ORIGINAL STRENGTH,1191,aspirin,brand
+drugname,BACLOFEN INTRATHECAL,1292,baclofen,route in name
+drugname,NICODERM CQ CLEAR 21MG,7407,nicotine,brand
+drugname,NICODERM CQ CLEAR 14MG,7407,nicotine,brand
+drugname,PARAGARD 380A,2837,copper,intrauterine device
+drugname,DIANEAL LOW CALCIUM,1901;4850;6579;114202;9863,calcium chloride;glucose;magnesium chloride;lactate;sodium chloride,dialysate
+drugname,DIANEAL LOW CALCIUM (ULTRABAG),1901;4850;6579;114202;9863,calcium chloride;glucose;magnesium chloride;lactate;sodium chloride,dialysate
+drugname,DIANEAL PD2,1901;4850;6579;114202;9863,calcium chloride;glucose;magnesium chloride;lactate;sodium chloride,dialysate
