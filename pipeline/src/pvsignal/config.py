@@ -27,3 +27,7 @@ def silver_dir() -> Path:
 def reference_dir() -> Path:
     """Committed reference tables (drug map, aliases, event groups)."""
     return REPO_ROOT / "reference"
+
+
+def gold_dir() -> Path:
+    return data_dir() / "gold"

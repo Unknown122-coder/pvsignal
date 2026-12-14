@@ -20,7 +20,7 @@ correction; their shrinkage already handles small and zero counts.
 """
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 import numpy.typing as npt
@@ -138,18 +138,40 @@ def _log_nb(a: F, e: F, alpha: float, beta: float) -> F:
     )  # fmt: skip
 
 
-def log_likelihood(h: Hyper, a: Any, e: Any, weight: Any = None, truncated: bool = True) -> float:
-    """Marginal log-likelihood of the cells, zero-truncated by default.
+Truncation = Literal["mixture", "component", "none"]
 
-    Cells with a = 0 are never materialised, so the right likelihood conditions
-    on a >= 1: each cell's mixture probability is divided by 1 - P(a = 0).
+
+def log_likelihood(
+    h: Hyper, a: Any, e: Any, weight: Any = None, truncation: Truncation = "mixture"
+) -> float:
+    """Marginal log-likelihood of the cells.
+
+    Cells with a = 0 are never materialised, so the likelihood must condition
+    on a >= 1. Two published forms do that:
+
+    - ``mixture``: the hierarchical model's exact conditional likelihood. With
+      a ~ Poisson(lambda E) and lambda from the two-gamma prior, the mixture
+      probability of each cell is divided by the mixture's 1 - P(a = 0). It is
+      the form consistent with the posterior weight Q (posterior_q), which
+      uses the untruncated densities.
+    - ``component``: DuMouchel and Pregibon (2001), and openEBGM: each
+      negative binomial is divided by its own 1 - P(a = 0) before mixing with
+      weight p. The mixing weight then applies after truncation, a slightly
+      different model; openEBGM still computes Q from untruncated densities.
+
+    ``none`` ignores the truncation and is wrong for this data; it exists to
+    show that.
     """
     a_, e_ = _f(a), _f(e)
     w = np.ones_like(a_) if weight is None else _f(weight)
-    l1 = np.log(h.p) + _log_nb(a_, e_, h.alpha1, h.beta1)
-    l2 = np.log1p(-h.p) + _log_nb(a_, e_, h.alpha2, h.beta2)
-    ll = np.logaddexp(l1, l2)
-    if truncated:
+    n1 = _log_nb(a_, e_, h.alpha1, h.beta1)
+    n2 = _log_nb(a_, e_, h.alpha2, h.beta2)
+    if truncation == "component":
+        z = np.zeros_like(a_)
+        n1 = n1 - np.log(-np.expm1(_log_nb(z, e_, h.alpha1, h.beta1)))
+        n2 = n2 - np.log(-np.expm1(_log_nb(z, e_, h.alpha2, h.beta2)))
+    ll = np.logaddexp(np.log(h.p) + n1, np.log1p(-h.p) + n2)
+    if truncation == "mixture":
         z = np.zeros_like(a_)
         p0 = np.logaddexp(
             np.log(h.p) + _log_nb(z, e_, h.alpha1, h.beta1),
@@ -198,6 +220,8 @@ class Fit:
     message: str
     cells: int
     points: int
+    starts_at_best: int  # starts whose optimum is within 1e-6 (relative) of the best
+    starts: int
 
 
 def _to_theta(h: Hyper) -> F:
@@ -221,12 +245,27 @@ PARAM_LOWER, PARAM_UPPER = 1e-5, 20.0
 P_LOWER, P_UPPER = 1e-5, 1 - 1e-5
 
 
-def fit_hyper(a: Any, e: Any, weight: Any = None, starts: list[Hyper] | None = None) -> Fit:
+def _canonical(h: Hyper) -> Hyper:
+    """The two components are exchangeable; label first the one with the higher prior mean."""
+    if h.alpha1 / h.beta1 >= h.alpha2 / h.beta2:
+        return h
+    return Hyper(h.alpha2, h.beta2, h.alpha1, h.beta1, 1 - h.p)
+
+
+def fit_hyper(
+    a: Any,
+    e: Any,
+    weight: Any = None,
+    starts: list[Hyper] | None = None,
+    truncation: Truncation = "mixture",
+) -> Fit:
     """Maximum likelihood fit of the five hyperparameters, from several starts.
 
-    The likelihood is multimodal, so each start is optimised (bounded
-    Nelder-Mead, then an L-BFGS-B polish, on log and logit scales) and the
-    best result kept.
+    The likelihood can be multimodal, so each start is optimised (L-BFGS-B, on
+    log and logit scales, within openEBGM's bounds) and the best kept. How many
+    starts reached the best value is reported: all of them agreeing is evidence
+    the maximum is global. On the golden sample this reaches a higher
+    likelihood than openEBGM's own fit (docs/09-source-schema.md).
     """
     a_, e_ = _f(a), _f(e)
     w = np.ones_like(a_) if weight is None else _f(weight)
@@ -235,22 +274,21 @@ def fit_hyper(a: Any, e: Any, weight: Any = None, starts: list[Hyper] | None = N
     bounds = [(lo, hi)] * 4 + [(plo, phi)]
 
     def nll(t: F) -> float:
-        v = -log_likelihood(_from_theta(t), a_, e_, w)
+        v = -log_likelihood(_from_theta(t), a_, e_, w, truncation)
         # A log-likelihood of discrete data is never positive: if it is, precision is gone.
         return v if np.isfinite(v) and v >= 0 else np.inf
 
-    best: Any = None
+    results: list[Any] = []
     for s in starts or STARTS:
         x0 = np.clip(_to_theta(s), [b[0] for b in bounds], [b[1] for b in bounds])
-        nm = {"maxiter": 4000, "xatol": 1e-8, "fatol": 1e-10}
-        r1 = optimize.minimize(nll, x0, method="Nelder-Mead", bounds=bounds, options=nm)
-        r2 = optimize.minimize(nll, r1.x, method="L-BFGS-B", bounds=bounds,
-                               options={"ftol": 1e-14, "gtol": 1e-8})  # fmt: skip
-        r = r2 if r2.fun <= r1.fun else r1
-        if best is None or r.fun < best.fun:
-            best = r
-    assert best is not None
-    h = _from_theta(best.x)
+        # ftol 1e-12 is ~3e-7 log-likelihood units on real data; 1e-15 is below what
+        # the arithmetic resolves, and L-BFGS-B then ends "ABNORMAL" at the optimum.
+        opts = {"ftol": 1e-12, "gtol": 1e-8, "maxiter": 2000}
+        results.append(optimize.minimize(nll, x0, method="L-BFGS-B", bounds=bounds, options=opts))
+    best = min(results, key=lambda r: float(r.fun))
+    tol = 1e-6 * abs(float(best.fun))
+    at_best = sum(abs(float(r.fun) - float(best.fun)) <= tol for r in results)
+    h = _canonical(_from_theta(best.x))
     at_bound = any(
         np.isclose(v, b, rtol=1e-4)
         for v in (h.alpha1, h.beta1, h.alpha2, h.beta2)
@@ -259,10 +297,12 @@ def fit_hyper(a: Any, e: Any, weight: Any = None, starts: list[Hyper] | None = N
     return Fit(
         hyper=h,
         log_likelihood=float(-best.fun),
-        converged=bool(np.isfinite(best.fun)) and not at_bound,
+        converged=bool(best.success) and bool(np.isfinite(best.fun)) and not at_bound,
         message=("parameter at a bound; " if at_bound else "") + str(best.message),
         cells=int(np.sum(w)),
         points=int(a_.size),
+        starts_at_best=int(at_best),
+        starts=len(results),
     )
 
 
@@ -283,7 +323,7 @@ def ebgm(h: Hyper, a: Any, e: Any) -> F:
     return np.exp(q * m1 + (1 - q) * m2)
 
 
-def eb_quantile(h: Hyper, a: Any, e: Any, prob: float, iters: int = 100) -> F:
+def eb_quantile(h: Hyper, a: Any, e: Any, prob: float, iters: int = 50) -> F:
     """A quantile of the posterior gamma mixture, by bisection on log lambda."""
     a_, e_ = _f(a), _f(e)
     q = posterior_q(h, a_, e_)

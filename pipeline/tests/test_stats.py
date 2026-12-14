@@ -141,7 +141,7 @@ def test_zero_truncated_fit_recovers_known_hyperparameters(
 def test_untruncated_likelihood_is_the_wrong_one(sim: tuple[np.ndarray, np.ndarray]) -> None:
     # Fitting without truncation on truncated data biases the prior: documents why it matters.
     a, e = sim
-    assert stats.log_likelihood(TRUE, a, e, truncated=False) < stats.log_likelihood(TRUE, a, e)
+    assert stats.log_likelihood(TRUE, a, e, truncation="none") < stats.log_likelihood(TRUE, a, e)
 
 
 def test_squashing_preserves_the_likelihood_and_the_fit(

@@ -188,3 +188,26 @@ def reconcile() -> None:
         counts = f"ours {r['ours_comparable']:>9,} (all {r['ours']:>9,}) openFDA {r['openfda']:>9,}"
         typer.echo(f"{mark} {ratio}  {counts}  {r['ingredient']}{event}")
     typer.echo(f"{report['in_band']} of {report['total']} within {report['band']}")
+
+
+@app.command()
+def signals(
+    variant: list[str] = typer.Option(["primary"], help="Variant name(s), or 'all'."),  # noqa: B008
+) -> None:
+    """Aggregate pair counts and compute the four measures for each variant."""
+    from pvsignal import aggregate
+    from pvsignal import signals as sg
+    from pvsignal.config import data_dir, gold_dir, silver_dir
+
+    names = list(aggregate.VARIANTS) if variant == ["all"] else variant
+    for name in names:
+        v = aggregate.VARIANTS[name]
+        out = gold_dir() / name
+        m = aggregate.build(silver_dir(), out, v, temp_dir=data_dir() / "tmp")
+        typer.echo(f"[{name}] {m['cases_in_analysis']:,} cases, {m['drugs']:,} drugs, "
+                   f"{m['events']:,} events, {m['pairs']:,} pairs ({m['seconds']}s)")  # fmt: skip
+        s = sg.run(out, stratified=v.stratified)
+        h = s["mgps"]["hyperparameters"]
+        typer.echo(f"[{name}] MGPS converged={s['mgps']['converged']} "
+                   + " ".join(f"{k}={val:.4g}" for k, val in h.items()))  # fmt: skip
+        typer.echo(f"[{name}] flagged {s['flagged']} ({s['seconds']}s)")
