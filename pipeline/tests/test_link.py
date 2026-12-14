@@ -32,7 +32,7 @@ MAP_T: T = {
 
 
 def case(cid: int, day: int, **kw: Any) -> dict[str, Any]:
-    base = {"caseid": cid, "fda_dt": date(2020, 1, day), "event_dt": "20191201",
+    base = {"caseid": cid, "fda_dt": date(2020, 1, day), "event_dt": "20191214",
             "age_years": 54.0, "sex": "F", "reporter_country": "US"}  # fmt: skip
     return {**base, **kw}
 
@@ -43,21 +43,22 @@ def silver(tmp_path: Path) -> Path:
     s.mkdir()
     table(s / "cases.parquet", [
         case(1, 1), case(2, 9),                       # duplicates; 2 is newer and kept
-        case(3, 5, age_years=None, sex=None),         # 4 known: same as 4 -> duplicates
-        case(4, 6, age_years=None, sex=None),
-        case(5, 5, age_years=None, sex=None, event_dt=None),  # 3 known: never matched
-        case(6, 6, age_years=None, sex=None, event_dt=None),
+        case(3, 5, age_years=None),                   # age missing in both: not evidence
+        case(4, 6, age_years=None),
+        case(5, 5, event_dt="2019"),                  # year-only date: too coarse
+        case(6, 6, event_dt="2019"),
+        case(9, 3, event_dt="20190101"), case(10, 4, event_dt="20190101"),  # placeholder day
         case(7, 1), case(8, 2),                       # differ only by an unmapped drug
     ], CASE_T)  # fmt: skip
     drugs: list[dict[str, Any]] = []
-    for cid in range(1, 9):
+    for cid in range(1, 11):
         drugs.append({"caseid": cid, "drug_seq": 1, "role_cod": "PS", "prod_ai": "METFORMIN"})
     drugs.append({"caseid": 2, "drug_seq": 2, "role_cod": "C", "drugname": "GLUCOPHAGE"})
     drugs.append({"caseid": 1, "drug_seq": 2, "role_cod": "C", "drugname": "METFORMIN HCL"})
     drugs.append({"caseid": 7, "drug_seq": 2, "role_cod": "C", "drugname": "MYSTERY TONIC"})
     drugs.append({"caseid": 8, "drug_seq": 2, "role_cod": "C", "drugname": "OTHER TONIC"})
     table(s / "case_drugs.parquet", drugs, DRUG_T)
-    reacs = [{"caseid": c, "pt": "Lactic acidosis"} for c in range(1, 9)]
+    reacs = [{"caseid": c, "pt": "Lactic acidosis"} for c in range(1, 11)]
     reacs.append({"caseid": 2, "pt": "lactic acidosis"})  # same term, other case
     table(s / "case_reactions.parquet", reacs, REAC_T)
     table(tmp_path / "map.parquet", [
@@ -81,25 +82,26 @@ def test_ingredients_linked_and_unmapped_rows_kept(silver: Path) -> None:
     assert by[(2, 2)]["ingredient"] == "metformin" and by[(2, 2)]["map_method"] == "exact"
     assert by[(7, 2)]["ingredient"] is None  # unmapped, still present
     assert by[(8, 2)]["map_method"] is None  # not in the map at all, still present
-    assert len(rows) == 12
+    assert len(rows) == 14
 
 
 def test_probable_duplicates(silver: Path) -> None:
     dups = {r["caseid"]: r for r in pq.read_table(silver / "case_duplicates.parquet").to_pylist()}
     # 1 and 2 match: same ingredients after mapping, same reactions ignoring case.
     assert dups[1]["duplicate_of"] == 2 and dups[1]["group_size"] == 2
-    # 3 and 4 match with exactly four known fields; 4 is newer.
-    assert dups[3]["duplicate_of"] == 4
-    # 5 and 6 have only three known fields: not enough evidence.
+    # 3 and 4 agree on everything known, but age is missing in both: no match.
+    assert 3 not in dups and 4 not in dups
+    # 5 and 6 share only a year of event: no match.
     assert 5 not in dups and 6 not in dups
     # 7 and 8 differ in an unmapped drug, so they are not duplicates.
     assert 7 not in dups and 8 not in dups
-    assert set(dups) == {1, 3}
+    # 9 and 10 share 1 January, which is mostly a placeholder: no match.
+    assert set(dups) == {1}
 
 
 def test_manifest_counts(silver: Path) -> None:
     import json
 
     c = json.loads((silver / "_link_manifest.json").read_text())["counts"]
-    assert c["probable_duplicates_flagged"] == 2 and c["duplicate_groups"] == 2
+    assert c["probable_duplicates_flagged"] == 1 and c["duplicate_groups"] == 1
     assert c["drug_rows_unmapped"] == 2

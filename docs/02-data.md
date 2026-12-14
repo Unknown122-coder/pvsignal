@@ -77,16 +77,31 @@ distinct cases, **17,945,361 cases** after deletions.
 Different case ids can describe one patient (the manufacturer and the doctor
 both report). Rule: two cases are duplicates when they match on event date,
 age, sex, reporter country, the full set of drugs and the full set of
-reactions, and at least four of those fields are non-missing. Keep the most
-recent (latest `fda_dt`, then highest `caseid`). A field missing in both cases
-counts as equal; the drug and reaction sets must always be known. Drugs are
-compared as mapped ingredients, and an unmapped drug takes part by its raw
-name: two reports naming one drug by brand and by salt still match, two
-differing only in an unmapped drug do not. Duplicates are flagged in
-`case_duplicates`, not deleted. This follows the approach of the published
-cleaned FAERS datasets (Banda 2016, Khaleel 2022); the field threshold is
-ours. The primary analysis excludes flagged cases; a sensitivity run keeps
-them, and the difference is reported.
+reactions, **every one of those fields is known in both cases**, and the
+event date is a full day that is not the 1st of a month. Keep the most recent
+(latest `fda_dt`, then highest `caseid`). Drugs are compared as mapped
+ingredients, and an unmapped drug takes part by its raw name: two reports
+naming one drug by brand and by salt still match, two differing only in an
+unmapped drug do not. Duplicates are flagged in `case_duplicates`, not
+deleted. This follows the approach of the published cleaned FAERS datasets
+(Banda 2016, Khaleel 2022). The primary analysis excludes flagged cases; a
+sensitivity run keeps them, and the difference is reported.
+
+Why so strict (measured 2026-12-14; details in `09-source-schema.md`):
+
+- The first version let a field missing in both cases count as equal, with
+  at least four of the six known. It flagged **3,302,338 cases (18%)**, in
+  groups of up to 13,615: 1.97 million had neither event date nor age, so
+  they matched on sex, country, drug and reaction alone. Those were popular
+  drug-reaction pairs, not duplicates.
+- 24.5% of full event dates fall on the 1st of a month and 10.3% on
+  1 January, against 3.3% and 0.27% by chance: mostly a month or year typed
+  into a day field, so a 1st is not day-level evidence.
+
+Result: 4,269,099 cases eligible, **285,390 flagged (1.6%)** in 156,888
+groups. Erring strict misses some duplicates among sparse reports; merging
+distinct patients would delete real evidence, so that is the safer error,
+and the sensitivity run bounds its effect.
 
 ### 4. Drug normalisation
 Target: RxNorm **ingredient** (RxCUI of type `IN`). Order of attempts:
@@ -95,10 +110,20 @@ Target: RxNorm **ingredient** (RxCUI of type `IN`). Order of attempts:
 2. `drugname` exact match to a brand or ingredient name.
 3. Cleaned `drugname` (strip dose, form, salt, manufacturer, punctuation)
    exact match.
-4. DiAna dictionary lookup.
-5. RxNav `approximateTerm`, accepted only above a score threshold set in M2
-   from a hand-checked sample.
-6. Otherwise unmapped, kept with its raw string.
+4. The same names searched across all RxNav sources, which reaches withdrawn
+   brands (Avandia, Incivek); a retired concept's ingredients come from its
+   RxNav history record.
+5. RxNav `approximateTerm`, accepted only when the top-ranked candidates
+   agree on one concept and one of their names resembles the input
+   (similarity at least 0.85 on the best word window). A hand-checked sample
+   showed the score alone does not separate right from wrong.
+6. Hand-written overrides in `reference/drug_overrides.csv` win over all of
+   the above: the highest-volume misses, plus explicit exclusions for
+   non-drugs such as DEVICE or UNSPECIFIED INGREDIENT.
+7. Otherwise unmapped, kept with its raw string.
+
+The DiAna dictionary planned in the blueprint was not needed: steps 1 to 6
+meet the target.
 
 Combination products map to several ingredients and the case counts for each.
 Salts collapse to the base ingredient. Matching is done on the set of
@@ -109,6 +134,10 @@ depends on the API being up.
 Target for M2: at least 95 % of drug rows and 90 % of distinct cases with a
 suspect drug mapped. The unmapped remainder is listed publicly, most frequent
 first.
+
+**Met 2026-12-14:** 95.8 % of all drug rows, 98.95 % of suspect rows
+(99.4 % from 2014 Q3, 92.7 % for 2012 Q4 to 2014 Q2), and 99.56 % of cases
+with at least one suspect drug mapped (98.43 % with all of them).
 
 ### 5. Reaction terms
 `pt` values are MedDRA Preferred Terms and are kept as published. Normalise

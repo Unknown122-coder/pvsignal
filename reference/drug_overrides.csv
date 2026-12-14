@@ -49,3 +49,48 @@ drugname,PARAGARD 380A,2837,copper,intrauterine device
 drugname,DIANEAL LOW CALCIUM,1901;4850;6579;114202;9863,calcium chloride;glucose;magnesium chloride;lactate;sodium chloride,dialysate
 drugname,DIANEAL LOW CALCIUM (ULTRABAG),1901;4850;6579;114202;9863,calcium chloride;glucose;magnesium chloride;lactate;sodium chloride,dialysate
 drugname,DIANEAL PD2,1901;4850;6579;114202;9863,calcium chloride;glucose;magnesium chloride;lactate;sodium chloride,dialysate
+prod_ai,UNSPECIFIED INGREDIENT,,,no substance named
+prod_ai,ASPIRIN LYSINE,1191,aspirin,salt
+drugname,DIANEAL PD2 (ULTRABAG),1901;4850;6579;114202;9863,calcium chloride;glucose;magnesium chloride;lactate;sodium chloride,dialysate
+drugname,DIANEAL PD4 SOLUTION WITH 1.5% DEXTROSE AND 2.5 MEQ/L CALCIUM,1901;4850;6579;114202;9863,calcium chloride;glucose;magnesium chloride;lactate;sodium chloride,dialysate
+drugname,DIANEAL PD4 SOLUTION WITH 2.5% DEXTROSE AND 2.5 MEQ/L CALCIUM,1901;4850;6579;114202;9863,calcium chloride;glucose;magnesium chloride;lactate;sodium chloride,dialysate
+drugname,LOW CALCIUM PERITONEAL DIALYSIS SOLUTION ( LACTATE- G1.5%),1901;4850;6579;114202;9863,calcium chloride;glucose;magnesium chloride;lactate;sodium chloride,dialysate
+drugname,OMNISCAN,41144,gadodiamide,contrast agent
+drugname,MAGNEVIST,25486,gadopentetate dimeglumine,contrast agent
+drugname,GADAVIST,84990,gadobutrol,contrast agent
+drugname,OMNIPAQUE,5956,iohexol,contrast agent
+drugname,VISIPAQUE,27729,iodixanol,contrast agent
+drugname,LEXISCAN,640062,regadenoson,brand
+drugname,VX-950,1102261,telaprevir,development code
+drugname,AMN107,662281,nilotinib,development code
+drugname,PRILOSEC OTC,7646,omeprazole,brand
+drugname,DARVOCET,161;8785,acetaminophen;propoxyphene,withdrawn brand
+drugname,ASMANEX TWISTHALER,108118,mometasone,brand
+drugname,CHAMPIX,591622,varenicline,EU brand
+drugname,PEG-INTRON,253453,peginterferon alfa-2b,brand
+drugname,ROACTEMRA,612865,tocilizumab,EU brand
+drugname,XEPLION,679314,paliperidone,EU brand
+drugname,RIBAPAK,9344,ribavirin,brand
+drugname,DUROGESIC,4337,fentanyl,EU brand
+drugname,DUROTEP MT,4337,fentanyl,JP brand
+drugname,CORICIDIN HBP COLD AND FLU,161;2400,acetaminophen;chlorpheniramine,brand
+drugname,ONBREZ,1114326,indacaterol,EU brand
+drugname,RIVOTRIL,2598,clonazepam,non-US brand
+drugname,BETAFERON,72257,interferon beta-1b,EU brand
+drugname,GIANVI,11636;4124,drospirenone;ethinyl estradiol,brand
+drugname,BEYAZ,11636;4124;1592257,drospirenone;ethinyl estradiol;levomefolate,brand
+drugname,ENDOXAN,3002,cyclophosphamide,non-US brand
+drugname,ENDOXAN 1G,3002,cyclophosphamide,non-US brand
+drugname,RISPERDAL CONSTA,35636,risperidone,brand
+drugname,FORASEQ,19831;25255,budesonide;formoterol,non-US brand
+drugname,LEPONEX,2626,clozapine,non-US brand
+drugname,CLARITIN REDITABS,28889,loratadine,brand
+drugname,PULMICORT FLEXHALER,19831,budesonide,brand
+drugname,BRILIQUE,1116632,ticagrelor,EU brand
+drugname,EXCEDRIN EXTRA STRENGTH,161;1191;1886,acetaminophen;aspirin;caffeine,brand
+drugname,PREDONINE,8638,prednisolone,JP brand
+drugname,LENADEX,3264,dexamethasone,JP brand
+drugname,ADVIL PM,3498;5640,diphenhydramine;ibuprofen,brand
+drugname,LASILIX,4603,furosemide,FR brand
+drugname,AREDIA,11473,pamidronate,brand
+drugname,CLEXANE,67108,enoxaparin,EU brand

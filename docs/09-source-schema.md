@@ -142,8 +142,113 @@ quarantined or rejoined.
 Each was found because the parser stops on anything it does not recognise;
 none was guessed in advance.
 
+## M2: from report versions to cases (2026-12-14)
+
+| Step | Count |
+|---|---|
+| Report versions in bronze | 20,957,628 |
+| Distinct case ids | 18,045,366 |
+| Case ids on any deleted list | 100,083 |
+| ... republished after their latest deletion, kept | 78 |
+| ... removed | 100,005 |
+| **Cases** | **17,945,361** |
+| Drug rows / ingredient rows | 66,040,604 / 72,051,448 |
+| Probable duplicates flagged | 285,390 (1.6 %), in 156,888 groups |
+
+`prod_ai` is null on 100 % of drug rows from 2012 Q4 to 2014 Q2 and on 0 %
+after: the early era has brand names only.
+
+### Drug mapping (mapper version 3)
+
+108,105 distinct strings: every `prod_ai` value (15,537), plus `drugname`
+where `prod_ai` is null and the string is suspect somewhere or seen at least
+5 times (92,568). About 4 hours of RxNav calls on the first run, all cached;
+a rebuild from cache takes 23 seconds.
+
+| Method | Strings | Suspect rows |
+|---|---|---|
+| exact | 19,208 | 34,784,834 |
+| combo | 7,249 | 2,551,913 |
+| override | 85 | 277,881 |
+| cleaned | 13,622 | 180,812 |
+| approx | 15,747 | 62,577 |
+| retired | 1,782 | 39,653 |
+| excluded (not a drug) | 10 | 83,361 |
+| unmapped | 50,402 | 320,012 |
+
+Coverage, mapped share of rows: suspect 98.95 %; suspect from 2014 Q3
+99.36 %; suspect 2012 Q4 to 2014 Q2 92.70 %; all rows 95.76 %; concomitant
+and other 91.36 %.
+
+How the early era went from 84.2 % to 92.7 %: the first run left withdrawn
+brands unmapped (Avandia, Rebetol, Incivek), because RxNorm's default search
+no longer returns them. Searching all sources and reading the ingredient
+from the history record of an obsolete concept fixed 1,782 strings. Then
+95 overrides covered the highest-volume non-US brands and salts. Past that the
+tail is flat: the next 45 early-era names together hold 2 % of the era's
+suspect rows.
+
+**The approximate-match check.** A hand-checked sample of first-run matches
+across score bands found errors at every score:
+
+- UNSPECIFIED INGREDIENT → caviar, at 11.0, on 34,904 suspect rows. That
+  alone would have produced a "caviar" signal.
+- SODIUM CHLOR → chlorpheniramine at 10.4, and a penicillin salt →
+  sulfamerazine at 22.0.
+
+Meanwhile correct misspellings scored as low as 8.0 (QUITIAPINE). Roughly a
+quarter of matches were wrong in every band, so no threshold works. The rule
+now requires the rank-1 candidates to agree on one concept and one candidate
+name to resemble the input. Replayed on the first run, it kept 15,753
+strings, about 5 % of them wrong in a 40-string sample, and rejected 9,738.
+The correct high-volume rejections (DIANEAL, HUMALOG LISPRO, JAKAVI) became
+overrides.
+
+### Probable duplicates: rules measured before choosing
+
+| Rule | Flagged | Largest group |
+|---|---|---|
+| 4 of 6 known, missing in both counts as equal | 3,302,338 | 13,615 |
+| Full date, 2 of age/sex/country known | 468,862 | 789 |
+| Any date, 2 of 3 known | 572,072 | 789 |
+| Full date, all known | 403,774 | 58 |
+| **Full date not on a 1st, all known (adopted)** | **285,390** | |
+
+The largest group under the all-known rule: 58 ranitidine "Prostate cancer"
+reports, men aged 59 in the US, event date 2018-01-01, mostly filed by
+lawyers. A 1 January date is usually a placeholder, which led to the
+1st-of-month exclusion. Reporter type of the flagged cases under that rule:
+health professional 287,345; consumer 58,241; lawyer 49,772.
+
+### openFDA reconciliation
+
+The 40-entry panel in `reference/reconciliation_panel.csv` was compared with
+openFDA counts of reports received from 2012-10-01, against a band of
+[0.8, 1.25] fixed in advance. Full results are in
+`reference/reconciliation_report.json`.
+
+- **All 40 entries fall within the band like for like**, ratios 0.955 to 1.069.
+- Most ratios sit between 0.98 and 1.00. Ours runs slightly lower because we
+  apply the deleted-case lists.
+
+The like-for-like definition was set after the first run, and that is
+recorded here. The first comparison counted all our cases and put 39 of 40
+in the band:
+
+- Newer drugs matched almost exactly (tirzepatide 1.000).
+- Older drugs ran 5 to 20 % high, and natalizumab ran 1.69.
+
+The cause: openFDA files reports under an active substance taken from
+`prod_ai`, which is empty for the early era. It holds 1,108 natalizumab
+reports from 2012 Q4 to 2014 Q2, against our 47,814 recovered from TYSABRI
+and other names. So the gated count includes only cases where the ingredient
+came from `prod_ai`, and the full count is reported beside it. The band was
+not touched.
+
+A bug was caught on the first attempt and is worth recording. Joining query
+terms with a literal `+AND+` sent `%2B` to openFDA and every count came back
+0, which openFDA reports as HTTP 404 "no matches".
+
 ## Still to measure
 
-- Drug mapping coverage for 2012 Q4 to 2014 Q2, which has `drugname` only
-  (M2).
 - A legacy AERS quarter (M5).

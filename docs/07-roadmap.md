@@ -49,6 +49,16 @@ balanced, 0 lines quarantined. Details in `09-source-schema.md`.
 Exit: silver built; at least 95 % of drug rows mapped; reconciliation within
 the agreed band; counts of what each rule removed.
 
+**Done 2026-12-14.** The results:
+
+- 17,945,361 cases.
+- 95.8 % of drug rows mapped; 98.95 % of suspect rows, 92.7 % in the
+  brand-name-only early era.
+- 285,390 probable duplicates flagged (1.6 %).
+- openFDA reconciliation: 40 of 40 like for like.
+
+Every count and the reasoning behind each rule are in `09-source-schema.md`.
+
 ## M3. Statistics core
 
 - Aggregation to pair counts and marginals.

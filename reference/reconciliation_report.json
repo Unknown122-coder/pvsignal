@@ -1,0 +1,371 @@
+{
+  "band": [
+    0.8,
+    1.25
+  ],
+  "in_band": 40,
+  "received_from": "20121001",
+  "rows": [
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "metformin",
+      "openfda": 407534,
+      "ours": 443017,
+      "ours_comparable": 405710,
+      "ratio": 0.9955
+    },
+    {
+      "event": "Lactic acidosis",
+      "in_band": true,
+      "ingredient": "metformin",
+      "openfda": 18956,
+      "ours": 20149,
+      "ours_comparable": 18874,
+      "ratio": 0.9957
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "atorvastatin",
+      "openfda": 427552,
+      "ours": 459475,
+      "ours_comparable": 425214,
+      "ratio": 0.9945
+    },
+    {
+      "event": "Rhabdomyolysis",
+      "in_band": true,
+      "ingredient": "atorvastatin",
+      "openfda": 4478,
+      "ours": 4778,
+      "ours_comparable": 4437,
+      "ratio": 0.9908
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "adalimumab",
+      "openfda": 565372,
+      "ours": 642885,
+      "ours_comparable": 555065,
+      "ratio": 0.9818
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "etanercept",
+      "openfda": 389303,
+      "ours": 469891,
+      "ours_comparable": 379066,
+      "ratio": 0.9737
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "infliximab",
+      "openfda": 195629,
+      "ours": 205423,
+      "ours_comparable": 188246,
+      "ratio": 0.9623
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "rituximab",
+      "openfda": 226085,
+      "ours": 227329,
+      "ours_comparable": 216529,
+      "ratio": 0.9577
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "natalizumab",
+      "openfda": 69626,
+      "ours": 117551,
+      "ours_comparable": 69737,
+      "ratio": 1.0016
+    },
+    {
+      "event": "Progressive multifocal leukoencephalopathy",
+      "in_band": true,
+      "ingredient": "natalizumab",
+      "openfda": 1581,
+      "ours": 1925,
+      "ours_comparable": 1690,
+      "ratio": 1.0689
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "lenalidomide",
+      "openfda": 381560,
+      "ours": 405026,
+      "ours_comparable": 380951,
+      "ratio": 0.9984
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "dupilumab",
+      "openfda": 518538,
+      "ours": 517620,
+      "ours_comparable": 517605,
+      "ratio": 0.9982
+    },
+    {
+      "event": "Conjunctivitis",
+      "in_band": true,
+      "ingredient": "dupilumab",
+      "openfda": 6099,
+      "ours": 6088,
+      "ours_comparable": 6088,
+      "ratio": 0.9982
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "secukinumab",
+      "openfda": 162770,
+      "ours": 160150,
+      "ours_comparable": 160147,
+      "ratio": 0.9839
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "nivolumab",
+      "openfda": 99202,
+      "ours": 97269,
+      "ours_comparable": 97212,
+      "ratio": 0.9799
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "pembrolizumab",
+      "openfda": 109044,
+      "ours": 108024,
+      "ours_comparable": 107989,
+      "ratio": 0.9903
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "semaglutide",
+      "openfda": 111228,
+      "ours": 111105,
+      "ours_comparable": 111027,
+      "ratio": 0.9982
+    },
+    {
+      "event": "Pancreatitis",
+      "in_band": true,
+      "ingredient": "semaglutide",
+      "openfda": 1734,
+      "ours": 1731,
+      "ours_comparable": 1731,
+      "ratio": 0.9983
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "tirzepatide",
+      "openfda": 181240,
+      "ours": 181178,
+      "ours_comparable": 181140,
+      "ratio": 0.9994
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "rivaroxaban",
+      "openfda": 193700,
+      "ours": 205980,
+      "ours_comparable": 192916,
+      "ratio": 0.996
+    },
+    {
+      "event": "Gastrointestinal haemorrhage",
+      "in_band": true,
+      "ingredient": "rivaroxaban",
+      "openfda": 20865,
+      "ours": 21598,
+      "ours_comparable": 20857,
+      "ratio": 0.9996
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "apixaban",
+      "openfda": 278743,
+      "ours": 279935,
+      "ours_comparable": 276672,
+      "ratio": 0.9926
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "warfarin",
+      "openfda": 138107,
+      "ours": 159434,
+      "ours_comparable": 137988,
+      "ratio": 0.9991
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "methotrexate",
+      "openfda": 415369,
+      "ours": 438060,
+      "ours_comparable": 403417,
+      "ratio": 0.9712
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "pregabalin",
+      "openfda": 208797,
+      "ours": 231939,
+      "ours_comparable": 205562,
+      "ratio": 0.9845
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "gabapentin",
+      "openfda": 307378,
+      "ours": 330511,
+      "ours_comparable": 305482,
+      "ratio": 0.9938
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "levothyroxine",
+      "openfda": 457329,
+      "ours": 495554,
+      "ours_comparable": 454966,
+      "ratio": 0.9948
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "omeprazole",
+      "openfda": 378538,
+      "ours": 415611,
+      "ours_comparable": 376743,
+      "ratio": 0.9953
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "ranitidine",
+      "openfda": 490875,
+      "ours": 498620,
+      "ours_comparable": 487408,
+      "ratio": 0.9929
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "oxycodone",
+      "openfda": 379437,
+      "ours": 404797,
+      "ours_comparable": 376537,
+      "ratio": 0.9924
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "fentanyl",
+      "openfda": 144260,
+      "ours": 157753,
+      "ours_comparable": 143759,
+      "ratio": 0.9965
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "sertraline",
+      "openfda": 172012,
+      "ours": 187675,
+      "ours_comparable": 170783,
+      "ratio": 0.9929
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "quetiapine",
+      "openfda": 138053,
+      "ours": 148250,
+      "ours_comparable": 135487,
+      "ratio": 0.9814
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "aripiprazole",
+      "openfda": 100739,
+      "ours": 103817,
+      "ours_comparable": 96211,
+      "ratio": 0.9551
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "montelukast",
+      "openfda": 146360,
+      "ours": 155876,
+      "ours_comparable": 144869,
+      "ratio": 0.9898
+    },
+    {
+      "event": "Suicidal ideation",
+      "in_band": true,
+      "ingredient": "montelukast",
+      "openfda": 1949,
+      "ours": 2124,
+      "ours_comparable": 1945,
+      "ratio": 0.9979
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "isotretinoin",
+      "openfda": 39823,
+      "ours": 45931,
+      "ours_comparable": 40183,
+      "ratio": 1.009
+    },
+    {
+      "event": null,
+      "in_band": true,
+      "ingredient": "levonorgestrel",
+      "openfda": 138762,
+      "ours": 162609,
+      "ours_comparable": 138527,
+      "ratio": 0.9983
+    },
+    {
+      "event": "Neutropenia",
+      "in_band": true,
+      "ingredient": "clozapine",
+      "openfda": 19526,
+      "ours": 19576,
+      "ours_comparable": 19348,
+      "ratio": 0.9909
+    },
+    {
+      "event": "Interstitial lung disease",
+      "in_band": true,
+      "ingredient": "amiodarone",
+      "openfda": 1634,
+      "ours": 1720,
+      "ours_comparable": 1615,
+      "ratio": 0.9884
+    }
+  ],
+  "total": 40
+}

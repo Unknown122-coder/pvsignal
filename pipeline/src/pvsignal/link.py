@@ -10,10 +10,16 @@ Needs the drug map (``map-drugs``). Writes to silver:
 Probable duplicates (docs/02-data.md, rule 3): different case ids describing
 one event, typically a manufacturer and a clinician reporting the same
 patient. Two cases match when event date, age, sex, reporter country, the
-full set of drugs and the full set of reactions are all equal, and at least
-four of those six are known. A drug that could not be mapped takes part
-through its raw name, so two cases differing only in an unmapped drug do not
-match. In each group the most recent case (latest ``fda_dt``, then highest
+full set of drugs and the full set of reactions are all known in both and
+all equal, and the event date is a full day (YYYYMMDD) that is not the 1st
+of a month: 24.5% of full event dates fall on a 1st and 10.3% on 1 January,
+against 3.3% and 0.27% by chance, so those are mostly a month or year
+typed into a day field. A field missing in
+both is no evidence of sameness: the first version counted it as equal and
+flagged 18% of all cases, in groups of up to 13,615 that were really popular
+drug-reaction pairs (docs/09-source-schema.md). A drug that could not be
+mapped takes part through its raw name, so two cases differing only in an
+unmapped drug do not match. In each group the most recent case (latest ``fda_dt``, then highest
 ``caseid``) is kept. Duplicates are flagged, not deleted: the primary analysis
 excludes them and a sensitivity analysis keeps them (docs/03-statistics.md).
 """
@@ -25,7 +31,7 @@ import duckdb
 
 from pvsignal.jsonio import write_json
 
-LINK_VERSION = "1"
+LINK_VERSION = "3"
 
 
 def build(silver: Path, map_path: Path) -> dict[str, Any]:
@@ -70,17 +76,12 @@ def build(silver: Path, map_path: Path) -> dict[str, Any]:
     con.execute(f"""
         CREATE TEMP TABLE keyed AS
         SELECT c.caseid, c.fda_dt, c.event_dt, round(c.age_years, 1) AS age, c.sex,
-               c.reporter_country, ds.drugs, rs.reactions,
-               (c.event_dt IS NOT NULL)::INT + (c.age_years IS NOT NULL)::INT
-                 + (c.sex IS NOT NULL)::INT + (c.reporter_country IS NOT NULL)::INT
-                 + (ds.drugs IS NOT NULL)::INT + (rs.reactions IS NOT NULL)::INT AS known
+               c.reporter_country, ds.drugs, rs.reactions
         FROM '{s["cases"]}' c
         LEFT JOIN drug_sets ds USING (caseid)
         LEFT JOIN reac_sets rs USING (caseid)
     """)
-    # A field missing in both cases counts as equal (PARTITION BY groups NULLs
-    # together); the "at least four known" floor, which always includes the drug
-    # and reaction sets, keeps sparse reports from matching on almost nothing.
+    # Every field must be known: PARTITION BY would otherwise group NULLs together.
     con.execute("""
         CREATE TEMP TABLE groups AS
         SELECT caseid, fda_dt,
@@ -88,7 +89,9 @@ def build(silver: Path, map_path: Path) -> dict[str, Any]:
                count(*) OVER (PARTITION BY event_dt, age, sex, reporter_country, drugs, reactions)
                  AS group_size
         FROM keyed
-        WHERE known >= 4 AND drugs IS NOT NULL AND reactions IS NOT NULL
+        WHERE length(event_dt) = 8 AND substr(event_dt, 7, 2) <> '01'
+          AND age IS NOT NULL AND sex IS NOT NULL
+          AND reporter_country IS NOT NULL AND drugs IS NOT NULL AND reactions IS NOT NULL
         WINDOW w AS (
           PARTITION BY event_dt, age, sex, reporter_country, drugs, reactions
           ORDER BY fda_dt DESC NULLS LAST, caseid DESC

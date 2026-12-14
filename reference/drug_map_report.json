@@ -1,12 +1,13 @@
 {
   "approx_min_score": 8.0,
+  "approx_min_similarity": 0.85,
   "coverage": {
     "all_rows": {
-      "mapped_share": 0.95618,
+      "mapped_share": 0.9576,
       "rows": 66040604
     },
     "concomitant_and_other_rows": {
-      "mapped_share": 0.91675,
+      "mapped_share": 0.91359,
       "rows": 27739554
     },
     "strings_by_method": [
@@ -17,38 +18,58 @@
       },
       {
         "method": "combo",
-        "strings": 6202,
-        "suspect_rows": 2551164
+        "strings": 7249,
+        "suspect_rows": 2551913
       },
       {
         "method": "unmapped",
-        "strings": 43582,
-        "suspect_rows": 584625
+        "strings": 50402,
+        "suspect_rows": 320012
       },
       {
-        "method": "approx",
-        "strings": 25491,
-        "suspect_rows": 199608
+        "method": "override",
+        "strings": 85,
+        "suspect_rows": 277881
       },
       {
         "method": "cleaned",
         "strings": 13622,
         "suspect_rows": 180812
+      },
+      {
+        "method": "excluded",
+        "strings": 10,
+        "suspect_rows": 83361
+      },
+      {
+        "method": "approx",
+        "strings": 15747,
+        "suspect_rows": 62577
+      },
+      {
+        "method": "retired",
+        "strings": 1782,
+        "suspect_rows": 39653
       }
     ],
     "suspect_rows": {
-      "mapped_share": 0.98474,
+      "mapped_share": 0.98947,
       "rows": 38301044
     },
     "suspect_rows_2012q4_2014q2": {
-      "mapped_share": 0.84229,
+      "mapped_share": 0.92695,
       "rows": 2347204
     },
     "suspect_rows_2014q3_on": {
-      "mapped_share": 0.99404,
+      "mapped_share": 0.99355,
       "rows": 35953840
     },
     "top_unmapped_suspect": [
+      {
+        "field": "prod_ai",
+        "string": "UNSPECIFIED INGREDIENT",
+        "suspect_rows": 34904
+      },
       {
         "field": "prod_ai",
         "string": "DEVICE",
@@ -56,83 +77,18 @@
       },
       {
         "field": "prod_ai",
-        "string": "AZTREONAM LYSINE",
-        "suspect_rows": 16883
-      },
-      {
-        "field": "drugname",
-        "string": "REBETOL",
-        "suspect_rows": 11944
-      },
-      {
-        "field": "drugname",
-        "string": "AVANDIA",
-        "suspect_rows": 11334
-      },
-      {
-        "field": "drugname",
-        "string": "ACLASTA",
-        "suspect_rows": 10032
-      },
-      {
-        "field": "prod_ai",
         "string": "INVESTIGATIONAL PRODUCT",
         "suspect_rows": 8694
       },
       {
-        "field": "drugname",
-        "string": "PEGINTRON",
-        "suspect_rows": 8686
-      },
-      {
-        "field": "drugname",
-        "string": "YAZ",
-        "suspect_rows": 8292
-      },
-      {
-        "field": "drugname",
-        "string": "INCIVEK",
-        "suspect_rows": 8142
-      },
-      {
-        "field": "drugname",
-        "string": "VX-950 (TELAPREVIR)",
-        "suspect_rows": 8107
+        "field": "prod_ai",
+        "string": "THYMOCYTE IMMUNE GLOBULIN NOS",
+        "suspect_rows": 7997
       },
       {
         "field": "prod_ai",
         "string": "AZD-1222",
         "suspect_rows": 7655
-      },
-      {
-        "field": "drugname",
-        "string": "YASMIN",
-        "suspect_rows": 7488
-      },
-      {
-        "field": "prod_ai",
-        "string": "ASPIRIN DL-LYSINE",
-        "suspect_rows": 7366
-      },
-      {
-        "field": "drugname",
-        "string": "GLIVEC",
-        "suspect_rows": 5699
-      },
-      {
-        "field": "drugname",
-        "string": "LANTUS SOLOSTAR",
-        "suspect_rows": 5324
-      },
-      {
-        "field": "drugname",
-        "string": "ZOMETA",
-        "suspect_rows": 5136
-      },
-      {
-        "field": "drugname",
-        "string": "VICTRELIS",
-        "suspect_rows": 5136
       },
       {
         "field": "prod_ai",
@@ -141,33 +97,8 @@
       },
       {
         "field": "prod_ai",
-        "string": "PANTOPRAZOLE MAGNESIUM",
-        "suspect_rows": 4406
-      },
-      {
-        "field": "drugname",
-        "string": "IMPLANON",
-        "suspect_rows": 4260
-      },
-      {
-        "field": "drugname",
-        "string": "OXYTROL FOR WOMEN",
-        "suspect_rows": 4077
-      },
-      {
-        "field": "prod_ai",
         "string": "VITAMINS",
         "suspect_rows": 3951
-      },
-      {
-        "field": "drugname",
-        "string": "ALEVE CAPLET",
-        "suspect_rows": 3811
-      },
-      {
-        "field": "drugname",
-        "string": "INVEGA SUSTENNA",
-        "suspect_rows": 3689
       },
       {
         "field": "prod_ai",
@@ -186,58 +117,13 @@
       },
       {
         "field": "drugname",
-        "string": "OCELLA",
-        "suspect_rows": 3407
-      },
-      {
-        "field": "drugname",
-        "string": "DIANEAL PD2",
-        "suspect_rows": 3290
-      },
-      {
-        "field": "drugname",
-        "string": "MABTHERA",
-        "suspect_rows": 3154
-      },
-      {
-        "field": "drugname",
         "string": "SOLOSTAR",
         "suspect_rows": 3128
-      },
-      {
-        "field": "drugname",
-        "string": "LUPRON DEPOT",
-        "suspect_rows": 3081
       },
       {
         "field": "prod_ai",
         "string": "HUMAN COAGULATION FACTOR VIII/VON WILLEBRAND FACTOR COMPLEX",
         "suspect_rows": 2878
-      },
-      {
-        "field": "drugname",
-        "string": "ALEVE CAPLET/TABLET,MIDOL EXTENDED RELIEF CAPLET",
-        "suspect_rows": 2817
-      },
-      {
-        "field": "drugname",
-        "string": "INCIVO",
-        "suspect_rows": 2760
-      },
-      {
-        "field": "drugname",
-        "string": "SANDOSTATIN LAR",
-        "suspect_rows": 2759
-      },
-      {
-        "field": "drugname",
-        "string": "TELAVIC",
-        "suspect_rows": 2692
-      },
-      {
-        "field": "drugname",
-        "string": "DURAGESIC",
-        "suspect_rows": 2676
       },
       {
         "field": "prod_ai",
@@ -248,12 +134,143 @@
         "field": "prod_ai",
         "string": "DIETARY SUPPLEMENT",
         "suspect_rows": 2571
+      },
+      {
+        "field": "prod_ai",
+        "string": "GIMERACIL\\OTERACIL\\TEGAFUR",
+        "suspect_rows": 2320
+      },
+      {
+        "field": "prod_ai",
+        "string": "DELAMANID",
+        "suspect_rows": 2197
+      },
+      {
+        "field": "prod_ai",
+        "string": "PENICILLIN",
+        "suspect_rows": 2167
+      },
+      {
+        "field": "prod_ai",
+        "string": "DIETARY SUPPLEMENT\\HERBALS",
+        "suspect_rows": 2027
+      },
+      {
+        "field": "prod_ai",
+        "string": "TETRAFERRIC TRICITRATE DECAHYDRATE",
+        "suspect_rows": 1894
+      },
+      {
+        "field": "prod_ai",
+        "string": "DELORAZEPAM",
+        "suspect_rows": 1871
+      },
+      {
+        "field": "prod_ai",
+        "string": "MINERALS\\VITAMINS",
+        "suspect_rows": 1850
+      },
+      {
+        "field": "prod_ai",
+        "string": "MIDOMAFETAMINE",
+        "suspect_rows": 1843
+      },
+      {
+        "field": "prod_ai",
+        "string": "COSMETICS",
+        "suspect_rows": 1815
+      },
+      {
+        "field": "prod_ai",
+        "string": "GIMERACIL\\OTERACIL POTASSIUM\\TEGAFUR",
+        "suspect_rows": 1802
+      },
+      {
+        "field": "drugname",
+        "string": "GAMMAGARD LIQUID",
+        "suspect_rows": 1802
+      },
+      {
+        "field": "prod_ai",
+        "string": "SIRUKUMAB",
+        "suspect_rows": 1785
+      },
+      {
+        "field": "prod_ai",
+        "string": "ETIZOLAM",
+        "suspect_rows": 1489
+      },
+      {
+        "field": "prod_ai",
+        "string": "FERRIC OXYHYDROXIDE",
+        "suspect_rows": 1453
+      },
+      {
+        "field": "prod_ai",
+        "string": "RADIATION THERAPY",
+        "suspect_rows": 1414
+      },
+      {
+        "field": "prod_ai",
+        "string": "BENZOYLECGONINE",
+        "suspect_rows": 1381
+      },
+      {
+        "field": "drugname",
+        "string": "DARVOCET                           /00220901/",
+        "suspect_rows": 1338
+      },
+      {
+        "field": "prod_ai",
+        "string": "HERBALS\\MITRAGYNINE",
+        "suspect_rows": 1302
+      },
+      {
+        "field": "prod_ai",
+        "string": "COVID-19 VACCINE",
+        "suspect_rows": 1283
+      },
+      {
+        "field": "prod_ai",
+        "string": "NEDAPLATIN",
+        "suspect_rows": 1214
+      },
+      {
+        "field": "prod_ai",
+        "string": "HOMEOPATHICS",
+        "suspect_rows": 1200
+      },
+      {
+        "field": "prod_ai",
+        "string": "SINTILIMAB",
+        "suspect_rows": 1142
+      },
+      {
+        "field": "prod_ai",
+        "string": "BILASTINE",
+        "suspect_rows": 1107
+      },
+      {
+        "field": "prod_ai",
+        "string": "AMINO ACIDS\\DEXTROSE\\ELECTROLYTES NOS\\SOYBEAN OIL",
+        "suspect_rows": 1074
+      },
+      {
+        "field": "prod_ai",
+        "string": "AGOMELATINE",
+        "suspect_rows": 1040
+      },
+      {
+        "field": "prod_ai",
+        "string": "CORTICOSTEROID NOS",
+        "suspect_rows": 978
       }
     ]
   },
-  "mapper_version": "1",
+  "mapper_version": "3",
   "min_count_concomitant_drugname": 5,
-  "overrides": 0,
-  "seconds": 13828,
+  "overrides": 95,
+  "overrides_unused": [],
+  "seconds": 23,
   "strings": 108105
 }

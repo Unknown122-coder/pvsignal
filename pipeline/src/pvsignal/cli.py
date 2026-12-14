@@ -185,6 +185,6 @@ def reconcile() -> None:
         mark = "ok " if r["in_band"] else "OUT"
         ratio = f"{r['ratio']:.3f}" if r["ratio"] is not None else "  -  "
         event = f" / {r['event']}" if r["event"] else ""
-        typer.echo(f"{mark} {ratio}  ours {r['ours']:>9,}  openFDA {r['openfda']:>9,}  "
-                   f"{r['ingredient']}{event}")  # fmt: skip
+        counts = f"ours {r['ours_comparable']:>9,} (all {r['ours']:>9,}) openFDA {r['openfda']:>9,}"
+        typer.echo(f"{mark} {ratio}  {counts}  {r['ingredient']}{event}")
     typer.echo(f"{report['in_band']} of {report['total']} within {report['band']}")

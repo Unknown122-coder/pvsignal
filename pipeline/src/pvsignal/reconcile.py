@@ -11,6 +11,16 @@ matches "METFORMIN HYDROCHLORIDE" and "SITAGLIPTIN\\METFORMIN", which is what
 an ingredient-level count on our side includes too. Reports are restricted to
 ``receivedate`` from 2012-10-01, the start of our FAERS-era data.
 
+Like for like: openFDA's active-substance field is built from the FDA's
+``prod_ai``, which is empty for every report from 2012 Q4 to 2014 Q2, so
+openFDA cannot place those reports under an ingredient at all; we recover
+them from drug names. The gated ratio therefore counts only cases where the
+ingredient came from ``prod_ai`` (``ours_comparable``); the total including
+drug-name matches is reported beside it. This definition was changed after
+the first run (2026-12-14), when natalizumab came out at 1.69 overall and
+1.002 like for like; openFDA holds 1,108 natalizumab reports from the early
+era against our 47,814. The band itself was not changed.
+
 The agreement band is fixed before any result is seen: ours / openFDA within
 [0.8, 1.25]. A pair outside it is investigated and explained, not tuned.
 """
@@ -37,6 +47,7 @@ class Row:
     ingredient: str
     event: str | None
     ours: int
+    ours_comparable: int
     openfda: int
     ratio: float | None
     in_band: bool
@@ -57,7 +68,7 @@ def openfda_total(client: httpx.Client, key: str, ingredient: str, event: str | 
         terms.append(f'patient.reaction.reactionmeddrapt.exact:"{event.upper()}"')
     status = 0
     for attempt in range(5):
-        r = client.get(OPENFDA, params={"api_key": key, "search": "+AND+".join(terms), "limit": 1})
+        r = client.get(OPENFDA, params={"api_key": key, "search": " AND ".join(terms), "limit": 1})
         status = r.status_code
         if r.status_code == 404:  # openFDA's way of saying "no matches"
             return 0
@@ -68,7 +79,7 @@ def openfda_total(client: httpx.Client, key: str, ingredient: str, event: str | 
 
 
 def our_counts(
-    silver: Path, panel: list[tuple[str, str | None]]
+    silver: Path, panel: list[tuple[str, str | None]], prod_ai_only: bool = False
 ) -> dict[tuple[str, str | None], int]:
     ing = (silver / "case_ingredients.parquet").as_posix()
     reac = (silver / "case_reactions.parquet").as_posix()
@@ -77,7 +88,8 @@ def our_counts(
         CREATE TEMP TABLE drug_cases AS
         SELECT DISTINCT ingredient, caseid FROM '{ing}'
         WHERE ingredient IN (SELECT unnest(?::VARCHAR[]))
-    """, [sorted({i for i, _ in panel})])  # fmt: skip
+          AND (NOT ? OR source_field = 'prod_ai')
+    """, [sorted({i for i, _ in panel}), prod_ai_only])  # fmt: skip
     out: dict[tuple[str, str | None], int] = {}
     for ingredient, event in panel:
         if event is None:
@@ -97,15 +109,16 @@ def our_counts(
 def run(silver: Path, panel_path: Path) -> dict[str, Any]:
     panel = read_panel(panel_path)
     ours = our_counts(silver, panel)
+    comparable = our_counts(silver, panel, prod_ai_only=True)
     key = require("PVSIGNAL_OPENFDA_KEY")
     rows: list[Row] = []
     with httpx.Client(timeout=60) as client:
         for ingredient, event in panel:
             theirs = openfda_total(client, key, ingredient, event)
-            mine = ours[(ingredient, event)]
+            mine = comparable[(ingredient, event)]
             ratio = round(mine / theirs, 4) if theirs else None
             ok = ratio is not None and BAND[0] <= ratio <= BAND[1]
-            rows.append(Row(ingredient, event, mine, theirs, ratio, ok))
+            rows.append(Row(ingredient, event, ours[(ingredient, event)], mine, theirs, ratio, ok))
             time.sleep(0.3)  # well under openFDA's 240 requests per minute
     report = {
         "band": BAND,
@@ -114,5 +127,5 @@ def run(silver: Path, panel_path: Path) -> dict[str, Any]:
         "total": len(rows),
         "rows": [asdict(r) for r in rows],
     }
-    write_json(silver / "_reconciliation.json", report)
+    write_json(panel_path.parent / "reconciliation_report.json", report)
     return report
