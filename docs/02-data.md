@@ -36,6 +36,23 @@ Legacy AERS (2004 Q1 to 2012 Q3) keys on `ISR` and `CASE` instead of
 `primaryid` and `caseid`, has no `prod_ai`, and names several columns
 differently. Recent zips also ship a list of deleted case ids.
 
+Measured on all 35 legacy zips (M5, 2026-12-14): the files are
+`ascii/DEMOyyQn.TXT` and so on, and there are exactly two `DEMO` headers:
+the same 22 columns throughout, plus `REPORTER_COUNTRY` from 2005 Q3 on. Every
+other table has one header for all 35 quarters. Child tables key on `ISR`
+alone (no `CASE`), `INDI` and `THER` call the drug sequence `DRUG_SEQ`, and
+every data row ends in `$` although the header line does not. Bronze maps
+`ISR` to `primaryid`, `CASE` to `caseid`, `I_F_COD` to `i_f_code` and
+`GNDR_COD` to `sex`, and drops `FOLL_SEQ`, `IMAGE`, `DEATH_DT` (outcome `DE`
+carries death) and `CONFID`. Legacy countries are names ("UNITED STATES"),
+mapped to the ISO codes FAERS uses through `reference/country_names.csv`
+(208 names, all mapped; built by `pipeline/scripts/country_names.py`).
+
+Eleven legacy lines are quarantined, all publisher errors: seven 2004 Q1
+`DEMO` rows with an empty `CASE`, three `DRUG` lines holding two records with
+no line break between them (2011 Q2 to Q4), and one 2012 Q1 `DEMO` row with
+a `$` inside the manufacturer number. No legacy record needed rejoining.
+
 Checked against the 2026 Q3 zip on 2026-12-13: the archive is `Readme.pdf`
 plus an `ASCII/` folder of files named like `DRUG26Q3.txt`, and the `REAC`
 and `DRUG` headers are unchanged after the AEMS move
@@ -62,8 +79,15 @@ mixed encodings, and dates given as `YYYY`, `YYYYMM` or `YYYYMMDD`.
   quarter tie-break matters: 707 versions were published in two quarters, and
   child rows are taken from the kept version's own quarter only, so those
   cases' drugs and reactions are not doubled.
-- Legacy era: keep the latest `ISR` per `CASE`.
-- A case appearing in both eras keeps its FAERS-era version.
+- Legacy era: a legacy version has no `caseversion`, so the latest `fda_dt`
+  wins, then the quarter and `ISR` tie-breaks above. 5,401 versions (FAERS
+  and legacy together) were published in two quarters.
+- A case appearing in both eras keeps its FAERS-era version: 82,375 case
+  numbers appear in both.
+- First receipt: the earliest `init_fda_dt`, or for a case seen only in
+  legacy files its earliest `fda_dt` (legacy files have no initial date). A
+  case first received before 2004 Q1, seen only through a later follow-up,
+  is placed in 2004 Q1.
 - **Deletions:** a case is removed when its id is on any quarter's deleted
   list, or 2019 Q1's cumulative list, **and no version was published in a
   quarter after its latest deletion.** Measured 2026-12-14: 100,083 cases
@@ -72,6 +96,11 @@ mixed encodings, and dates given as `YYYY`, `YYYYMM` or `YYYYMMDD`.
 
 Result for 2012 Q4 to 2026 Q3: 20,957,628 report versions, 18,045,366
 distinct cases, **17,945,361 cases** after deletions.
+
+Result for 2004 Q1 to 2026 Q3 (silver version 2, M5): 25,233,821 report
+versions, 21,054,151 distinct cases, 106,169 on a deletion list (78 kept,
+106,091 removed), **20,948,060 cases** kept, of which 3,002,699 are kept from
+a legacy version.
 
 ### 3. Case deduplication, probable duplicates
 Different case ids can describe one patient (the manufacturer and the doctor
@@ -178,6 +207,15 @@ first.
 **Met 2026-12-14:** 95.8 % of all drug rows, 98.95 % of suspect rows
 (99.4 % from 2014 Q3, 92.7 % for 2012 Q4 to 2014 Q2), and 99.56 % of cases
 with at least one suspect drug mapped (98.43 % with all of them).
+
+**With legacy AERS (M5):** legacy reports carry only `drugname`, so they go
+through the same steps on that field. Most legacy names were already mapped
+from 2012 to 2014; 35,813 strings were new. A name seen only in legacy
+reports is mapped when it is on at least two suspect rows: the one-row tail
+is 66k strings but 1.4 % of legacy suspect rows, mostly misspellings, and
+would have cost about four hours of rate-limited lookups. Result: 94.5 % of
+all drug rows and 98.07 % of suspect rows (90.9 % for legacy, 2004 Q1 to
+2012 Q3).
 
 ### 5. Reaction terms
 `pt` values are MedDRA Preferred Terms and are kept as published. Normalise

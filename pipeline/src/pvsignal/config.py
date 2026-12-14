@@ -31,3 +31,12 @@ def reference_dir() -> Path:
 
 def gold_dir() -> Path:
     return data_dir() / "gold"
+
+
+def duckdb_memory_limit() -> str:
+    """DuckDB's memory cap: `PVSIGNAL_DUCKDB_MEMORY`, default 12GB.
+
+    DuckDB's own default is 80% of RAM, which on a 32 GB machine starves
+    everything else; with a cap and a temp directory, big joins spill to disk.
+    """
+    return os.environ.get("PVSIGNAL_DUCKDB_MEMORY", "12GB")

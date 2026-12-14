@@ -12,6 +12,13 @@ Rules (docs/02-data.md, measured on the FAERS era 2026-12-14, docs/09):
 3. **Child rows come from the kept version only**, joined on
    (quarter, primaryid), so a twice-published version is not doubled.
 4. **Derived fields**: age in years and band, sex, reporter type, dates.
+5. **Legacy AERS** (2004 Q1 to 2012 Q3, silver version 2). A legacy report
+   version (ISR) has no `caseversion` and no initial receipt date. A case's
+   FAERS-era version always wins over a legacy one; among legacy versions the
+   latest `fda_dt` wins. A case's first receipt is its earliest
+   `init_fda_dt`, or for a case seen only in legacy files its earliest
+   `fda_dt`. Legacy reporter countries are names ("UNITED STATES"), mapped to
+   the ISO codes FAERS uses through `reference/country_names.csv`.
 
 Probable-duplicate detection needs mapped ingredients and runs later
 (`dedup.py`).
@@ -25,7 +32,7 @@ import duckdb
 
 from pvsignal.jsonio import write_json
 
-SILVER_VERSION = "1"
+SILVER_VERSION = "2"
 
 AGE_YEARS = """CASE upper(age_cod)
     WHEN 'YR' THEN 1.0 WHEN 'DEC' THEN 10.0 WHEN 'MON' THEN 1.0 / 12
@@ -99,8 +106,18 @@ def connect(bronze: Path, threads: int | None = None) -> duckdb.DuckDBPyConnecti
     return con
 
 
-def build(con: duckdb.DuckDBPyConnection, silver: Path) -> CleanCounts:
+def build(
+    con: duckdb.DuckDBPyConnection, silver: Path, countries: Path | None = None
+) -> CleanCounts:
     silver.mkdir(parents=True, exist_ok=True)
+    if countries is not None:
+        con.execute(f"""
+            CREATE OR REPLACE TEMP TABLE country_names AS
+            SELECT upper(trim(name)) AS name, upper(trim(code)) AS code
+            FROM read_csv('{countries.as_posix()}', all_varchar = true)
+        """)
+    else:
+        con.execute("CREATE OR REPLACE TEMP TABLE country_names (name VARCHAR, code VARCHAR)")
     con.execute(f"""
         CREATE OR REPLACE TEMP TABLE versions AS
         SELECT quarter, primaryid::BIGINT AS primaryid, caseid::BIGINT AS caseid,
@@ -113,7 +130,7 @@ def build(con: duckdb.DuckDBPyConnection, silver: Path) -> CleanCounts:
     con.execute("""
         CREATE OR REPLACE TEMP TABLE case_span AS
         SELECT caseid, min(quarter) AS first_quarter, max(quarter) AS last_quarter,
-               min(init_fda_dt) AS init_fda_dt, count(*) AS n_versions
+               min(coalesce(init_fda_dt, fda_dt)) AS init_fda_dt, count(*) AS n_versions
         FROM versions GROUP BY caseid
     """)
     con.execute("""
@@ -131,7 +148,8 @@ def build(con: duckdb.DuckDBPyConnection, silver: Path) -> CleanCounts:
         WHERE d.caseid IS NULL OR s.last_quarter > d.deleted_in
         QUALIFY row_number() OVER (
             PARTITION BY caseid
-            ORDER BY caseversion DESC, fda_dt DESC NULLS LAST, quarter DESC, primaryid DESC
+            ORDER BY caseversion IS NOT NULL DESC, caseversion DESC, fda_dt DESC NULLS LAST,
+                     quarter DESC, primaryid DESC
         ) = 1
     """)
     con.execute(f"""
@@ -143,7 +161,10 @@ def build(con: duckdb.DuckDBPyConnection, silver: Path) -> CleanCounts:
                  age_years, {AGE_BAND} AS age_band,
                  CASE WHEN upper(sex) IN ('F', 'M') THEN upper(sex) END AS sex,
                  occp_cod, {REPORTER_TYPE} AS reporter_type,
-                 upper(nullif(trim(reporter_country), '')) AS reporter_country,
+                 coalesce(
+                   (SELECT code FROM country_names n
+                    WHERE n.name = upper(nullif(trim(reporter_country), ''))),
+                   upper(nullif(trim(reporter_country), ''))) AS reporter_country,
                  upper(nullif(trim(occr_country), '')) AS occr_country,
                  rept_cod, mfr_sndr
           FROM (
@@ -208,9 +229,9 @@ def build(con: duckdb.DuckDBPyConnection, silver: Path) -> CleanCounts:
     )
 
 
-def run(bronze: Path, silver: Path) -> dict[str, Any]:
+def run(bronze: Path, silver: Path, countries: Path | None = None) -> dict[str, Any]:
     con = connect(bronze)
-    counts = build(con, silver)
+    counts = build(con, silver, countries)
     rows: dict[str, int] = {}
     for name in ("cases", "case_drugs", "case_reactions", "case_outcomes", "case_indications"):
         path = (silver / f"{name}.parquet").as_posix()

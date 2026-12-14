@@ -18,6 +18,40 @@ adverse drug events from drug labels using natural language processing
 models. *Med*. 2025 Mar 27:100642. doi:10.1016/j.medj.2025.100642.
 Source: https://github.com/tatonetti-lab/onsides
 
+## `benchmarks/omop_pairs.csv`
+
+The 399 drug-outcome pairs and their ground truth come from the OMOP
+reference set as distributed in the OHDSI **MethodEvaluation** R package,
+version 2.4.2 (`omopReferenceSet`), licensed under the Apache License 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). Changes made: drug names were
+mapped to RxNorm ingredients (`pvsignal benchmark-refs`) and outcome names
+renamed to plain English. The Preferred Term groups in `benchmarks/omop_events.csv`
+are this project's own and are not part of that reference set.
+
+Reference: Ryan PB, Schuemie MJ, Welebob E, Duke J, Valentine S, Hartzema AG.
+Defining a reference set to support methodological research in drug safety.
+*Drug Saf*. 2013;36 Suppl 1:S33-47. doi:10.1007/s40264-013-0097-8.
+
+## `benchmarks/harpaz2014_pairs.csv`, `benchmarks/harpaz2014_events.csv`
+
+Extracted from the time-indexed reference standard of Harpaz et al.,
+published on figshare (article 1133907) under CC0 1.0, so no attribution is
+required; it is given anyway. Changes made: drug names mapped to RxNorm
+ingredients and the label-change month kept as a number.
+
+Reference: Harpaz R, Odgers D, Gaskin G, et al. A time-indexed reference
+standard of adverse drug reactions. *Sci Data*. 2014;1:140043.
+doi:10.1038/sdata.2014.43.
+
+The event files list Preferred Term *names* only, as published in FAERS and in
+the source above; no MedDRA codes or hierarchy are included.
+
+## `country_names.csv`
+
+Legacy AERS country names mapped to ISO 3166-1 alpha-2 codes (looked up with
+the `pycountry` package, plus a hand-written table for historical names such
+as Yugoslavia). "EU" follows FAERS's own use of that code.
+
 ## Not in this folder
 
 EMA's Important Medical Event list is made of MedDRA terms. It is downloaded

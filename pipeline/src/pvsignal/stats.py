@@ -43,12 +43,15 @@ class Table:
     n: F
 
     @classmethod
-    def from_margins(cls, a: Any, n_drug: Any, n_event: Any, n: Any) -> "Table":
+    def from_margins(
+        cls, a: Any, n_drug: Any, n_event: Any, n: Any, allow_zero: bool = False
+    ) -> "Table":
+        """Observed pairs have a >= 1; reference pairs may not (``allow_zero``)."""
         a_, nd, ne = _f(a), _f(n_drug), _f(n_event)
         n_ = np.broadcast_to(_f(n), a_.shape).astype(np.float64)
         b, c = nd - a_, ne - a_
         d = n_ - nd - ne + a_
-        if np.any(a_ < 1) or np.any(b < 0) or np.any(c < 0) or np.any(d < 0):
+        if np.any(a_ < (0 if allow_zero else 1)) or np.any(b < 0) or np.any(c < 0) or np.any(d < 0):
             raise ValueError("inconsistent 2x2 margins (need a >= 1 and b, c, d >= 0)")
         return cls(a_, b, c, d, n_)
 
@@ -57,8 +60,11 @@ class Table:
         return (self.a + self.b) * (self.a + self.c) / self.n
 
     def corrected(self) -> "Table":
-        """The Haldane-Anscombe corrected table, for rows with a zero in b, c or d."""
-        zero = (self.b == 0) | (self.c == 0) | (self.d == 0)
+        """The Haldane-Anscombe corrected table, for rows with a zero cell.
+
+        Observed pairs never have a = 0; reference pairs (benchmark.py) can.
+        """
+        zero = (self.a == 0) | (self.b == 0) | (self.c == 0) | (self.d == 0)
         h = np.where(zero, 0.5, 0.0)
         a, b, c, d = self.a + h, self.b + h, self.c + h, self.d + h
         return Table(a, b, c, d, a + b + c + d)

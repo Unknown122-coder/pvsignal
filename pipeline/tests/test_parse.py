@@ -255,6 +255,50 @@ def test_missing_deleted_list_fails_from_2019(tmp_path: Path) -> None:
     parse_quarter(zip_path, Quarter(2018, 4), tmp_path / "bronze")
 
 
-def test_legacy_quarters_wait_for_m5(tmp_path: Path) -> None:
-    with pytest.raises(NotImplementedError):
-        parse_quarter(tmp_path / "x.zip", Quarter(2010, 1), tmp_path)
+LEGACY = {
+    "DEMO": "ISR$CASE$I_F_COD$FOLL_SEQ$IMAGE$EVENT_DT$MFR_DT$FDA_DT$REPT_COD$MFR_NUM$MFR_SNDR"
+            "$AGE$AGE_COD$GNDR_COD$E_SUB$WT$WT_COD$REPT_DT$OCCP_COD$DEATH_DT$TO_MFR$CONFID"
+            "$REPORTER_COUNTRY\n"
+            "5476771$6638853$I$$5476771-2$$$20071003$DIR$$$54$YR$F$N$$$20071003$MD$$N$N"
+            "$UNITED STATES$\n",
+    "DRUG": "ISR$DRUG_SEQ$ROLE_COD$DRUGNAME$VAL_VBM$ROUTE$DOSE_VBM$DECHAL$RECHAL$LOT_NUM"
+            "$EXP_DT$NDA_NUM\n5476771$1009005221$PS$BUPROPION HCL$1$ORAL$100 MG BID PO$$$$$$\n",
+    "REAC": "ISR$PT\n5476771$FEELING ABNORMAL$\n",
+    "OUTC": "ISR$OUTC_COD\n5476771$HO$\n",
+    "INDI": "ISR$DRUG_SEQ$INDI_PT\n5476771$1009005221$DEPRESSION$\n",
+    "THER": "ISR$DRUG_SEQ$START_DT$END_DT$DUR$DUR_COD\n5476771$1009005221$20070928$$$$\n",
+    "RPSR": "ISR$RPSR_COD\n5476771$CSM$\n",
+}  # fmt: skip
+
+
+def test_legacy_quarter(tmp_path: Path) -> None:
+    import zipfile
+
+    import pyarrow.parquet as pq
+
+    z = tmp_path / "aers_ascii_2008q1.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        for t, text in LEGACY.items():
+            f.writestr(f"ascii/{t}08Q1.TXT", text.replace("\n", "\r\n"))
+        f.writestr("ascii/STAT08Q1.TXT", "ignored")
+    m = parse_quarter(z, Quarter(2008, 1), tmp_path / "bronze")
+    out = tmp_path / "bronze" / "quarter=2008q1"
+    demo = pq.read_table(out / "demo.parquet").to_pylist()[0]
+    assert (demo["primaryid"], demo["caseid"], demo["i_f_code"]) == ("5476771", "6638853", "I")
+    assert demo["sex"] == "F" and demo["reporter_country"] == "UNITED STATES"
+    assert demo["caseversion"] is None and demo["init_fda_dt"] is None
+    assert sorted(m["tables"]["demo"]["dropped_columns"]) == [
+        "confid",
+        "death_dt",
+        "foll_seq",
+        "image",
+    ]
+    drug = pq.read_table(out / "drug.parquet").to_pylist()[0]
+    assert (drug["primaryid"], drug["caseid"], drug["drugname"]) == (
+        "5476771",
+        None,
+        "BUPROPION HCL",
+    )
+    assert pq.read_table(out / "indi.parquet").to_pylist()[0]["indi_drug_seq"] == "1009005221"
+    assert pq.read_table(out / "reac.parquet").to_pylist()[0]["pt"] == "FEELING ABNORMAL"
+    assert all(t["quarantined_lines"] == 0 for t in m["tables"].values())

@@ -11,7 +11,18 @@ provisional until the M6 benchmark.
 - ``likely_indication``  the event is one of the drug's stated indications in at
                          least INDICATION_SHARE of the drug's cases with a stated
                          indication (the indication is recorded per drug, so it is
-                         matched to this drug, not to the case).
+                         matched to this drug, not to the case). Since flags v5 a
+                         *related* indication term also counts: one that contains
+                         the event as whole words ("pulmonary sarcoidosis" for
+                         "sarcoidosis"), or a term of at least two words that the
+                         event contains ("interstitial lung disease" for
+                         "connective tissue disease-associated interstitial lung
+                         disease"); the shorter term at least MIN_RELATED_CHARS
+                         long. One-word indications are not matched inside longer
+                         events: "infection" would swallow "clostridium difficile
+                         infection" under an antifungal, a real reaction. The term
+                         is in ``related_indication``. There is no MedDRA
+                         hierarchy here, so wording is the only link available.
 - ``litigation_heavy``   at least LITIGATION_SHARE of the cases were reported by a
                          lawyer.
 - ``single_sender``      at least SENDER_SHARE of the cases came from one sender,
@@ -26,6 +37,9 @@ provisional until the M6 benchmark.
                          no US label for the drug, so "not on the label" is never
                          claimed for a drug whose label was not read.
 - ``ime``                the reaction is on EMA's Important Medical Event list (ime.py);
+                         null when the list was not supplied.
+- ``dme``                the reaction is on EMA's Designated Medical Event list (dme.py),
+                         62 terms reviewed case by case whatever the statistics;
                          null when the list was not supplied.
 - ``co_reported``        at least SERIES_SHARE of the pair's cases also name one other
                          drug (``co_drug``) with the same event: a case series counted
@@ -48,8 +62,16 @@ from pvsignal import aggregate
 from pvsignal.jsonio import write_json
 from pvsignal.terms import is_non_clinical
 
-FLAGS_VERSION = "4"
+FLAGS_VERSION = "5"
 INDICATION_SHARE = 0.01
+MIN_RELATED_CHARS = 8
+
+
+def _words(col: str) -> str:
+    """The term as space-padded lowercase words, for whole-word containment."""
+    return f"(' ' || trim(regexp_replace(lower({col}), '[^a-z0-9]+', ' ', 'g')) || ' ')"
+
+
 LITIGATION_SHARE = 0.25
 SENDER_SHARE = 0.8
 BURST_SHARE = 0.5
@@ -67,6 +89,7 @@ def build(
     temp_dir: Path | None = None,
     all_pairs: bool = False,
     ime_terms: set[str] | None = None,
+    dme_terms: set[str] | None = None,
 ) -> dict[str, Any]:
     """Flags for signal, emerging and recent-change pairs (every pair if ``all_pairs``)."""
     t0 = time.time()
@@ -167,6 +190,26 @@ def build(
           AND x.caseid IN (SELECT caseid FROM cases)
         GROUP BY ALL
     """)
+    # Related indication terms: only terms frequent enough to trigger the flag
+    # on their own are compared, which keeps the join small.
+    con.execute(f"""
+        CREATE TEMP TABLE related_ind AS
+        WITH frequent AS (
+          SELECT di.drug_rxcui, di.event_key AS term, di.k, {_words("di.event_key")} AS w
+          FROM drug_ind di JOIN drug_ind_total dt USING (drug_rxcui)
+          WHERE di.k >= {INDICATION_SHARE} * dt.total
+        ),
+        pairs AS (
+          SELECT DISTINCT drug_rxcui, event_key, {_words("event_key")} AS w FROM target
+        )
+        SELECT p.drug_rxcui, p.event_key, arg_max(f.term, f.k) AS term, max(f.k) AS k
+        FROM pairs p JOIN frequent f USING (drug_rxcui)
+        WHERE f.term <> p.event_key AND (
+          (length(f.term) >= {MIN_RELATED_CHARS} AND contains(trim(f.w), ' ')
+           AND contains(p.w, f.w))
+          OR (length(p.event_key) >= {MIN_RELATED_CHARS} AND contains(f.w, p.w)))
+        GROUP BY ALL
+    """)
     lab = labelled.as_posix()
     rows = con.execute(f"""
         SELECT t.drug_rxcui, t.event_key, t.drug, t.event, t.concordant,
@@ -175,6 +218,8 @@ def build(
                coalesce(ds.k::DOUBLE / ds.total, 0) AS top_sender_drug_share,
                p.k::DOUBLE / b.cases AS peak_quarter_share,
                coalesce(di.k::DOUBLE / dt.total, 0) AS indication_share,
+               ri.term AS related_indication,
+               coalesce(ri.k::DOUBLE / dt.total, 0) AS related_indication_share,
                CASE WHEN t.drug_rxcui IN (SELECT drug_rxcui FROM '{lab}')
                     THEN l.sections IS NOT NULL END AS on_label,
                l.sections AS label_sections,
@@ -190,16 +235,21 @@ def build(
         JOIN peak p USING (drug_rxcui, event_key)
         LEFT JOIN drug_ind di USING (drug_rxcui, event_key)
         LEFT JOIN drug_ind_total dt USING (drug_rxcui)
+        LEFT JOIN related_ind ri USING (drug_rxcui, event_key)
         LEFT JOIN '{lab}' l USING (drug_rxcui, event_key)
         LEFT JOIN overlap o USING (drug_rxcui, event_key)
     """).fetchall()
     names = ["drug_rxcui", "event_key", "drug", "event", "concordant", "cases",
              "serious_share", "death_share", "litigation_share", "top_sender",
              "top_sender_share", "top_sender_drug_share", "peak_quarter_share",
-             "indication_share", "on_label", "label_sections", "pregnancy_share",
+             "indication_share", "related_indication", "related_indication_share",
+             "on_label", "label_sections", "pregnancy_share",
              "co_reported_share", "co_drug_rxcui", "co_drug"]  # fmt: skip
     cols: dict[str, list[Any]] = {n: [r[i] for r in rows] for i, n in enumerate(names)}
-    cols["likely_indication"] = [v >= INDICATION_SHARE for v in cols["indication_share"]]
+    cols["likely_indication"] = [
+        max(v, r) >= INDICATION_SHARE
+        for v, r in zip(cols["indication_share"], cols["related_indication_share"], strict=True)
+    ]
     cols["litigation_heavy"] = [v >= LITIGATION_SHARE for v in cols["litigation_share"]]
     cols["single_sender"] = [
         s_ >= SENDER_SHARE and d_ < 0.5
@@ -214,6 +264,7 @@ def build(
                            for v in cols["co_reported_share"]]  # fmt: skip
     cols["pregnancy_reports"] = [v >= 0.5 for v in cols["pregnancy_share"]]
     cols["ime"] = [None if ime_terms is None else e in ime_terms for e in cols["event_key"]]
+    cols["dme"] = [None if dme_terms is None else e in dme_terms for e in cols["event_key"]]
     pq.write_table(pa.table(cols), variant_dir / "flags.parquet", compression="zstd")  # pyright: ignore[reportUnknownMemberType]
 
     def share(flag: str) -> int:
@@ -223,6 +274,7 @@ def build(
         "flags_version": FLAGS_VERSION,
         "thresholds": {
             "indication_share": INDICATION_SHARE,
+            "min_related_chars": MIN_RELATED_CHARS,
             "litigation_share": LITIGATION_SHARE,
             "sender_share": SENDER_SHARE,
             "burst_share": BURST_SHARE,
@@ -239,6 +291,7 @@ def build(
                 "non_clinical",
                 "on_label",
                 "ime",
+                "dme",
                 "co_reported",
                 "pregnancy_reports",
             )

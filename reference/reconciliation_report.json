@@ -11,7 +11,7 @@
       "in_band": true,
       "ingredient": "metformin",
       "openfda": 407534,
-      "ours": 443017,
+      "ours": 537143,
       "ours_comparable": 405710,
       "ratio": 0.9955
     },
@@ -20,7 +20,7 @@
       "in_band": true,
       "ingredient": "metformin",
       "openfda": 18956,
-      "ours": 20149,
+      "ours": 22826,
       "ours_comparable": 18874,
       "ratio": 0.9957
     },
@@ -29,7 +29,7 @@
       "in_band": true,
       "ingredient": "atorvastatin",
       "openfda": 427552,
-      "ours": 459475,
+      "ours": 546519,
       "ours_comparable": 425214,
       "ratio": 0.9945
     },
@@ -38,7 +38,7 @@
       "in_band": true,
       "ingredient": "atorvastatin",
       "openfda": 4478,
-      "ours": 4778,
+      "ours": 6142,
       "ours_comparable": 4437,
       "ratio": 0.9908
     },
@@ -47,7 +47,7 @@
       "in_band": true,
       "ingredient": "adalimumab",
       "openfda": 565372,
-      "ours": 642885,
+      "ours": 742572,
       "ours_comparable": 555065,
       "ratio": 0.9818
     },
@@ -56,7 +56,7 @@
       "in_band": true,
       "ingredient": "etanercept",
       "openfda": 389303,
-      "ours": 469891,
+      "ours": 595178,
       "ours_comparable": 379066,
       "ratio": 0.9737
     },
@@ -65,7 +65,7 @@
       "in_band": true,
       "ingredient": "infliximab",
       "openfda": 195629,
-      "ours": 205423,
+      "ours": 253438,
       "ours_comparable": 188246,
       "ratio": 0.9623
     },
@@ -74,7 +74,7 @@
       "in_band": true,
       "ingredient": "rituximab",
       "openfda": 226085,
-      "ours": 227329,
+      "ours": 247787,
       "ours_comparable": 216529,
       "ratio": 0.9577
     },
@@ -83,7 +83,7 @@
       "in_band": true,
       "ingredient": "natalizumab",
       "openfda": 69626,
-      "ours": 117551,
+      "ours": 181241,
       "ours_comparable": 69737,
       "ratio": 1.0016
     },
@@ -92,7 +92,7 @@
       "in_band": true,
       "ingredient": "natalizumab",
       "openfda": 1581,
-      "ours": 1925,
+      "ours": 2060,
       "ours_comparable": 1690,
       "ratio": 1.0689
     },
@@ -101,7 +101,7 @@
       "in_band": true,
       "ingredient": "lenalidomide",
       "openfda": 381560,
-      "ours": 405026,
+      "ours": 432553,
       "ours_comparable": 380951,
       "ratio": 0.9984
     },
@@ -182,7 +182,7 @@
       "in_band": true,
       "ingredient": "rivaroxaban",
       "openfda": 193700,
-      "ours": 205980,
+      "ours": 208537,
       "ours_comparable": 192916,
       "ratio": 0.996
     },
@@ -191,7 +191,7 @@
       "in_band": true,
       "ingredient": "rivaroxaban",
       "openfda": 20865,
-      "ours": 21598,
+      "ours": 21729,
       "ours_comparable": 20857,
       "ratio": 0.9996
     },
@@ -200,7 +200,7 @@
       "in_band": true,
       "ingredient": "apixaban",
       "openfda": 278743,
-      "ours": 279935,
+      "ours": 280135,
       "ours_comparable": 276672,
       "ratio": 0.9926
     },
@@ -209,7 +209,7 @@
       "in_band": true,
       "ingredient": "warfarin",
       "openfda": 138107,
-      "ours": 159434,
+      "ours": 223486,
       "ours_comparable": 137988,
       "ratio": 0.9991
     },
@@ -218,7 +218,7 @@
       "in_band": true,
       "ingredient": "methotrexate",
       "openfda": 415369,
-      "ours": 438060,
+      "ours": 512630,
       "ours_comparable": 403417,
       "ratio": 0.9712
     },
@@ -227,7 +227,7 @@
       "in_band": true,
       "ingredient": "pregabalin",
       "openfda": 208797,
-      "ours": 231939,
+      "ours": 274655,
       "ours_comparable": 205562,
       "ratio": 0.9845
     },
@@ -236,7 +236,7 @@
       "in_band": true,
       "ingredient": "gabapentin",
       "openfda": 307378,
-      "ours": 330511,
+      "ours": 378385,
       "ours_comparable": 305482,
       "ratio": 0.9938
     },
@@ -245,7 +245,7 @@
       "in_band": true,
       "ingredient": "levothyroxine",
       "openfda": 457329,
-      "ours": 495554,
+      "ours": 591677,
       "ours_comparable": 454966,
       "ratio": 0.9948
     },
@@ -254,7 +254,7 @@
       "in_band": true,
       "ingredient": "omeprazole",
       "openfda": 378538,
-      "ours": 415611,
+      "ours": 487989,
       "ours_comparable": 376743,
       "ratio": 0.9953
     },
@@ -263,7 +263,7 @@
       "in_band": true,
       "ingredient": "ranitidine",
       "openfda": 490875,
-      "ours": 498620,
+      "ours": 527811,
       "ours_comparable": 487408,
       "ratio": 0.9929
     },
@@ -272,7 +272,7 @@
       "in_band": true,
       "ingredient": "oxycodone",
       "openfda": 379437,
-      "ours": 404797,
+      "ours": 457398,
       "ours_comparable": 376537,
       "ratio": 0.9924
     },
@@ -281,7 +281,7 @@
       "in_band": true,
       "ingredient": "fentanyl",
       "openfda": 144260,
-      "ours": 157753,
+      "ours": 201060,
       "ours_comparable": 143759,
       "ratio": 0.9965
     },
@@ -290,7 +290,7 @@
       "in_band": true,
       "ingredient": "sertraline",
       "openfda": 172012,
-      "ours": 187675,
+      "ours": 227454,
       "ours_comparable": 170783,
       "ratio": 0.9929
     },
@@ -299,7 +299,7 @@
       "in_band": true,
       "ingredient": "quetiapine",
       "openfda": 138053,
-      "ours": 148250,
+      "ours": 201340,
       "ours_comparable": 135487,
       "ratio": 0.9814
     },
@@ -308,7 +308,7 @@
       "in_band": true,
       "ingredient": "aripiprazole",
       "openfda": 100739,
-      "ours": 103817,
+      "ours": 125071,
       "ours_comparable": 96211,
       "ratio": 0.9551
     },
@@ -317,7 +317,7 @@
       "in_band": true,
       "ingredient": "montelukast",
       "openfda": 146360,
-      "ours": 155876,
+      "ours": 181161,
       "ours_comparable": 144869,
       "ratio": 0.9898
     },
@@ -326,7 +326,7 @@
       "in_band": true,
       "ingredient": "montelukast",
       "openfda": 1949,
-      "ours": 2124,
+      "ours": 3131,
       "ours_comparable": 1945,
       "ratio": 0.9979
     },
@@ -335,7 +335,7 @@
       "in_band": true,
       "ingredient": "isotretinoin",
       "openfda": 39823,
-      "ours": 45931,
+      "ours": 59989,
       "ours_comparable": 40183,
       "ratio": 1.009
     },
@@ -344,7 +344,7 @@
       "in_band": true,
       "ingredient": "levonorgestrel",
       "openfda": 138762,
-      "ours": 162609,
+      "ours": 220600,
       "ours_comparable": 138527,
       "ratio": 0.9983
     },
@@ -353,7 +353,7 @@
       "in_band": true,
       "ingredient": "clozapine",
       "openfda": 19526,
-      "ours": 19576,
+      "ours": 20291,
       "ours_comparable": 19348,
       "ratio": 0.9909
     },
@@ -362,7 +362,7 @@
       "in_band": true,
       "ingredient": "amiodarone",
       "openfda": 1634,
-      "ours": 1720,
+      "ours": 2007,
       "ours_comparable": 1615,
       "ratio": 0.9884
     }

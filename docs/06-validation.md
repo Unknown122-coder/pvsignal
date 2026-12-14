@@ -76,20 +76,66 @@ Two published reference sets, both with negative controls.
 | OMOP (Ryan 2013) | 399 drug-outcome pairs, 165 positive and 234 negative controls, for acute liver injury, acute kidney injury, acute myocardial infarction and upper gastrointestinal bleeding | Discrimination on well-established reactions |
 | Time-indexed (Harpaz 2014) | 62 positive and 75 negative pairs, 44 drugs, 38 events, drawn from FDA label changes during 2013 | Discrimination on **new** reactions, and lead time |
 
-Outcomes are groups of Preferred Terms. The groups are defined in
-`reference/event_groups/` from the papers' own definitions, with citations,
-and are part of the published methods.
+Outcomes are groups of Preferred Terms, in `reference/benchmarks/`. The
+time-indexed set ships its own narrow and broad term lists for its 38 events
+(`harpaz2014_events.csv`). The OMOP outcomes are defined as OMOP cohorts, not
+MedDRA terms, so their narrow and broad groups (`omop_events.csv`) were
+written for this project from term names seen in FAERS, before any score was
+computed. Each pair is counted at case level: a case counts once however many
+of the group's terms it has.
 
 Reported for each of the four measures, on each set:
 
 - AUC with a bootstrap 95 % interval;
 - sensitivity and specificity at the standard threshold;
-- the same under each sensitivity analysis (suspect-only, stratified, and so
-  on), which shows which design choices matter.
+- the same under each sensitivity analysis (suspect-only, all roles, and so
+  on), which shows which design choices matter. The stratified variant is not
+  benchmarked: the benchmark computes crude expected counts, so it would only
+  repeat the primary variant.
 
 Published AUCs for these methods on FAERS with the OMOP set are roughly 0.7 to
 0.8 (Harpaz 2013). Landing in that range is the sanity check; landing far
 outside it in either direction means a bug.
+
+### Results (M5, 2026-12-14; `pvsignal benchmark --variant all`)
+
+AUC for `IC025` with its bootstrap 95% interval. OMOP is scored on all data
+to 2026 Q3; the time-indexed set as of 2012 Q4, before its label changes.
+
+| Variant | OMOP narrow | OMOP broad | Time-indexed narrow | Time-indexed broad |
+|---|---|---|---|---|
+| primary | 0.824 [0.778, 0.867] | 0.824 [0.778, 0.869] | 0.781 [0.702, 0.858] | 0.796 [0.718, 0.872] |
+| primary suspect only | 0.853 [0.807, 0.891] | 0.852 [0.809, 0.892] | 0.783 [0.705, 0.860] | 0.799 [0.721, 0.873] |
+| all roles | 0.744 [0.695, 0.796] | 0.747 [0.697, 0.798] | 0.747 [0.664, 0.829] | 0.744 [0.657, 0.824] |
+| health professionals only | 0.815 [0.768, 0.857] | 0.815 [0.769, 0.859] | 0.778 [0.697, 0.857] | 0.791 [0.711, 0.870] |
+| duplicates kept | 0.817 [0.773, 0.860] | 0.818 [0.772, 0.864] | 0.783 [0.705, 0.859] | 0.799 [0.720, 0.872] |
+
+Primary variant, all four rules, OMOP narrow (395 of 399 pairs scored; the
+"Endopeptidases" class has no single ingredient): AUC 0.824 to 0.830 for the
+four lower bounds; at the standard thresholds sensitivity and specificity are
+0.70 / 0.83 (`IC025 > 0`), 0.55 / 0.94 (`EB05 >= 2`), 0.64 / 0.87 (PRR rule)
+and 0.72 / 0.81 (`ROR025 > 1`). Time-indexed narrow (137 of 137): AUC 0.77 to
+0.78 for the lower bounds, sensitivity 0.29 (`EB05`) to 0.50 (`IC025`) at
+specificity 0.92 to 1.00. The point estimates (`IC`, `EBGM`) rank slightly
+better than the lower bounds on the time-indexed set (0.80 and 0.81), as
+expected when many positives have few cases.
+
+Reading:
+
+- **OMOP lands at the top of the published range, slightly above it** (0.82;
+  the interval's lower end, 0.78, is inside). Three differences from Harpaz
+  2013 push the same way and none is tuning: the data run to 2026, so
+  positives have gathered a decade more reports, much of it stimulated by
+  their labelling; duplicates and content twins are removed; and counting is
+  at case level over a term group rather than per term. Nothing was adjusted
+  after seeing a score.
+- **Counting concomitant drugs hurts** (all roles, 0.74): a drug taken
+  alongside the culprit inherits its reports. Restricting to the primary
+  suspect helps most on OMOP (0.85). This is the clearest design result.
+- **Duplicate removal moves the AUC little** (0.817 kept vs 0.824 removed);
+  its job is the counts on individual pairs, not ranking a reference set.
+- The time-indexed set is harder (0.78), as it should be: its positives were
+  new in 2013, judged on what was reported by the end of 2012.
 
 ## Layer 5: lead time
 
@@ -104,6 +150,52 @@ listed by name.
 
 This requires the legacy AERS data (2004 to 2012), which is why legacy ingest
 sits before validation in the roadmap.
+
+### Results (M5, primary variant, narrow event groups)
+
+As built, each positive pair is replayed on cumulative counts quarter by
+quarter from 2004 Q1, and each label change is placed in its 2013 quarter.
+All 62 positives were replayed.
+
+| Rule | Flagged before the label change | Flagged at any time | Median lead (quarters) | Quartiles |
+|---|---|---|---|---|
+| `IC025 > 0`, `a >= 3` | 32 of 62 (52%) | 41 | 23 | 13.75, 23, 33 |
+| `EB05 >= 2` | 25 of 62 (40%) | 33 | 16 | 11, 16, 25 |
+| PRR rule | 32 of 62 (52%) | 37 | 28 | 15.5, 28, 34.25 |
+| `ROR025 > 1`, `a >= 3` | 34 of 62 (55%) | 44 | 26.5 | 14.5, 26.5, 34 |
+
+Broad event groups give 33 of 62 (53%) for `IC025`, median 25 quarters. The
+full distributions, and every pair's first quarter for every rule, are in
+`gold/<variant>/lead_time_{narrow,broad}.json`. Never flagged by `IC025`
+(narrow), by name: amphetamine, dextroamphetamine, lisdexamfetamine and
+methamphetamine with priapism; methamphetamine with peripheral vascular
+disorder; clopidogrel with DRESS; dalfampridine and mesalamine with
+anaphylaxis; exemestane with urticaria; fenofibrate with severely depressed
+HDL cholesterol; fidaxomicin with angioedema and with dyspnoea; levocetirizine
+with movement disorders; lisinopril with hallucinations; niacin with coronary
+heart disease; rilpivirine with nephrotic syndrome; rosuvastatin with
+thrombocytopenia; solifenacin with atrial fibrillation, palpitations and
+tachycardia; vigabatrin with severe bullous dermatitis. Many are class
+labelling (the amphetamines) or rare events on common drugs, where a
+disproportionality ratio has little room to move.
+
+Limits, stated with the numbers:
+
+- **A median lead of about six years does not mean six years of warning
+  nobody had.** Many 2013 label changes wrote down associations already known
+  from literature or other labels; the time-indexed set dates the label
+  change, not first suspicion. The figure says FAERS contained a
+  disproportionality signal that early, not that anyone missed it.
+- **Left-censoring**: the data start in 2004 Q1, and cases first received
+  before then are placed there. Two pairs (three with broad groups) first
+  fire in 2004 Q1, so their lead is a lower bound.
+- **EBGM at earlier quarters uses today's prior.** The prior is fitted on all
+  four million pairs and moves slowly; refitting it 91 times was not judged
+  worth the cost.
+- Report dates are FDA receipt dates (`init_fda_dt`, or the earliest legacy
+  `fda_dt`), so the replay uses only what the FDA had received by each
+  quarter. It does not reproduce what a reviewer could see then: deletions,
+  later follow-ups and today's duplicate flags are applied throughout.
 
 **A forward-looking version, kept running.** The FDA posts, each quarter, its
 own list of "potential signals of serious risks / new safety information"

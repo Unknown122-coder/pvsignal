@@ -26,7 +26,7 @@ import duckdb
 from pvsignal.jsonio import write_json
 
 AGGREGATE_VERSION = "1"
-FIRST_QUARTER = "2012q4"
+FIRST_QUARTER = "2004q1"  # first legacy AERS quarter (M5)
 ROLES = {"suspect": ("PS", "SS"), "primary": ("PS",), "all": ("PS", "SS", "C", "I")}
 
 
@@ -54,8 +54,11 @@ VARIANTS = {
 
 
 def connect(temp_dir: Path | None = None) -> duckdb.DuckDBPyConnection:
+    from pvsignal.config import duckdb_memory_limit
+
     con = duckdb.connect()
     con.execute("SET preserve_insertion_order = false")
+    con.execute(f"SET memory_limit = '{duckdb_memory_limit()}'")
     if temp_dir is not None:
         temp_dir.mkdir(parents=True, exist_ok=True)
         con.execute(f"SET temp_directory = '{temp_dir.as_posix()}'")
@@ -73,8 +76,9 @@ def prepare(con: duckdb.DuckDBPyConnection, silver: Path, variant: Variant) -> i
     ``cases(caseid, stratum, quarter)``, ``cd(caseid, drug_rxcui)`` and
     ``ce(caseid, event_key)``: cases with at least one counted drug and one
     event. ``quarter`` is when the FDA first received the case (from
-    ``init_fda_dt``); a case first received before 2012 Q4, in the legacy era,
-    counts in 2012 Q4, which therefore means "everything up to 2012 Q4".
+    ``init_fda_dt``, or the earliest legacy ``fda_dt``); a case first received
+    before 2004 Q1 (seen only through a later follow-up) counts in 2004 Q1,
+    which therefore means "everything up to 2004 Q1".
     """
     s = {n: (silver / f"{n}.parquet").as_posix()
          for n in ("cases", "case_ingredients", "case_reactions", "case_duplicates")}  # fmt: skip

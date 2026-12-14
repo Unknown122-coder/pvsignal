@@ -1,0 +1,546 @@
+event,pt,level
+Anaphylaxis,Anaphylactic reaction,narrow
+Anaphylaxis,Anaphylactic shock,narrow
+Anaphylaxis,Anaphylactic transfusion reaction,narrow
+Anaphylaxis,Kounis syndrome,narrow
+Anaphylaxis,Shock,broad
+Anaphylaxis,Type I hypersensitivity,broad
+Angioedema,Angioedema,narrow
+Angioedema,Circumoral oedema,narrow
+Angioedema,Conjunctival oedema,narrow
+Angioedema,Corneal oedema,narrow
+Angioedema,Epiglottic oedema,narrow
+Angioedema,Eye oedema,narrow
+Angioedema,Eye swelling,narrow
+Angioedema,Eyelid oedema,narrow
+Angioedema,Face oedema,narrow
+Angioedema,Gingival oedema,narrow
+Angioedema,Gingival swelling,narrow
+Angioedema,Oedema mouth,narrow
+Angioedema,Oropharyngeal swelling,narrow
+Angioedema,Palatal oedema,narrow
+Angioedema,Periorbital oedema,narrow
+Angioedema,Pharyngeal oedema,narrow
+Angioedema,Scleral oedema,narrow
+Angioedema,Swelling face,narrow
+Angioedema,Swollen tongue,narrow
+Angioedema,Tongue oedema,narrow
+Angioedema,Tracheal oedema,narrow
+Angioedema,Laryngeal oedema,narrow
+Angioedema,Laryngotracheal oedema,narrow
+Angioedema,Lip oedema,narrow
+Angioedema,Lip swelling,narrow
+Angioedema,Gleich's syndrome,broad
+Angioedema,Allergic oedema,broad
+Angioedema,Idiopathic urticaria,broad
+Angioedema,Urticaria,broad
+Angioedema,Urticaria cholinergic,broad
+Angioedema,Urticaria chronic,broad
+Angioedema,Urticaria papular,broad
+Angioedema,Small bowel angioedema,broad
+Atrial fibrillation,Atrial fibrillation,narrow
+Atrial fibrillation,Atrial tachycardia,broad
+Atrial fibrillation,Supraventricular tachyarrhythmia,broad
+Atrial fibrillation,Arrhythmia supraventricular,broad
+Atrial fibrillation,Supraventricular tachycardia,broad
+Bradycardia,Bradyarrhythmia,narrow
+Bradycardia,Heart rate decreased,narrow
+Bradycardia,Sinus bradycardia,narrow
+Bradycardia,Bradycardia,narrow
+Bradycardia,Heart rate abnormal,broad
+Bradycardia,Arrhythmia,broad
+Bradycardia,Sinus arrhythmia,broad
+Bradycardia,Ventricular arrhythmia,broad
+Bradycardia,Nodal arrhythmia,broad
+Bradycardia,Arrhythmia supraventricular,broad
+Bradycardia,Paroxysmal arrhythmia,broad
+Biliary tract disorders,Cholecystitis,narrow
+Biliary tract disorders,Cholecystitis acute,narrow
+Biliary tract disorders,Cholecystitis chronic,narrow
+Biliary tract disorders,Gallbladder disorder,broad
+Coronary Heart Disease,Coronary artery disease,narrow
+Coronary Heart Disease,Microvascular coronary artery disease,narrow
+Coronary Heart Disease,Coronary artery aneurysm,narrow
+Coronary Heart Disease,Arteriospasm coronary,narrow
+Coronary Heart Disease,Coronary artery thrombosis,narrow
+Coronary Heart Disease,Subclavian coronary steal syndrome,narrow
+Coronary Heart Disease,Arteriosclerosis coronary artery,narrow
+Coronary Heart Disease,Coronary artery stenosis,narrow
+Coronary Heart Disease,Coronary artery occlusion,narrow
+Coronary Heart Disease,Coronary artery restenosis,narrow
+Drug reaction with eosinophilia and systemic symptoms (DRESS),Drug reaction with eosinophilia and systemic symptoms,narrow
+Drug reaction with eosinophilia and systemic symptoms (DRESS),Dapsone syndrome,narrow
+Drug reaction with eosinophilia and systemic symptoms (DRESS),Pseudolymphoma,broad
+Drug reaction with eosinophilia and systemic symptoms (DRESS),Drug hypersensitivity,broad
+Dysphonia,Dysphonia,narrow
+Dysphonia,Spasmodic dysphonia,narrow
+Dysphonia,Aphonia,narrow
+Dysphonia,Vocal cord disorder,broad
+Dyspnea,Dyspnoea,narrow
+Dyspnea,Dyspnoea at rest,broad
+Eosinophilic pneumonia,Eosinophilic pneumonia,narrow
+Eosinophilic pneumonia,Eosinophilic pneumonia acute,narrow
+Eosinophilic pneumonia,Eosinophilic pneumonia chronic,narrow
+Eosinophilic pneumonia,Eosinophilic bronchitis,broad
+Eosinophilic pneumonia,Charcot-Leyden crystals,broad
+Eosinophilic pneumonia,Allergic granulomatous angiitis,broad
+Eosinophilic pneumonia,Angiolymphoid hyperplasia with eosinophilia,broad
+Eosinophilic pneumonia,Eosinophilia myalgia syndrome,broad
+Eosinophilic pneumonia,Hypereosinophilic syndrome,broad
+Eosinophilic pneumonia,Loeffler's syndrome,broad
+Eosinophilic pneumonia,Pneumonitis,broad
+Eosinophilic pneumonia,Pneumonitis chemical,broad
+Eosinophilic pneumonia,Pulmonary eosinophilia,broad
+Eosinophilic pneumonia,Pulmonary vasculitis,broad
+Hematopoietic disorders,Agranulocytosis,narrow
+Hematopoietic disorders,Aplastic anaemia,narrow
+Hematopoietic disorders,Bone marrow failure,narrow
+Hematopoietic disorders,Febrile bone marrow aplasia,narrow
+Hematopoietic disorders,Febrile neutropenia,narrow
+Hematopoietic disorders,Neutropenic colitis,narrow
+Hematopoietic disorders,Neutropenic infection,narrow
+Hematopoietic disorders,Neutropenic sepsis,narrow
+Hematopoietic disorders,Pancytopenia,narrow
+Hematopoietic disorders,Panmyelopathy,narrow
+Hematopoietic disorders,Pure white cell aplasia,narrow
+Priapism,Priapism,narrow
+Priapism,Erection increased,narrow
+Priapism,Spontaneous penile erection,narrow
+Priapism,Disturbance in sexual arousal,broad
+Gastrooesophageal reflux disease (GERD),Gastrooesophageal reflux disease,narrow
+Hallucinations,Hallucination,narrow
+Hallucinations,"Hallucination, auditory",narrow
+Hallucinations,"Hallucination, visual",narrow
+Hallucinations,"Hallucination, olfactory",narrow
+Hallucinations,"Hallucination, gustatory",narrow
+Hallucinations,"Hallucination, tactile",narrow
+Hallucinations,Somatic hallucination,narrow
+Hallucinations,"Hallucinations, mixed",narrow
+Hallucinations,Hypnagogic hallucination,broad
+Hallucinations,Hypnopompic hallucination,broad
+Hemophilia A,Factor VIII deficiency,narrow
+Hemophilia A,Haemophilia A with anti factor VIII,narrow
+Hemophilia A,Acquired haemophilia,broad
+Hemophilia A,Haemophilia,broad
+Hemophilia A,"Acquired haemophilia with anti FVIII, XI, or XIII",broad
+Hypercalcemia,Blood calcium increased,narrow
+Hypercalcemia,Hypercalcaemia,narrow
+Hypercalcemia,Calcium intoxication,broad
+Hypercalcemia,Blood calcium abnormal,broad
+Hypothyroidism,Generalised resistance to thyroid hormone,narrow
+Hypothyroidism,Hypothyroidic goitre,narrow
+Hypothyroidism,Hypothyroidism,narrow
+Hypothyroidism,Myxoedema,narrow
+Hypothyroidism,Myxoedema coma,narrow
+Hypothyroidism,Post procedural hypothyroidism,narrow
+Hypothyroidism,Primary hypothyroidism,narrow
+Hypothyroidism,Secondary hypothyroidism,narrow
+Hypothyroidism,Tertiary hypothyroidism,narrow
+Hypothyroidism,Thyroid atrophy,narrow
+Hypothyroidism,Biopsy thyroid gland abnormal,broad
+Hypothyroidism,Physical thyroid examination abnormal,broad
+Hypothyroidism,Thyroid atrophy,broad
+Hypothyroidism,Thyroid function test abnormal,broad
+Hypothyroidism,Thyroid releasing hormone challenge test abnormal,broad
+Hypothyroidism,Thyroid size decreased,broad
+Hypothyroidism,Ultrasound thyroid abnormal,broad
+Interstitial nephritis,Tubulointerstitial nephritis,narrow
+Liver damage,Biliary tract disorder,narrow
+Liver damage,Hepatic pain,narrow
+Liver damage,Hepatorenal syndrome,narrow
+Liver damage,Coma hepatic,narrow
+Liver damage,Hepatic congestion,narrow
+Liver damage,Hepatic necrosis,narrow
+Liver damage,Jaundice,narrow
+Liver damage,Bilirubin excretion disorder,narrow
+Liver damage,Liver disorder,narrow
+Liver damage,Hepatic infarction,narrow
+Liver damage,Liver function test abnormal,narrow
+Liver damage,Hepatic enzyme increased,narrow
+Liver damage,Hepatitis,narrow
+Liver damage,Hepatomegaly,narrow
+Liver damage,Hepatotoxicity,narrow
+Liver damage,Hepatic cirrhosis,narrow
+Liver damage,Hepatic fibrosis,narrow
+Liver damage,Hepatic steatosis,narrow
+Liver damage,Hepatic failure,narrow
+Liver damage,Liver injury,narrow
+Liver damage,Hyperbilirubinaemia,narrow
+Liver damage,Icterus index increased,narrow
+Liver damage,Jaundice hepatocellular,narrow
+Liver damage,Mixed liver injury,narrow
+Liver damage,Ocular icterus,narrow
+Liver damage,Yellow skin,narrow
+Liver damage,Alanine aminotransferase abnormal,narrow
+Liver damage,Alanine aminotransferase increased,narrow
+Liver damage,Aspartate aminotransferase abnormal,narrow
+Liver damage,Aspartate aminotransferase increased,narrow
+Liver damage,Bilirubin conjugated abnormal,narrow
+Liver damage,Bilirubin conjugated increased,narrow
+Liver damage,Biopsy liver abnormal,narrow
+Liver damage,Blood bilirubin abnormal,narrow
+Liver damage,Blood bilirubin increased,narrow
+Liver damage,Blood bilirubin unconjugated increased,narrow
+Liver damage,Hepatic enzyme abnormal,narrow
+Liver damage,Hepatic enzyme decreased,narrow
+Liver damage,Hepatic function abnormal,narrow
+Liver damage,Hypertransaminasaemia,narrow
+Liver damage,Transaminases abnormal,narrow
+Liver damage,Transaminases increased,broad
+Liver damage,Ultrasound liver abnormal,broad
+Liver damage,Urine bilirubin increased,broad
+Movement disorders,Movement disorder,narrow
+Movement disorders,Myoclonus,narrow
+Movement disorders,Oculogyric crisis,narrow
+Movement disorders,Dystonia,narrow
+Movement disorders,Extrapyramidal disorder,narrow
+Movement disorders,Choreoathetosis,narrow
+Movement disorders,Dyskinesia,narrow
+Movement disorders,Akathisia,broad
+Movement disorders,Buccoglossal syndrome,broad
+Movement disorders,Dopamine dysregulation syndrome,broad
+Movement disorders,Dyskinesia oesophageal,broad
+Movement disorders,Grimacing,broad
+Movement disorders,Protrusion tongue,broad
+Movement disorders,Rabbit syndrome,broad
+Movement disorders,Respiratory dyskinesia,broad
+Movement disorders,Torticollis,broad
+Movement disorders,Blepharospasm,broad
+Movement disorders,Oromandibular dystonia,broad
+Movement disorders,Spasmodic dysphonia,broad
+Movement disorders,Writer's cramp,broad
+Movement disorders,Meige's syndrome,broad
+Movement disorders,Tardive dyskinesia,broad
+Movement disorders,Athetosis,broad
+Movement disorders,Choreoathetosis,broad
+Movement disorders,Paroxysmal choreoathetosis,broad
+Movement disorders,Ataxia,broad
+Movement disorders,Ballismus,broad
+Movement disorders,Bradykinesia,broad
+Movement disorders,Hypokinesia,broad
+Movement disorders,Akinesia,broad
+Movement disorders,Dysarthria,broad
+Movement disorders,Freezing phenomenon,broad
+Movement disorders,Neuroleptic malignant syndrome,broad
+Movement disorders,Muscle rigidity,broad
+Movement disorders,Cogwheel rigidity,broad
+Movement disorders,Chorea,broad
+Movement disorders,Holmes tremor,broad
+Movement disorders,Orthostatic tremor,broad
+Movement disorders,Hiccups,broad
+Movement disorders,Paroxysmal choreoathetosis,broad
+Movement disorders,Restless legs syndrome,broad
+Movement disorders,Muscle spasms,broad
+Movement disorders,Facial spasm,broad
+Movement disorders,Tongue spasm,broad
+Movement disorders,Myofascial spasm,broad
+Movement disorders,Ciliary muscle spasm,broad
+Movement disorders,Stereotypy,broad
+Movement disorders,Tourette's disorder,broad
+Movement disorders,Tremor,broad
+Movement disorders,Action tremor,broad
+Movement disorders,Intention tremor,broad
+Movement disorders,Resting tremor,broad
+Movement disorders,Tremor neonatal,broad
+Movement disorders,Essential tremor,broad
+Movement disorders,Familial tremor,broad
+Movement disorders,Parkinsonian rest tremor,broad
+Movement disorders,Cerebellar ataxia,broad
+Movement disorders,Vestibular ataxia,broad
+Movement disorders,Cerebral ataxia,broad
+Nephrotic syndrome,Nephrotic syndrome,narrow
+Nephrotic syndrome,Focal segmental glomerulosclerosis,narrow
+Nephrotic syndrome,Glomerulonephritis membranoproliferative,narrow
+Nephrotic syndrome,Glomerulonephritis minimal lesion,narrow
+Nephrotic syndrome,Fibrillary glomerulonephritis,broad
+Nephrotic syndrome,Hepatitis virus-associated nephropathy,broad
+Nephrotic syndrome,Mesangioproliferative glomerulonephritis,broad
+Nephrotic syndrome,Glomerulonephritis proliferative,broad
+Nephrotic syndrome,Glomerulonephritis membranous,broad
+Nightmares,Nightmare,narrow
+Nightmares,Abnormal dreams,broad
+Nocturnal enuresis,Urinary incontinence,narrow
+Nocturnal enuresis,Enuresis,narrow
+Ocular Toxicity,Ocular toxicity,narrow
+Ocular Toxicity,Vision blurred,narrow
+Ocular Toxicity,Visual acuity reduced,narrow
+Ocular Toxicity,Visual impairment,narrow
+Ocular Toxicity,Cystoid macular oedema,narrow
+Ocular Toxicity,Macular oedema,narrow
+Ocular Toxicity,Retinal vein occlusion,narrow
+Ocular Toxicity,Retinal vein thrombosis,narrow
+Ocular Toxicity,Eye haemorrhage,narrow
+Ocular Toxicity,Retinal haemorrhage,narrow
+Ocular Toxicity,Corneal endotheliitis,narrow
+Ocular Toxicity,Dry eye,narrow
+Ocular Toxicity,Eye pain,narrow
+Ocular Toxicity,Glaucoma,narrow
+Ocular Toxicity,Cataract,narrow
+Ocular Toxicity,Cataract nuclear,narrow
+Ocular Toxicity,Cataract subcapsular,narrow
+Ocular Toxicity,Glaucomatous optic disc atrophy,narrow
+Ocular Toxicity,Angle closure glaucoma,narrow
+Ocular Toxicity,Borderline glaucoma,narrow
+Ocular Toxicity,Diabetic glaucoma,narrow
+Ocular Toxicity,Normal tension glaucoma,narrow
+Ocular Toxicity,Ocular hypertension,narrow
+Ocular Toxicity,Open angle glaucoma,narrow
+Ocular Toxicity,Phacolytic glaucoma,narrow
+Ocular Toxicity,Pigmentary glaucoma,narrow
+Ocular Toxicity,Iritis,narrow
+Ocular Toxicity,Iridocyclitis,narrow
+Ocular Toxicity,Ulcerative keratitis,narrow
+Ocular Toxicity,Allergic keratitis,broad
+Ocular Toxicity,Arcus lipoides,broad
+Ocular Toxicity,Biopsy cornea,broad
+Ocular Toxicity,Biopsy cornea abnormal,broad
+Ocular Toxicity,Bowman's membrane disorder,broad
+Ocular Toxicity,Corneal abrasion,broad
+Ocular Toxicity,Corneal abscess,broad
+Ocular Toxicity,Corneal bleeding,broad
+Ocular Toxicity,Corneal decompensation,broad
+Ocular Toxicity,Corneal defect,broad
+Ocular Toxicity,Corneal degeneration,broad
+Ocular Toxicity,Corneal deposits,broad
+Ocular Toxicity,Corneal diameter decreased,broad
+Ocular Toxicity,Corneal diameter increased,broad
+Ocular Toxicity,Corneal disorder,broad
+Ocular Toxicity,Corneal dystrophy,broad
+Ocular Toxicity,Corneal epithelial microcysts,broad
+Ocular Toxicity,Corneal epithelium defect,broad
+Ocular Toxicity,Corneal erosion,broad
+Ocular Toxicity,Corneal exfoliation,broad
+Ocular Toxicity,Corneal graft rejection,broad
+Ocular Toxicity,Corneal hypertrophy,broad
+Ocular Toxicity,Corneal infection,broad
+Ocular Toxicity,Corneal infiltrates,broad
+Ocular Toxicity,Corneal lesion,broad
+Ocular Toxicity,Corneal lesion removal,broad
+Ocular Toxicity,Corneal light reflex test abnormal,broad
+Ocular Toxicity,Corneal oedema,broad
+Ocular Toxicity,Corneal opacity,broad
+Ocular Toxicity,Corneal operation,broad
+Ocular Toxicity,Corneal perforation,broad
+Ocular Toxicity,Corneal pigmentation,broad
+Ocular Toxicity,Corneal reflex decreased,broad
+Ocular Toxicity,Corneal scar,broad
+Ocular Toxicity,Corneal striae,broad
+Ocular Toxicity,Corneal thinning,broad
+Ocular Toxicity,Corneal touch,broad
+Ocular Toxicity,Corneal transplant,broad
+Ocular Toxicity,Detached Descemet's membrane,broad
+Ocular Toxicity,Eye disorder,broad
+Ocular Toxicity,Eye inflammation,broad
+Ocular Toxicity,Eye injury,broad
+Ocular Toxicity,Injury corneal,broad
+Ocular Toxicity,Iridocorneal endothelial syndrome,broad
+Ocular Toxicity,Kayser-Fleischer ring,broad
+Ocular Toxicity,Keratectomy,broad
+Ocular Toxicity,Keratitis,broad
+Ocular Toxicity,Keratitis interstitial,broad
+Ocular Toxicity,Keratitis sclerosing,broad
+Ocular Toxicity,Keratoconus,broad
+Ocular Toxicity,Keratomalacia,broad
+Ocular Toxicity,Keratometry,broad
+Ocular Toxicity,Keratomileusis,broad
+Ocular Toxicity,Keratopathy,broad
+Ocular Toxicity,Keratorhexis,broad
+Ocular Toxicity,Keratotomy,broad
+Ocular Toxicity,Limbal hyperaemia,broad
+Ocular Toxicity,Macrocornea,broad
+Ocular Toxicity,Microcornea,broad
+Ocular Toxicity,Photokeratitis,broad
+Ocular Toxicity,Photorefractive keratectomy,broad
+Ocular Toxicity,Punctate keratitis,broad
+Ocular Toxicity,Terrien's marginal degeneration,broad
+Ocular Toxicity,Topography corneal abnormal,broad
+Ocular Toxicity,Vitamin A deficiency related corneal disorder,broad
+Ocular Toxicity,Fundoscopy abnormal,broad
+Ocular Toxicity,Glaucomatocyclitic crises,broad
+Ocular Toxicity,Gonioscopy abnormal,broad
+Ocular Toxicity,Halo vision,broad
+Ocular Toxicity,Intraocular pressure fluctuation,broad
+Ocular Toxicity,Intraocular pressure increased,broad
+Ocular Toxicity,Intraocular pressure test abnormal,broad
+Ocular Toxicity,Iridotomy,broad
+Ocular Toxicity,Loss of visual contrast sensitivity,broad
+Ocular Toxicity,Ophthalmic fluid drainage,broad
+Ocular Toxicity,Optic discs blurred,broad
+Ocular Toxicity,Optic nerve cup/disc ratio increased,broad
+Ocular Toxicity,Optic nerve cupping,broad
+Ocular Toxicity,Phacotrabeculectomy,broad
+Ocular Toxicity,Pupillary light reflex tests abnormal,broad
+Ocular Toxicity,Slit-lamp tests abnormal,broad
+Ocular Toxicity,Trabeculectomy,broad
+Ocular Toxicity,Trabeculoplasty,broad
+Ocular Toxicity,Visual field tests abnormal,broad
+Ocular Toxicity,Acquired lenticonus,broad
+Ocular Toxicity,Aphakia,broad
+Ocular Toxicity,Cataract cortical,broad
+Ocular Toxicity,Cataract diabetic,broad
+Ocular Toxicity,Cataract operation,broad
+Ocular Toxicity,Floppy iris syndrome,broad
+Ocular Toxicity,Hepato-lenticular degeneration,broad
+Ocular Toxicity,Lens dislocation,broad
+Ocular Toxicity,Lens disorder,broad
+Ocular Toxicity,Posterior capsulotomy,broad
+Ocular Toxicity,Toxic anterior segment syndrome,broad
+Osteonecrosis of the jaw,Osteonecrosis of jaw,narrow
+Osteonecrosis of the jaw,Osteonecrosis,broad
+Palpitations,Palpitations,narrow
+Palpitations,Arrhythmia,broad
+Peripheral vascular disorder,Peripheral vascular disorder,narrow
+Peripheral vascular disorder,Peripheral artery stenosis,narrow
+Peripheral vascular disorder,Peripheral arterial occlusive disease,narrow
+Peripheral vascular disorder,Raynaud's phenomenon,narrow
+Peripheral vascular disorder,Vasospasm,narrow
+Peripheral vascular disorder,Vasoconstriction,narrow
+Peripheral vascular disorder,Intermittent claudication,broad
+Peripheral vascular disorder,Ischaemic limb pain,broad
+Peripheral vascular disorder,Peripheral ischaemia,broad
+Pruritis,Eye pruritus,narrow
+Pruritis,Pruritus,narrow
+Pruritis,Anal pruritus,narrow
+Pruritis,Pruritus genital,narrow
+Pruritis,Senile pruritus,narrow
+Pruritis,Aquagenic pruritus,narrow
+Pruritis,Pruritus generalised,narrow
+Pruritis,Ear pruritus,narrow
+Pruritis,Eyelids pruritus,narrow
+Pruritis,Injection site pruritus,narrow
+Pruritis,Application site pruritus,narrow
+Pruritis,Gingival pruritus,narrow
+Pruritis,Oral pruritus,narrow
+Pruritis,Brachioradial pruritus,narrow
+Pruritis,Cholestatic pruritus,narrow
+Pruritis,Lip pruritus,narrow
+Pruritis,Pruritus allergic,narrow
+Pruritis,Tongue pruritus,narrow
+Pruritis,Uraemic pruritus,narrow
+Pruritis,Vulvovaginal pruritus,narrow
+Pruritis,Drug hypersensitivity,broad
+Pruritis,Documented hypersensitivity to administered drug,broad
+QT prolongation,Long QT syndrome,narrow
+QT prolongation,Electrocardiogram QT prolonged,narrow
+QT prolongation,Torsade de pointes,narrow
+QT prolongation,Electrocardiogram QT interval abnormal,narrow
+QT prolongation,Electrocardiogram abnormal,broad
+Severely depressed HDL cholesterol,Hypo HDL cholesterolaemia,narrow
+Severely depressed HDL cholesterol,Blood cholesterol decreased,broad
+Severely depressed HDL cholesterol,Total cholesterol/HDL ratio abnormal,broad
+Severely depressed HDL cholesterol,Total cholesterol/HDL ratio increased,broad
+Severely depressed HDL cholesterol,Blood cholesterol abnormal,broad
+Severely depressed HDL cholesterol,Hypocholesterolaemia,broad
+Severely depressed HDL cholesterol,LDL/HDL ratio increased,broad
+Sprue-like enteropathy,Intestinal villi atrophy,narrow
+Sprue-like enteropathy,Malabsorption,narrow
+Sprue-like enteropathy,Coeliac disease,narrow
+Sprue-like enteropathy,Diarrhoea,broad
+Severe bullous dermatitis,Stevens-Johnson syndrome,narrow
+Severe bullous dermatitis,Toxic epidermal necrolysis,narrow
+Severe bullous dermatitis,Erythema multiforme,broad
+Severe bullous dermatitis,Dermatitis bullous,broad
+Tachycardia,Tachycardia,narrow
+Tachycardia,Heart rate increased,narrow
+Tachycardia,Tachyarrhythmia,narrow
+Tachycardia,Tachycardia paroxysmal,narrow
+Tachycardia,Sinus tachycardia,narrow
+Tachycardia,Supraventricular tachycardia,narrow
+Tachycardia,Ventricular tachycardia,narrow
+Tachycardia,Atrial tachycardia,narrow
+Tachycardia,Ventricular tachyarrhythmia,narrow
+Tachycardia,Heart rate abnormal,broad
+Tachycardia,Arrhythmia,broad
+Tachycardia,Sinus arrhythmia,broad
+Tachycardia,Ventricular arrhythmia,broad
+Tachycardia,Nodal arrhythmia,broad
+Tachycardia,Arrhythmia supraventricular,broad
+Tachycardia,Paroxysmal arrhythmia,broad
+Tachycardia,Supraventricular tachyarrhythmia,broad
+Taste disorders,Ageusia,narrow
+Taste disorders,Dysgeusia,narrow
+Taste disorders,Hypogeusia,narrow
+Taste disorders,Hypergeusia,narrow
+Taste disorders,Gustometry abnormal,broad
+Thrombocytopenia,Thrombocytopenia,narrow
+Thrombocytopenia,Platelet count decreased,narrow
+Thrombocytopenia,Platelet production decreased,narrow
+Thrombocytopenia,Platelet destruction increased,narrow
+Thrombocytopenia,Thrombotic thrombocytopenic purpura,narrow
+Thrombocytopenia,Idiopathic thrombocytopenic purpura,narrow
+Thrombocytopenia,Autoimmune thrombocytopenia,narrow
+Thrombocytopenia,Thrombocytopenic purpura,narrow
+Thrombocytopenia,Platelet disorder,broad
+Thrombocytopenia,Platelet count abnormal,broad
+Thrombotic microangiopathy,Thrombotic microangiopathy,narrow
+Thrombotic microangiopathy,Haemolytic uraemic syndrome,narrow
+Thrombotic microangiopathy,Thrombotic thrombocytopenic purpura,narrow
+Thrombotic microangiopathy,Disseminated intravascular coagulation,broad
+Thrombotic microangiopathy,Scleroderma renal crisis,broad
+Thrombotic microangiopathy,Malignant hypertension,broad
+Thrombotic microangiopathy,Malignant renal hypertension,broad
+Thrombotic microangiopathy,Malignant hypertensive heart disease,broad
+Thrombotic microangiopathy,Antiphospholipid syndrome,broad
+Thrombotic microangiopathy,Hypercoagulation,broad
+Thrombotic microangiopathy,Thrombosis,broad
+Urticaria,Urticaria,narrow
+Urticaria,Urticaria pigmentosa,narrow
+Urticaria,Urticaria cholinergic,narrow
+Urticaria,Idiopathic urticaria,narrow
+Urticaria,Urticaria vibratory,narrow
+Urticaria,Cold urticaria,narrow
+Urticaria,Urticaria vesiculosa,narrow
+Urticaria,Urticaria thermal,narrow
+Urticaria,Urticaria contact,narrow
+Urticaria,Urticaria aquagenic,narrow
+Urticaria,Urticaria chronic,narrow
+Urticaria,Urticaria papular,narrow
+Urticaria,Solar urticaria,narrow
+Urticaria,Urticaria physical,narrow
+Urticaria,Injection site urticaria,narrow
+Urticaria,Chronic spontaneous urticaria,narrow
+Urticaria,Haemorrhagic urticaria,narrow
+Urticaria,Urticaria pressure,narrow
+Urticaria,Rash maculo-papular,broad
+Urticaria,Rash erythematous,broad
+Urticaria,Rash macular,broad
+Urticaria,Rash papular,broad
+Urticaria,Rash pruritic,broad
+Vasculitis,Vasculitis,narrow
+Vasculitis,Allergic granulomatous angiitis,narrow
+Vasculitis,Anti-neutrophil cytoplasmic antibody positive vasculitis,narrow
+Vasculitis,Aortitis,narrow
+Vasculitis,Arteritis,narrow
+Vasculitis,Arteritis coronary,narrow
+Vasculitis,Behcet's syndrome,narrow
+Vasculitis,Capillaritis,narrow
+Vasculitis,Cerebral arteritis,narrow
+Vasculitis,Cogan's syndrome,narrow
+Vasculitis,Cutaneous vasculitis,narrow
+Vasculitis,Diffuse vasculitis,narrow
+Vasculitis,Erythema induratum,narrow
+Vasculitis,Henoch-Schonlein purpura,narrow
+Vasculitis,Injection site vasculitis,narrow
+Vasculitis,Kawasaki's disease,narrow
+Vasculitis,Leukocytoclastic vasculitis,narrow
+Vasculitis,Lupus vasculitis,narrow
+Vasculitis,Microscopic polyangiitis,narrow
+Vasculitis,Nodular vasculitis,narrow
+Vasculitis,Ocular vasculitis,narrow
+Vasculitis,Polyarteritis nodosa,narrow
+Vasculitis,Polymyalgia rheumatica,narrow
+Vasculitis,Pseudovasculitis,narrow
+Vasculitis,Pulmonary vasculitis,narrow
+Vasculitis,Renal arteritis,narrow
+Vasculitis,Renal vasculitis,narrow
+Vasculitis,Retinal vasculitis,narrow
+Vasculitis,Rheumatoid vasculitis,narrow
+Vasculitis,Segmented hyalinising vasculitis,narrow
+Vasculitis,Takayasu's arteritis,narrow
+Vasculitis,Temporal arteritis,narrow
+Vasculitis,Thromboangiitis obliterans,narrow
+Vasculitis,Vascular purpura,narrow
+Vasculitis,Vasculitic rash,narrow
+Vasculitis,Vasculitis cerebral,narrow
+Vasculitis,Vasculitis gastrointestinal,narrow
+Vasculitis,Vasculitis necrotising,narrow

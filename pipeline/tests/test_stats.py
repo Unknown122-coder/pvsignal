@@ -203,3 +203,17 @@ def test_full_likelihood_with_zero_cells_recovers_the_truth() -> None:
     seen = a > 0
     rel = np.abs(stats.ebgm(fit.hyper, a[seen], e[seen]) / stats.ebgm(TRUE, a[seen], e[seen]) - 1)
     assert np.median(rel) < 0.01 and np.quantile(rel, 0.99) < 0.05
+
+
+def test_zero_a_is_corrected_like_any_zero_cell() -> None:
+    import pytest as _pt
+
+    with _pt.raises(ValueError):
+        stats.Table.from_margins([0], [10], [20], [1000])
+    t = stats.Table.from_margins([0], [10], [20], [1000], allow_zero=True)
+    k = t.corrected()
+    assert (k.a[0], k.b[0], k.c[0], k.d[0]) == (0.5, 10.5, 20.5, 970.5)
+    # E = 0.2 < 0.5: the correction lifts the point estimate above 1 (a known
+    # property of Haldane at zero), so scores use the lower bound, which stays low.
+    est, lo, _ = stats.prr(t)
+    assert est[0] > 1 and lo[0] < 0.5

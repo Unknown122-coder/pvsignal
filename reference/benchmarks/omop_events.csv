@@ -1,0 +1,59 @@
+event,pt,level
+Acute liver injury,acute hepatic failure,narrow
+Acute liver injury,hepatic failure,narrow
+Acute liver injury,drug-induced liver injury,narrow
+Acute liver injury,liver injury,narrow
+Acute liver injury,hepatotoxicity,narrow
+Acute liver injury,hepatitis,narrow
+Acute liver injury,hepatitis acute,narrow
+Acute liver injury,hepatitis fulminant,narrow
+Acute liver injury,hepatitis toxic,narrow
+Acute liver injury,hepatitis cholestatic,narrow
+Acute liver injury,hepatocellular injury,narrow
+Acute liver injury,hepatic necrosis,narrow
+Acute liver injury,mixed liver injury,narrow
+Acute liver injury,cholestatic liver injury,narrow
+Acute liver injury,jaundice cholestatic,narrow
+Acute liver injury,hepatic cytolysis,narrow
+Acute liver injury,jaundice,broad
+Acute liver injury,hepatic function abnormal,broad
+Acute liver injury,liver function test increased,broad
+Acute liver injury,liver function test abnormal,broad
+Acute liver injury,hepatic enzyme increased,broad
+Acute liver injury,liver disorder,broad
+Acute liver injury,cholestasis,broad
+Acute liver injury,hepatic encephalopathy,broad
+Acute kidney injury,acute kidney injury,narrow
+Acute kidney injury,renal failure acute,narrow
+Acute kidney injury,renal failure,narrow
+Acute kidney injury,renal tubular necrosis,narrow
+Acute kidney injury,nephropathy toxic,narrow
+Acute kidney injury,renal injury,narrow
+Acute kidney injury,prerenal failure,narrow
+Acute kidney injury,renal tubular injury,narrow
+Acute kidney injury,anuria,narrow
+Acute kidney injury,renal impairment,broad
+Acute kidney injury,oliguria,broad
+Acute kidney injury,blood creatinine increased,broad
+Acute kidney injury,renal disorder,broad
+Acute kidney injury,creatinine renal clearance decreased,broad
+Acute myocardial infarction,myocardial infarction,narrow
+Acute myocardial infarction,acute myocardial infarction,narrow
+Acute myocardial infarction,silent myocardial infarction,narrow
+Acute myocardial infarction,post procedural myocardial infarction,narrow
+Acute myocardial infarction,coronary artery occlusion,broad
+Acute myocardial infarction,acute coronary syndrome,broad
+Acute myocardial infarction,troponin increased,broad
+Acute myocardial infarction,troponin i increased,broad
+Acute myocardial infarction,troponin t increased,broad
+Upper gastrointestinal bleeding,upper gastrointestinal haemorrhage,narrow
+Upper gastrointestinal bleeding,gastric haemorrhage,narrow
+Upper gastrointestinal bleeding,gastric ulcer haemorrhage,narrow
+Upper gastrointestinal bleeding,duodenal ulcer haemorrhage,narrow
+Upper gastrointestinal bleeding,haematemesis,narrow
+Upper gastrointestinal bleeding,oesophageal haemorrhage,narrow
+Upper gastrointestinal bleeding,peptic ulcer haemorrhage,narrow
+Upper gastrointestinal bleeding,duodenal haemorrhage,narrow
+Upper gastrointestinal bleeding,gastrointestinal haemorrhage,broad
+Upper gastrointestinal bleeding,melaena,broad
+Upper gastrointestinal bleeding,ulcer haemorrhage,broad

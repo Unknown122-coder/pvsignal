@@ -66,6 +66,11 @@ def silver(tmp_path: Path) -> Path:
         {"caseid": 2, "drug_seq": 0, "indi_pt": "Product used for unknown indication"},
         {"caseid": 3, "drug_seq": 0, "indi_pt": "Headache"},
         {"caseid": 2, "drug_seq": 1, "indi_pt": "Nausea"},  # drug Y's line, not drug X's
+        {"caseid": 4, "drug_seq": 0, "indi_pt": "Exposure during pregnancy"},  # drug Y
+        # Y: "Pregnancy" is Y's commonest indication, but one word is never matched
+        # inside a longer event.
+        {"caseid": 3, "drug_seq": 1, "indi_pt": "Pregnancy"},
+        {"caseid": 5, "drug_seq": 0, "indi_pt": "Pregnancy"},
     ], INDI_T)  # fmt: skip
     return s
 
@@ -132,7 +137,7 @@ def test_history_ends_where_the_snapshot_is(silver: Path, tmp_path: Path) -> Non
             for r in pq.read_table(out / "pairs.parquet").to_pylist()}  # fmt: skip
     hist = pq.read_table(out / "history.parquet").to_pylist()
     assert {(r["drug_rxcui"], r["event_key"]): r["a"] for r in hist} == snap
-    assert m["quarters"] == ["2012q4", "2021q1", 34]
+    assert m["quarters"] == ["2004q1", "2021q1", 69]
     # Cases first received in 2020q1 appear from 2020q1 on, not before.
     x_n = next(r for r in hist if (r["drug_rxcui"], r["event_key"]) == ("1", "nausea"))
     assert x_n["first_quarter"] == "2020q1"
@@ -148,7 +153,7 @@ def test_flags(silver: Path, tmp_path: Path) -> None:
     lab = tmp_path / "labelled.parquet"
     pq.write_table(pa.table({"drug_rxcui": ["1"], "event_key": ["nausea"],
                              "sections": [["AR"]]}), lab)  # fmt: skip
-    m = flags.build(silver, out, lab, all_pairs=True, ime_terms={"rash"})
+    m = flags.build(silver, out, lab, all_pairs=True, ime_terms={"rash"}, dme_terms={"nausea"})
     f = {(r["drug"], r["event_key"]): r for r in pq.read_table(out / "flags.parquet").to_pylist()}
     assert m["pairs"] == len(f) == 5
     x_n, x_r, y_n, y_r = (f[k] for k in [("drug x", "nausea"), ("drug x", "rash"),
@@ -177,3 +182,28 @@ def test_flags(silver: Path, tmp_path: Path) -> None:
     assert x_r["co_reported_share"] == 0.5 and x_r["co_drug"] == "drug y"
     assert not x_r["co_reported"] and y_n["co_reported_share"] == 0
     assert x_r["ime"] is True and x_n["ime"] is False
+    assert x_r["dme"] is False and x_n["dme"] is True
+    # Related indication: Y's "exposure during pregnancy" sits inside the event's words.
+    y_f = f[("drug y", "foetal exposure during pregnancy")]
+    # Y's suspect lines with an indication: cases 3, 4, 5 (case 2 lists Y as concomitant).
+    assert y_f["indication_share"] == 0
+    assert y_f["related_indication_share"] == pytest.approx(1 / 3)
+    assert y_f["related_indication"] == "exposure during pregnancy" and y_f["likely_indication"]
+    # "nausea" is shorter than MIN_RELATED_CHARS: exact matches only.
+    assert y_n["related_indication"] is None and x_r["related_indication"] is None
+
+
+def test_benchmark_counts_cases_once_per_group(silver: Path) -> None:
+    from pvsignal import benchmark
+
+    con = aggregate.connect(None)
+    aggregate.prepare(con, silver, aggregate.PRIMARY)
+    events = [{"event": "GI or skin", "pt": p, "level": "narrow"} for p in ("Nausea", "Rash")]
+    events.append({"event": "GI or skin", "pt": "Vomiting", "level": "broad"})
+    pairs = [{"drug": "drug x", "drug_rxcui": "1", "event": "GI or skin", "ground_truth": "1"}]
+    (c,) = benchmark.group_counts(con, pairs, events, "narrow", None)
+    # X is suspect in cases 1, 2, 3; each has nausea or rash; case 2 has both: a = 3, not 4.
+    assert (c["a"], c["n_drug"], c["n_event"], c["n"]) == (3, 3, 5, 5)
+    (early,) = benchmark.group_counts(con, pairs, events, "narrow", "2020q4")
+    # Only cases first received in 2020 Q1 (1, 3, 5): X in 1 and 3.
+    assert (early["a"], early["n_drug"], early["n"]) == (2, 2, 3)

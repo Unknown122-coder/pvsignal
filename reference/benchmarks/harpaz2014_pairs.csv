@@ -1,0 +1,138 @@
+event,drug,drug_rxcui,ground_truth,label_change_month_2013
+Taste disorders,Pantoprazole,40790,1,12
+Hematopoietic disorders,Pantoprazole,40790,1,12
+Anaphylaxis,Dalfampridine,897018,1,1
+Anaphylaxis,Mesalamine,52582,1,12
+Anaphylaxis,Ketoconazole,6135,1,7
+Angioedema,Fidaxomicin,1111103,1,4
+Atrial fibrillation,Solifenacin,322167,1,10
+Bradycardia,Lacosamide,623400,1,2
+Biliary tract disorders,Sunitinib,357977,1,8
+Coronary Heart Disease,Niacin,7393,1,2
+Drug reaction with eosinophilia and systemic symptoms (DRESS),Terbinafine,37801,1,6
+Drug reaction with eosinophilia and systemic symptoms (DRESS),Mesalamine,52582,1,12
+Drug reaction with eosinophilia and systemic symptoms (DRESS),Clopidogrel,32968,1,9
+Dysphonia,Levalbuterol,237159,1,9
+Dyspnea,Fidaxomicin,1111103,1,4
+Eosinophilic pneumonia,Clopidogrel,32968,1,9
+Priapism,Amphetamine,725,1,12
+Priapism,Dextroamphetamine,3288,1,12
+Priapism,Methylphenidate,6901,1,12
+Priapism,Methamphetamine,6816,1,12
+Priapism,Dexmethylphenidate,352372,1,12
+Priapism,Lisdexamfetamine,700810,1,12
+Gastrooesophageal reflux disease (GERD),Levalbuterol,237159,1,9
+Hallucinations,Guanfacine,40114,1,8
+Hallucinations,Lacosamide,623400,1,2
+Hallucinations,Lisinopril,29046,1,11
+Hemophilia A,Clopidogrel,32968,1,12
+Hypercalcemia,Anastrozole,84857,1,5
+Hypothyroidism,Oxcarbazepine,32624,1,2
+Interstitial nephritis,Atazanavir,343047,1,1
+Liver damage,Ketoconazole,6135,1,7
+Liver damage,Ursodeoxycholate,62427,1,6
+Movement disorders,Levetiracetam,114477,1,7
+Movement disorders,Levocetirizine,356887,1,11
+Nephrotic syndrome,Emtricitabine,276237,1,1
+Nephrotic syndrome,Rilpivirine,1102270,1,1
+Nephrotic syndrome,Tenofovir Disoproxil,300195,1,1
+Nightmares,Zaleplon,74667,1,4
+Nocturnal enuresis,Clozapine,2626,1,7
+Ocular Toxicity,Ponatinib,1364347,1,12
+Osteonecrosis of the jaw,Sorafenib,495881,1,10
+Palpitations,Solifenacin,322167,1,10
+Peripheral vascular disorder,Amphetamine,725,1,6
+Peripheral vascular disorder,Dextroamphetamine,3288,1,6
+Peripheral vascular disorder,Methylphenidate,6901,1,6
+Peripheral vascular disorder,Methamphetamine,6816,1,8
+Peripheral vascular disorder,Dexmethylphenidate,352372,1,6
+Peripheral vascular disorder,Lisdexamfetamine,700810,1,6
+Pruritis,Exemestane,258494,1,2
+QT prolongation,Trimethoprim,10829,1,7
+QT prolongation,Sulfamethoxazole,10180,1,7
+Severely depressed HDL cholesterol,Fenofibrate,8703,1,1
+Sprue-like enteropathy,Olmesartan,321064,1,7
+Severe bullous dermatitis,Mesalamine,52582,1,12
+Severe bullous dermatitis,Vigabatrin,14851,1,10
+Severe bullous dermatitis,Ondansetron,26225,1,12
+Tachycardia,Solifenacin,322167,1,10
+Thrombocytopenia,Rosuvastatin,301542,1,8
+Thrombocytopenia,Alfuzosin,17300,1,5
+Thrombotic microangiopathy,Pazopanib,714438,1,8
+Urticaria,Exemestane,258494,1,2
+Vasculitis,Nitrofurantoin,7454,1,9
+Taste disorders,Mesalamine,52582,0,
+Taste disorders,Solifenacin,322167,0,
+Hematopoietic disorders,Ketoconazole,6135,0,
+Hematopoietic disorders,Levalbuterol,237159,0,
+Anaphylaxis,Fenofibrate,8703,0,
+Anaphylaxis,Atazanavir,343047,0,
+Anaphylaxis,Ursodeoxycholate,62427,0,
+Anaphylaxis,Lacosamide,623400,0,
+Angioedema,Pazopanib,714438,0,
+Atrial fibrillation,Vigabatrin,14851,0,
+Bradycardia,Nitrofurantoin,7454,0,
+Biliary tract disorders,Clopidogrel,32968,0,
+Coronary Heart Disease,Dalfampridine,897018,0,
+Drug reaction with eosinophilia and systemic symptoms (DRESS),Methamphetamine,6816,0,
+Drug reaction with eosinophilia and systemic symptoms (DRESS),Rilpivirine,1102270,0,
+Drug reaction with eosinophilia and systemic symptoms (DRESS),Vigabatrin,14851,0,
+Drug reaction with eosinophilia and systemic symptoms (DRESS),Ponatinib,1364347,0,
+Dysphonia,Lisdexamfetamine,700810,0,
+Dysphonia,Olmesartan,321064,0,
+Dyspnea,Levetiracetam,114477,0,
+Dyspnea,Pantoprazole,40790,0,
+Eosinophilic pneumonia,Levalbuterol,237159,0,
+Priapism,Exemestane,258494,0,
+Priapism,Fidaxomicin,1111103,0,
+Priapism,Clopidogrel,32968,0,
+Priapism,Sunitinib,357977,0,
+Priapism,Solifenacin,322167,0,
+Priapism,Anastrozole,84857,0,
+Gastrooesophageal reflux disease (GERD),Lacosamide,623400,0,
+Hallucinations,Rilpivirine,1102270,0,
+Hallucinations,Mesalamine,52582,0,
+Hallucinations,Niacin,7393,0,
+Hemophilia A,Amphetamine,725,0,
+Hemophilia A,Sulfamethoxazole,10180,0,
+Hypercalcemia,Clopidogrel,32968,0,
+Hypercalcemia,Methamphetamine,6816,0,
+Hypothyroidism,Lisinopril,29046,0,
+Hypothyroidism,Methylphenidate,6901,0,
+Interstitial nephritis,Dexmethylphenidate,352372,0,
+Liver damage,Dalfampridine,897018,0,
+Liver damage,Lisdexamfetamine,700810,0,
+Movement disorders,Rosuvastatin,301542,0,
+Movement disorders,Alfuzosin,17300,0,
+Nephrotic syndrome,Amphetamine,725,0,
+Nephrotic syndrome,Zaleplon,74667,0,
+Nephrotic syndrome,Solifenacin,322167,0,
+Nightmares,Dextroamphetamine,3288,0,
+Nightmares,Methylphenidate,6901,0,
+Nocturnal enuresis,Ondansetron,26225,0,
+Nocturnal enuresis,Oxcarbazepine,32624,0,
+Ocular Toxicity,Trimethoprim,10829,0,
+Osteonecrosis of the jaw,Lacosamide,623400,0,
+Palpitations,Fidaxomicin,1111103,0,
+Peripheral vascular disorder,Trimethoprim,10829,0,
+Peripheral vascular disorder,Clozapine,2626,0,
+Peripheral vascular disorder,Tenofovir Disoproxil,300195,0,
+Peripheral vascular disorder,Rosuvastatin,301542,0,
+Peripheral vascular disorder,Terbinafine,37801,0,
+Peripheral vascular disorder,Sorafenib,495881,0,
+Peripheral vascular disorder,Ondansetron,26225,0,
+Pruritis,Lisdexamfetamine,700810,0,
+QT prolongation,Mesalamine,52582,0,
+QT prolongation,Pantoprazole,40790,0,
+Severely depressed HDL cholesterol,Dexmethylphenidate,352372,0,
+Sprue-like enteropathy,Solifenacin,322167,0,
+Severe bullous dermatitis,Exemestane,258494,0,
+Severe bullous dermatitis,Levocetirizine,356887,0,
+Severe bullous dermatitis,Zaleplon,74667,0,
+Severe bullous dermatitis,Levalbuterol,237159,0,
+Tachycardia,Levetiracetam,114477,0,
+Thrombocytopenia,Dextroamphetamine,3288,0,
+Thrombocytopenia,Anastrozole,84857,0,
+Thrombotic microangiopathy,Emtricitabine,276237,0,
+Urticaria,Guanfacine,40114,0,
+Vasculitis,Ketoconazole,6135,0,

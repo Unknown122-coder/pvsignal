@@ -11,7 +11,10 @@ Hazards handled (docs/02-data.md, docs/09-source-schema.md):
 - a record broken across lines by an embedded line break (rejoined);
 - bytes that are not UTF-8 (decoded as cp1252, then latin-1, and counted);
 - header names that differ by case, or were renamed between quarters;
-- table files found by name pattern, wherever they sit in the archive.
+- table files found by name pattern, wherever they sit in the archive;
+- legacy AERS (2004 Q1 to 2012 Q3): ISR and CASE for primaryid and caseid,
+  child tables keyed by ISR alone, and every row ending in `$` although the
+  header does not (measured on every legacy quarter, docs/09).
 """
 
 import io
@@ -30,7 +33,7 @@ from pvsignal.fetch import sha256
 from pvsignal.jsonio import read_json, write_json
 from pvsignal.quarters import Quarter
 
-PARSER_VERSION = "4"
+PARSER_VERSION = "5"
 MANIFEST = "_manifest.json"
 QUARANTINE = "_quarantine.jsonl"
 BATCH_ROWS = 200_000
@@ -69,16 +72,24 @@ DELETED_FROM = Quarter(2019, 1)
 
 # Header names seen in older quarters, mapped to the canonical name. Each entry
 # is added when a real file shows it. A scan of every header in 2012q4-2026q3
-# (2026-12-14) found exactly these three.
+# (2026-12-14) found the first three; the legacy ones come from a scan of
+# every legacy AERS header, 2004q1-2012q3 (M5).
+_LEGACY_ISR = {"isr": "primaryid"}
 ALIASES: dict[str, dict[str, str]] = {
-    "demo": {"gndr_cod": "sex"},  # renamed in 2014q3
-    "drug": {"lot_nbr": "lot_num"},  # 2012q4
-    "outc": {"outc_code": "outc_cod"},  # 2012q4
-}
+    "demo": {"gndr_cod": "sex",  # renamed in 2014q3
+             "isr": "primaryid", "case": "caseid", "i_f_cod": "i_f_code"},
+    "drug": {"lot_nbr": "lot_num", **_LEGACY_ISR},  # lot_nbr: 2012q4
+    "outc": {"outc_code": "outc_cod", **_LEGACY_ISR},  # outc_code: 2012q4
+    "reac": _LEGACY_ISR,
+    "rpsr": _LEGACY_ISR,
+    "indi": {**_LEGACY_ISR, "drug_seq": "indi_drug_seq"},
+    "ther": {**_LEGACY_ISR, "drug_seq": "dsg_drug_seq"},
+}  # fmt: skip
 
 # Published columns deliberately kept out of bronze, so that anything *else*
-# unknown is an error. None in the FAERS era; legacy AERS will need entries (M5).
-DROPPED: dict[str, set[str]] = {}
+# unknown is an error. Legacy DEMO only: the follow-up number, the image id,
+# the death date (outcome DE carries death) and the confidentiality flag.
+DROPPED: dict[str, set[str]] = {"demo": {"foll_seq", "image", "death_dt", "confid"}}
 
 # 2018q1 ships a reissued ascii/DEMO18Q1_new.txt in place of DEMO18Q1.txt.
 _TABLE_FILE = re.compile(
@@ -181,9 +192,15 @@ class ParsedTable:
 
 
 def parse_table(
-    table: str, stream: Iterator[bytes] | io.BufferedIOBase, has_header: bool = True
+    table: str,
+    stream: Iterator[bytes] | io.BufferedIOBase,
+    has_header: bool = True,
+    rows_end_with_delimiter: bool = False,
 ) -> ParsedTable:
-    """Split a `$`-delimited table into rows. Stats and quarantine fill as rows are read."""
+    """Split a `$`-delimited table into rows. Stats and quarantine fill as rows are read.
+
+    ``rows_end_with_delimiter``: rows end in `$` even if the header does not (legacy AERS).
+    """
     lines = _lines(stream)
     if has_header:
         first = next(lines, b"")
@@ -203,7 +220,7 @@ def parse_table(
     # A trailing "$" is stripped only when the header shows the table uses one:
     # otherwise an empty last field is real data, and stripping it would let a
     # mis-joined record pass the column count.
-    trailing_dollar = stats.trailing_delimiter
+    trailing_dollar = stats.trailing_delimiter or rows_end_with_delimiter
     # Leading id columns that must be numeric: primaryid and caseid, or caseid alone.
     n_ids = sum(1 for c in columns[:2] if c in ("primaryid", "caseid"))
 
@@ -329,8 +346,7 @@ def _write_table(
 
 def parse_quarter(zip_path: Path, quarter: Quarter, out_root: Path) -> dict[str, Any]:
     """Parse one quarter's zip into `out_root/quarter=<q>/`. Returns the manifest."""
-    if quarter.era != "faers":
-        raise NotImplementedError("legacy AERS quarters are parsed from M5 (docs/07-roadmap.md)")
+    legacy = quarter.era != "faers"
     out = out_root / f"quarter={quarter}"
     out.mkdir(parents=True, exist_ok=True)
     (out / MANIFEST).unlink(missing_ok=True)  # the manifest's presence means "complete"
@@ -345,7 +361,9 @@ def parse_quarter(zip_path: Path, quarter: Quarter, out_root: Path) -> dict[str,
             raise SchemaError(f"{zip_path.name}: no file for table(s) {missing}")
         for table, member in sorted(members.items()):
             with z.open(member) as raw:
-                parsed = parse_table(table, raw, has_header=table not in ID_LISTS)
+                parsed = parse_table(
+                    table, raw, has_header=table not in ID_LISTS, rows_end_with_delimiter=legacy
+                )
                 stats = parsed.stats
                 stats.member = member
                 _write_table(out / f"{table}.parquet", table, parsed.rows, parsed.columns, stats)

@@ -2,7 +2,7 @@
 
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 
 import typer
 
@@ -88,7 +88,7 @@ def parse(
     todo: list[tuple[Quarter, Path]] = []
     for key, entry in sorted(files.items(), key=lambda kv: Quarter.parse(kv[0])):
         q = Quarter.parse(key)
-        if q < first or q.era != "faers":
+        if q < first:
             continue
         if not force and is_current(bronze_dir(), q, entry["sha256"]):
             continue
@@ -126,10 +126,10 @@ def clean() -> None:
     import time
 
     from pvsignal import clean as c
-    from pvsignal.config import silver_dir
+    from pvsignal.config import reference_dir, silver_dir
 
     t0 = time.time()
-    m = c.run(bronze_dir(), silver_dir())
+    m = c.run(bronze_dir(), silver_dir(), reference_dir() / "country_names.csv")
     for k, v in m["counts"].items():
         typer.echo(f"{k:28} {v:>12,}")
     for k, v in m["rows"].items():
@@ -168,7 +168,7 @@ def link() -> None:
     from pvsignal.config import reference_dir, silver_dir
 
     t0 = time.time()
-    m = lk.build(silver_dir(), reference_dir() / "drug_map.parquet")
+    m = lk.build(silver_dir(), reference_dir() / "drug_map.parquet", data_dir() / "tmp")
     for k, v in m["counts"].items():
         typer.echo(f"{k:36} {v:>12,}")
     typer.echo(f"done in {time.time() - t0:.0f}s")
@@ -231,21 +231,27 @@ def history(variant: str = "primary") -> None:
 @app.command()
 def flags() -> None:
     """Context flags for the primary variant's signal pairs (needs signals and history)."""
+    import urllib.request
+
+    from pvsignal import dme, ime
     from pvsignal import flags as fl
-    from pvsignal import ime
     from pvsignal.config import data_dir, gold_dir, reference_dir, silver_dir
 
-    xlsx = data_dir() / "external" / f"ema-ime-{ime.VERSION}" / "ime.xlsx"
-    if not xlsx.exists():
-        import urllib.request
+    def download(url: str, path: Path) -> Path:
+        # Each EMA list in its own folder (downloaded files are untrusted data).
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            req = urllib.request.Request(url, headers={"User-Agent": "pvsignal-fetch/0.1"})
+            with urllib.request.urlopen(req) as r:
+                path.write_bytes(r.read())
+        return path
 
-        xlsx.parent.mkdir(parents=True, exist_ok=True)
-        req = urllib.request.Request(ime.URL, headers={"User-Agent": "pvsignal-fetch/0.1"})
-        with urllib.request.urlopen(req) as r:
-            xlsx.write_bytes(r.read())
+    ext = data_dir() / "external"
+    ime_xlsx = download(ime.URL, ext / f"ema-ime-{ime.VERSION}" / "ime.xlsx")
+    dme_xlsx = download(dme.URL, ext / "ema-dme" / "designated-medical-event-dme-list_en.xlsx")
     labelled = reference_dir() / "onsides_us_labelled.parquet"
     m = fl.build(silver_dir(), gold_dir() / "primary", labelled, temp_dir=data_dir() / "tmp",
-                 ime_terms=ime.load(xlsx))  # fmt: skip
+                 ime_terms=ime.load(ime_xlsx), dme_terms=dme.load(dme_xlsx))  # fmt: skip
     typer.echo(f"{m['pairs']:,} pairs; flagged {m['flagged']} ({m['seconds']}s)")
 
 
@@ -269,3 +275,79 @@ def onsides() -> None:
         z.extractall(root, [n for n in z.namelist() if n.startswith("csv/")])
     m = ons.build(root / "csv", reference_dir() / "onsides_us_labelled.parquet")
     typer.echo(f"OnSIDES {ons.RELEASE} US labels: {m['pairs']:,} pairs over {m['drugs']:,} drugs")
+
+
+@app.command("benchmark-refs")
+def benchmark_refs() -> None:
+    """Map the OMOP reference set's drugs to RxNorm (cached RxNav); writes reference/benchmarks."""
+    from pvsignal import benchmark as bm
+    from pvsignal import drugs
+    from pvsignal.config import data_dir, reference_dir
+    from pvsignal.fetch import make_client
+
+    src = data_dir() / "external" / "ohdsi-methodevaluation-2.4.2" / "omop_reference_set.csv"
+    cache = drugs.Cache(data_dir() / "cache" / "rxnav.sqlite")
+    with make_client() as client:
+        resolver = drugs.Resolver(drugs.rxnav_getter(cache, client))
+
+        def resolve(name: str) -> tuple[str, list[str]]:
+            r = resolver.resolve(name, "drugname")
+            return r.method, [i.rxcui for i in r.ingredients]
+
+        m = bm.prepare_omop(src, reference_dir() / "benchmarks" / "omop_pairs.csv", resolve)
+    typer.echo(f"OMOP: {m['mapped']} of {m['rows']} rows mapped to one RxNorm ingredient")
+
+
+@app.command()
+def benchmark(
+    variant: list[str] = typer.Option(  # noqa: B008
+        ["primary"], help="Variant(s) whose prior and cases are used, or 'all'."
+    ),
+) -> None:
+    """AUC table and lead-time distribution on the OMOP and time-indexed reference sets."""
+    from pvsignal import aggregate
+    from pvsignal import benchmark as bm
+    from pvsignal.config import data_dir, gold_dir, reference_dir, silver_dir
+
+    b = reference_dir() / "benchmarks"
+    refs = [
+        bm.RefSet("omop", b / "omop_pairs.csv", b / "omop_events.csv"),
+        bm.RefSet("harpaz2014", b / "harpaz2014_pairs.csv", b / "harpaz2014_events.csv"),
+    ]
+    # The time-indexed set is scored on what was known before its 2013 label changes.
+    as_of: dict[str, str | None] = {"omop": None, "harpaz2014": "2012q4"}
+    # Benchmark scores use crude expected counts, so "stratified" would repeat "primary".
+    every = [n for n, v in aggregate.VARIANTS.items() if not v.stratified]
+    names = every if variant == ["all"] else variant
+    for name in names:
+        typer.echo(f"=== {name}")
+        s = bm.run(silver_dir(), gold_dir() / name, refs, aggregate.VARIANTS[name], as_of,
+                   temp_dir=data_dir() / "tmp")  # fmt: skip
+        _print_benchmark(s)
+
+
+def _print_benchmark(s: dict[str, Any]) -> None:
+    for key, raw in s.items():
+        if not isinstance(raw, dict) or "results" not in raw:
+            continue
+        v = cast("dict[str, Any]", raw)
+        typer.echo(f"{key}: {v['scored']}/{v['pairs']} scored as of {v['as_of']} "
+                   f"({v['positive']}+ / {v['negative']}-)")  # fmt: skip
+        results: dict[str, dict[str, Any]] = v["results"]
+        for score, r in results.items():
+            extra = (f"  sens {r['sensitivity']:.2f} spec {r['specificity']:.2f}"
+                     if "sensitivity" in r else "")  # fmt: skip
+            lo, hi = r["ci95"]
+            typer.echo(f"  {score:10} AUC {r['auc']:.3f} [{lo:.3f}, {hi:.3f}]{extra}")
+        lead: dict[str, Any] | None = v.get("lead_time")
+        if lead:
+            typer.echo(f"  lead time, {lead['scored']}/{lead['positives']} positives replayed "
+                       "(quarters before the 2013 label change):")  # fmt: skip
+            for rule, raw_l in lead.items():
+                if not isinstance(raw_l, dict):
+                    continue
+                lt = cast("dict[str, Any]", raw_l)
+                typer.echo(f"  {rule:10} before {lt['flagged_before_label_change']:>3} "
+                           f"({lt['share_before'] or 0:.0%})  ever {lt['flagged_ever']:>3}  "
+                           f"median {lt['median_lead_quarters']}  "
+                           f"quartiles {lt['lead_quartiles']}")  # fmt: skip

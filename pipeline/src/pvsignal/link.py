@@ -46,7 +46,6 @@ joined into groups (connected components) and one case per group is kept.
 from pathlib import Path
 from typing import Any
 
-import duckdb
 import numpy as np
 import numpy.typing as npt
 from scipy import sparse
@@ -63,9 +62,10 @@ BLOCK_KEYS = 3
 BLOCK_MAX = 200
 
 
-def build(silver: Path, map_path: Path) -> dict[str, Any]:
-    con = duckdb.connect()
-    con.execute("SET preserve_insertion_order = false")
+def build(silver: Path, map_path: Path, temp_dir: Path | None = None) -> dict[str, Any]:
+    from pvsignal.aggregate import connect
+
+    con = connect(temp_dir)
     names = ("cases", "case_drugs", "case_reactions", "case_ingredients", "case_duplicates")
     s = {n: (silver / f"{n}.parquet").as_posix() for n in names}
     m = map_path.as_posix()

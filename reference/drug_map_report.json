@@ -3,58 +3,58 @@
   "approx_min_similarity": 0.85,
   "coverage": {
     "all_rows": {
-      "mapped_share": 0.9576,
-      "rows": 66040604
+      "mapped_share": 0.94509,
+      "rows": 76241635
     },
     "concomitant_and_other_rows": {
-      "mapped_share": 0.91359,
-      "rows": 27739554
+      "mapped_share": 0.89905,
+      "rows": 33223321
     },
     "strings_by_method": [
       {
         "method": "exact",
-        "strings": 19208,
-        "suspect_rows": 34784834
+        "strings": 21840,
+        "suspect_rows": 38388323
       },
       {
         "method": "combo",
-        "strings": 7249,
-        "suspect_rows": 2551913
+        "strings": 7883,
+        "suspect_rows": 2570138
       },
       {
         "method": "unmapped",
-        "strings": 50402,
-        "suspect_rows": 320012
+        "strings": 69960,
+        "suspect_rows": 681828
       },
       {
         "method": "override",
         "strings": 85,
-        "suspect_rows": 277881
+        "suspect_rows": 444155
       },
       {
         "method": "cleaned",
-        "strings": 13622,
-        "suspect_rows": 180812
+        "strings": 20583,
+        "suspect_rows": 347143
+      },
+      {
+        "method": "retired",
+        "strings": 2571,
+        "suspect_rows": 315561
+      },
+      {
+        "method": "approx",
+        "strings": 20986,
+        "suspect_rows": 120708
       },
       {
         "method": "excluded",
         "strings": 10,
-        "suspect_rows": 83361
-      },
-      {
-        "method": "approx",
-        "strings": 15747,
-        "suspect_rows": 62577
-      },
-      {
-        "method": "retired",
-        "strings": 1782,
-        "suspect_rows": 39653
+        "suspect_rows": 87354
       }
     ],
     "suspect_rows": {
-      "mapped_share": 0.98947,
-      "rows": 38301044
+      "mapped_share": 0.98065,
+      "rows": 43018308
     },
     "suspect_rows_2012q4_2014q2": {
       "mapped_share": 0.92695,
@@ -64,6 +64,10 @@
       "mapped_share": 0.99355,
       "rows": 35953840
     },
+    "suspect_rows_legacy_2004q1_2012q3": {
+      "mapped_share": 0.90908,
+      "rows": 4717264
+    },
     "top_unmapped_suspect": [
       {
         "field": "prod_ai",
@@ -71,9 +75,19 @@
         "suspect_rows": 34904
       },
       {
+        "field": "drugname",
+        "string": "DIANEAL",
+        "suspect_rows": 32160
+      },
+      {
         "field": "prod_ai",
         "string": "DEVICE",
         "suspect_rows": 17555
+      },
+      {
+        "field": "drugname",
+        "string": "ADVAIR DISKUS 100/50",
+        "suspect_rows": 14358
       },
       {
         "field": "prod_ai",
@@ -86,14 +100,29 @@
         "suspect_rows": 7997
       },
       {
+        "field": "drugname",
+        "string": "NICODERM CQ",
+        "suspect_rows": 7984
+      },
+      {
         "field": "prod_ai",
         "string": "AZD-1222",
         "suspect_rows": 7655
       },
       {
+        "field": "drugname",
+        "string": "SOLOSTAR",
+        "suspect_rows": 7121
+      },
+      {
         "field": "prod_ai",
         "string": "COVID-19 VACCINE NOS",
         "suspect_rows": 5018
+      },
+      {
+        "field": "drugname",
+        "string": "GAMMAGARD LIQUID",
+        "suspect_rows": 4052
       },
       {
         "field": "prod_ai",
@@ -117,8 +146,18 @@
       },
       {
         "field": "drugname",
-        "string": "SOLOSTAR",
-        "suspect_rows": 3128
+        "string": "ADVAIR HFA",
+        "suspect_rows": 3371
+      },
+      {
+        "field": "drugname",
+        "string": "FLUDARA",
+        "suspect_rows": 3245
+      },
+      {
+        "field": "drugname",
+        "string": "DETROL LA",
+        "suspect_rows": 3126
       },
       {
         "field": "prod_ai",
@@ -131,14 +170,34 @@
         "suspect_rows": 2664
       },
       {
+        "field": "drugname",
+        "string": "MULTIHANCE",
+        "suspect_rows": 2580
+      },
+      {
         "field": "prod_ai",
         "string": "DIETARY SUPPLEMENT",
         "suspect_rows": 2571
       },
       {
+        "field": "drugname",
+        "string": "RASILEZ",
+        "suspect_rows": 2509
+      },
+      {
+        "field": "drugname",
+        "string": "EXTRA STRENGTH TYLENOL",
+        "suspect_rows": 2329
+      },
+      {
         "field": "prod_ai",
         "string": "GIMERACIL\\OTERACIL\\TEGAFUR",
         "suspect_rows": 2320
+      },
+      {
+        "field": "drugname",
+        "string": "RHEUMATREX",
+        "suspect_rows": 2319
       },
       {
         "field": "prod_ai",
@@ -154,6 +213,11 @@
         "field": "prod_ai",
         "string": "DIETARY SUPPLEMENT\\HERBALS",
         "suspect_rows": 2027
+      },
+      {
+        "field": "drugname",
+        "string": "ADRIAMYCIN PFS",
+        "suspect_rows": 1906
       },
       {
         "field": "prod_ai",
@@ -186,84 +250,24 @@
         "suspect_rows": 1802
       },
       {
-        "field": "drugname",
-        "string": "GAMMAGARD LIQUID",
-        "suspect_rows": 1802
-      },
-      {
         "field": "prod_ai",
         "string": "SIRUKUMAB",
         "suspect_rows": 1785
       },
       {
-        "field": "prod_ai",
-        "string": "ETIZOLAM",
-        "suspect_rows": 1489
-      },
-      {
-        "field": "prod_ai",
-        "string": "FERRIC OXYHYDROXIDE",
-        "suspect_rows": 1453
-      },
-      {
-        "field": "prod_ai",
-        "string": "RADIATION THERAPY",
-        "suspect_rows": 1414
-      },
-      {
-        "field": "prod_ai",
-        "string": "BENZOYLECGONINE",
-        "suspect_rows": 1381
+        "field": "drugname",
+        "string": "DIANEAL LOW CALCIUM W/ DEXTROSE 1.5%",
+        "suspect_rows": 1760
       },
       {
         "field": "drugname",
-        "string": "DARVOCET                           /00220901/",
-        "suspect_rows": 1338
+        "string": "DEFINITY",
+        "suspect_rows": 1719
       },
       {
-        "field": "prod_ai",
-        "string": "HERBALS\\MITRAGYNINE",
-        "suspect_rows": 1302
-      },
-      {
-        "field": "prod_ai",
-        "string": "COVID-19 VACCINE",
-        "suspect_rows": 1283
-      },
-      {
-        "field": "prod_ai",
-        "string": "NEDAPLATIN",
-        "suspect_rows": 1214
-      },
-      {
-        "field": "prod_ai",
-        "string": "HOMEOPATHICS",
-        "suspect_rows": 1200
-      },
-      {
-        "field": "prod_ai",
-        "string": "SINTILIMAB",
-        "suspect_rows": 1142
-      },
-      {
-        "field": "prod_ai",
-        "string": "BILASTINE",
-        "suspect_rows": 1107
-      },
-      {
-        "field": "prod_ai",
-        "string": "AMINO ACIDS\\DEXTROSE\\ELECTROLYTES NOS\\SOYBEAN OIL",
-        "suspect_rows": 1074
-      },
-      {
-        "field": "prod_ai",
-        "string": "AGOMELATINE",
-        "suspect_rows": 1040
-      },
-      {
-        "field": "prod_ai",
-        "string": "CORTICOSTEROID NOS",
-        "suspect_rows": 978
+        "field": "drugname",
+        "string": "ULTRAVIST 300",
+        "suspect_rows": 1715
       }
     ]
   },
@@ -271,6 +275,6 @@
   "min_count_concomitant_drugname": 5,
   "overrides": 95,
   "overrides_unused": [],
-  "seconds": 23,
-  "strings": 108105
+  "seconds": 2650,
+  "strings": 143918
 }

@@ -185,7 +185,8 @@ benchmark:
 | On label | Reaction found on the drug's US label; null when OnSIDES has no US label for the drug | OnSIDES v3.1.1 (data CC BY 4.0) |
 | Serious share | Share of cases with death, life-threatening or hospitalisation outcome; death share separately | `OUTC` |
 | IME | Term is on EMA's Important Medical Event list (MedDRA 29.1, 7,846 PTs) | EMA, downloaded at build time |
-| Likely indication | The event is a stated indication for this drug in at least 1% of its cases with a stated indication (unknown indications excluded) | `INDI`, matched on `drug_seq` |
+| DME | Term is on EMA's Designated Medical Event list (EMA/326038/2020, 62 PTs): serious, often drug-caused conditions reviewed case by case whatever the statistics | EMA, downloaded at build time |
+| Likely indication | The event, or a related indication term, is a stated indication for this drug in at least 1% of its cases with a stated indication (unknown indications excluded). Related (M5): one term contains the other as whole words, the shorter at least 8 characters | `INDI`, matched on `drug_seq` |
 | Litigation-heavy | At least 25% of cases reported by lawyers | `occp_cod` |
 | Single sender | At least 80% of cases from one sender that sends under half of the drug's own cases | `mfr_sndr` |
 | Burst | At least 50% of cases (and at least 5) in one quarter | first-received quarter |
@@ -197,13 +198,22 @@ benchmark:
 "On label" says "not found on the label", never "absent from it": OnSIDES
 extracts a median of 16 reactions per US label, a combination label credits
 every ingredient, and a reaction labelled under another MedDRA term is
-missed. DME (EMA's designated medical events) is not implemented yet; it is
-listed under M5 with its source and licence still to be checked.
+missed.
 
 The IME list is made of MedDRA terms, a licensed terminology, and EMA's
 reuse permission excludes third-party content. So the list is never
 committed or republished: it is downloaded at build time and only a per-pair
-yes/no flag is shown, beside the reaction names FAERS itself publishes.
+yes/no flag is shown, beside the reaction names FAERS itself publishes. The
+DME list is treated the same way: it is MedDRA terms too, and the file says
+it is "published for transparency purposes only".
+
+The related-indication match exists because indications are often recorded
+under a broader or narrower term than the reaction: nintedanib's indication
+"interstitial lung disease" against the event "connective tissue
+disease-associated interstitial lung disease" was a top-50 miss in M4.
+Without the MedDRA hierarchy (licensed) the wording is the only link, so the
+match is deliberately narrow: whole words, and no match on short terms such
+as "pain" or "rash", which would hide real reactions.
 
 "Co-reported" does not say which drug is responsible: the counts cannot tell
 a case series counted against every drug in it from a fixed regimen

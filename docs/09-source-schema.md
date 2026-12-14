@@ -410,6 +410,54 @@ kind of pair a safety reviewer would open. What remains is known work:
 event grouping (M5) would catch the narrower indication terms, and the
 co-reported share is shown on every pair so the 60% to 80% cases are visible.
 
+## M5: legacy AERS and the benchmarks (2026-12-14)
+
+### Legacy AERS
+
+All 35 legacy zips (2004 Q1 to 2012 Q3) were header-scanned before the
+parser was changed: two `DEMO` headers (with and without
+`REPORTER_COUNTRY`, which starts in 2005 Q3) and one header for every other
+table, rows ending in `$` although headers do not. Parsed with no rejoined
+records and 11 quarantined lines (`02-data.md`). 4,276,193 legacy report versions
+for 3.09M case numbers; 82,375 case numbers appear in both eras and keep
+their FAERS version. Deletion lists also remove legacy cases: 106,169 case
+ids are on a list, against 100,083 for the FAERS era alone.
+
+After legacy, the primary variant has 20,044,729 cases in analysis and
+3,921,570 pairs; 774,628 pairs meet the primary signal (711,282 before) and
+501,944 are concordant. MGPS prior: alpha1 0.1003, beta1 0.006181,
+alpha2 0.4479, beta2 0.5911, p 0.0788. Link: 650,314 probable duplicates
+flagged; the openFDA panel stays in band (0.96 to 1.07).
+
+History now spans 91 quarters. 21,132 pairs are emerging now (21,424 with
+FAERS only) and 33,615 show recent change. Flags (version 5): 808,243 pairs;
+the default feed has 6,899 pairs, 3,080 of them clean.
+
+### Two bugs the benchmark found
+
+- The time-indexed pairs file spelled one event "Nephrotic Syndrome" and
+  its term file "Nephrotic syndrome", so six pairs had no cases and were
+  silently excluded. The benchmark now refuses a pair whose event has no
+  term group.
+- The stratified variant scored exactly like the primary one: the benchmark
+  computes crude expected counts for every variant. It is now skipped there,
+  with the reason stated.
+
+### Related indications
+
+Allowing every whole-word containment flagged 11,924 more pairs as likely
+indications, and a sample showed one-word indications swallowing real
+reactions ("infection" under C. difficile infection with fluconazole,
+"depression" under myocardial depression with temazepam). One-word
+indications are now matched only by equality or by containing the event.
+That leaves 5,003 related-only flags; a sample of 20 reads as disease
+subtypes and stages, with one clear false hit (tyrosine with parenteral
+nutrition associated liver disease, under the indication "parenteral
+nutrition"). Both M4 misses are caught: nintedanib with connective tissue
+disease-associated interstitial lung disease, and corticotropin with
+sarcoidosis. "Neurosarcoidosis" is one word and still missed.
+
 ## Still to measure
 
-- A legacy AERS quarter (M5).
+- The FDA's own quarterly list of potential signals against the emerging
+  feed (forward-looking lead time, from the first public release).

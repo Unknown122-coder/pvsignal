@@ -6,6 +6,11 @@ Which strings are mapped (measured 2026-12-14, docs/09):
 - where ``prod_ai`` is missing (2012 Q4 to 2014 Q2 only), every ``drugname`` on
   a suspect row, plus concomitant ``drugname`` values seen at least
   ``min_count`` times. The full concomitant tail is 0.5M mostly one-off strings.
+- legacy AERS (2004 Q1 to 2012 Q3, no ``prod_ai``): the same, except that a
+  ``drugname`` seen only in legacy reports needs ``LEGACY_MIN_SUSPECT``
+  suspect rows. Measured 2026-12-14: legacy-only strings on one suspect row
+  are 66k strings but 1.4% of legacy suspect rows, mostly misspellings, and
+  would cost about four hours of rate-limited RxNav lookups.
 
 Manual corrections live in ``reference/drug_overrides.csv`` and win over RxNav.
 """
@@ -37,13 +42,18 @@ from pvsignal.jsonio import write_json
 MAP_FILE = "drug_map.parquet"
 OVERRIDES_FILE = "drug_overrides.csv"
 SUSPECT = "('PS', 'SS')"
+LEGACY_MIN_SUSPECT = 2
 
 
 def candidate_strings(silver: Path, min_count: int) -> list[tuple[str, str, int, int]]:
     """(field, string, rows, suspect rows), most frequent first."""
     p = (silver / "case_drugs.parquet").as_posix()
+    c = (silver / "cases.parquet").as_posix()
     rows = duckdb.execute(f"""
-        WITH d AS (SELECT * FROM '{p}'),
+        WITH d AS (
+          SELECT d.*, c.source_quarter < '2012q4' AS legacy
+          FROM '{p}' d JOIN (SELECT caseid, source_quarter FROM '{c}') c USING (caseid)
+        ),
         ai AS (
           SELECT 'prod_ai' AS field, prod_ai AS string, count(*) AS n,
                  count(*) FILTER (WHERE role_cod IN {SUSPECT}) AS n_suspect
@@ -51,12 +61,15 @@ def candidate_strings(silver: Path, min_count: int) -> list[tuple[str, str, int,
         ),
         dn AS (
           SELECT 'drugname' AS field, drugname AS string, count(*) AS n,
-                 count(*) FILTER (WHERE role_cod IN {SUSPECT}) AS n_suspect
+                 count(*) FILTER (WHERE role_cod IN {SUSPECT}) AS n_suspect,
+                 bool_and(legacy) AS legacy_only
           FROM d WHERE prod_ai IS NULL AND drugname IS NOT NULL GROUP BY 2
         )
         SELECT * FROM ai
         UNION ALL
-        SELECT * FROM dn WHERE n_suspect > 0 OR n >= {int(min_count)}
+        SELECT * EXCLUDE (legacy_only) FROM dn
+        WHERE n_suspect >= CASE WHEN legacy_only THEN {LEGACY_MIN_SUSPECT} ELSE 1 END
+           OR n >= {int(min_count)}
         ORDER BY n_suspect DESC, n DESC, field, string
     """).fetchall()
     return [(str(f), str(s), int(n), int(ns)) for f, s, n, ns in rows]
@@ -124,6 +137,7 @@ def coverage(silver: Path, map_path: Path) -> dict[str, Any]:
     con.execute(f"""
         CREATE TEMP TABLE rows AS
         SELECT d.role_cod IN {SUSPECT} AS suspect, k.source_quarter < '2014q3' AS early,
+               k.source_quarter < '2012q4' AS legacy,
                len(coalesce(mp.ingredient_rxcuis, [])) > 0 AS mapped
         FROM '{d}' d JOIN '{c}' k USING (caseid)
         LEFT JOIN '{m}' mp
@@ -147,7 +161,8 @@ def coverage(silver: Path, map_path: Path) -> dict[str, Any]:
     return {
         "suspect_rows": share("suspect"),
         "suspect_rows_2014q3_on": share("suspect AND NOT early"),
-        "suspect_rows_2012q4_2014q2": share("suspect AND early"),
+        "suspect_rows_2012q4_2014q2": share("suspect AND early AND NOT legacy"),
+        "suspect_rows_legacy_2004q1_2012q3": share("suspect AND legacy"),
         "all_rows": share("TRUE"),
         "concomitant_and_other_rows": share("NOT suspect"),
         "strings_by_method": [

@@ -111,6 +111,16 @@ is in `09-source-schema.md`. The EMA IME list is used under the rule in
 Exit: AUC table and lead-time distribution produced by one command; OMOP AUC
 inside the published range or the gap explained.
 
+**Done 2026-12-14.** All 35 legacy quarters parsed (11 lines quarantined, all
+publisher errors) and merged: 20,948,060 cases, 3,002,699 of them kept from a
+legacy version. `pvsignal benchmark --variant all` writes the AUC table and
+the lead-time distribution. OMOP `IC025` AUC 0.824 [0.778, 0.867], at the top
+of the published 0.7 to 0.8 and explained in `06-validation.md`; the
+time-indexed set 0.781 as of 2012 Q4; 32 of its 62 positives flagged before
+their 2013 label change, median 23 quarters. The DME list is a flag (62
+terms, downloaded, never republished); the indication check also matches
+related wordings, which caught both M4 indication misses.
+
 ## M6. Explorer version 1
 
 - Publish stage: shards, search index, manifest.
