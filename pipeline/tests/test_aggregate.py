@@ -109,3 +109,19 @@ def test_signals_run_end_to_end(silver: Path, tmp_path: Path) -> None:
     rows = pq.read_table(out / "signals.parquet").to_pylist()
     assert m["pairs"] == len(rows) and all(r["ic025"] <= r["ic"] <= r["ic975"] for r in rows)
     assert not any(r["signal"] for r in rows)  # a < 3 everywhere
+
+
+def test_history_ends_where_the_snapshot_is(silver: Path, tmp_path: Path) -> None:
+    from pvsignal import history
+
+    out = tmp_path / "primary"
+    aggregate.build(silver, out, aggregate.PRIMARY)
+    m = history.build(silver, out, aggregate.PRIMARY)
+    snap = {(r["drug_rxcui"], r["event_key"]): r["a"]
+            for r in pq.read_table(out / "pairs.parquet").to_pylist()}  # fmt: skip
+    hist = pq.read_table(out / "history.parquet").to_pylist()
+    assert {(r["drug_rxcui"], r["event_key"]): r["a"] for r in hist} == snap
+    assert m["quarters"] == ["2012q4", "2021q1", 34]
+    # Cases first received in 2020q1 appear from 2020q1 on, not before.
+    x_n = next(r for r in hist if (r["drug_rxcui"], r["event_key"]) == ("1", "nausea"))
+    assert x_n["first_quarter"] == "2020q1"

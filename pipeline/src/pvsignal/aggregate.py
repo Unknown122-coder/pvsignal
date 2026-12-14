@@ -26,6 +26,7 @@ import duckdb
 from pvsignal.jsonio import write_json
 
 AGGREGATE_VERSION = "1"
+FIRST_QUARTER = "2012q4"
 ROLES = {"suspect": ("PS", "SS"), "primary": ("PS",), "all": ("PS", "SS", "C", "I")}
 
 
@@ -52,24 +53,31 @@ VARIANTS = {
 }
 
 
-def build(
-    silver: Path, out_dir: Path, variant: Variant, temp_dir: Path | None = None
-) -> dict[str, Any]:
-    """Write ``pairs.parquet`` for one variant and return its manifest."""
-    t0 = time.time()
-    out_dir.mkdir(parents=True, exist_ok=True)
-    s = {n: (silver / f"{n}.parquet").as_posix()
-         for n in ("cases", "case_ingredients", "case_reactions", "case_duplicates")}  # fmt: skip
+def connect(temp_dir: Path | None = None) -> duckdb.DuckDBPyConnection:
     con = duckdb.connect()
     con.execute("SET preserve_insertion_order = false")
     if temp_dir is not None:
         temp_dir.mkdir(parents=True, exist_ok=True)
         con.execute(f"SET temp_directory = '{temp_dir.as_posix()}'")
+    return con
 
-    def one(sql: str) -> int:
-        row = con.execute(sql).fetchone()
-        return int(row[0]) if row else 0
 
+def one(con: duckdb.DuckDBPyConnection, sql: str) -> int:
+    row = con.execute(sql).fetchone()
+    return int(row[0]) if row else 0
+
+
+def prepare(con: duckdb.DuckDBPyConnection, silver: Path, variant: Variant) -> int:
+    """Create the analysis set for a variant as temp tables; return its case count.
+
+    ``cases(caseid, stratum, quarter)``, ``cd(caseid, drug_rxcui)`` and
+    ``ce(caseid, event_key)``: cases with at least one counted drug and one
+    event. ``quarter`` is when the FDA first received the case (from
+    ``init_fda_dt``); a case first received before 2012 Q4, in the legacy era,
+    counts in 2012 Q4, which therefore means "everything up to 2012 Q4".
+    """
+    s = {n: (silver / f"{n}.parquet").as_posix()
+         for n in ("cases", "case_ingredients", "case_reactions", "case_duplicates")}  # fmt: skip
     case_filter = ["TRUE"]
     if variant.exclude_duplicates:
         case_filter.append(f"caseid NOT IN (SELECT caseid FROM '{s['case_duplicates']}')")
@@ -81,7 +89,8 @@ def build(
         CREATE TEMP TABLE base AS
         SELECT caseid,
                coalesce(age_band, 'unknown') || '|' || coalesce(sex, 'unknown') || '|'
-                 || coalesce(substr(init_quarter, 1, 4), 'unknown') AS stratum
+                 || coalesce(substr(init_quarter, 1, 4), 'unknown') AS stratum,
+               greatest(coalesce(init_quarter, '{FIRST_QUARTER}'), '{FIRST_QUARTER}') AS quarter
         FROM '{s["cases"]}' WHERE {" AND ".join(case_filter)}
     """)
     con.execute(f"""
@@ -96,15 +105,25 @@ def build(
         FROM '{s["case_reactions"]}' r SEMI JOIN base USING (caseid)
         WHERE r.pt IS NOT NULL
     """)
-    # The analysis set: cases with at least one counted drug and one event.
     con.execute("""
         CREATE TEMP TABLE cases AS
-        SELECT caseid, stratum FROM base
+        SELECT caseid, stratum, quarter FROM base
         WHERE caseid IN (SELECT caseid FROM cd) AND caseid IN (SELECT caseid FROM ce)
     """)
     con.execute("DELETE FROM cd WHERE caseid NOT IN (SELECT caseid FROM cases)")
     con.execute("DELETE FROM ce WHERE caseid NOT IN (SELECT caseid FROM cases)")
-    n = one("SELECT count(*) FROM cases")
+    return one(con, "SELECT count(*) FROM cases")
+
+
+def build(
+    silver: Path, out_dir: Path, variant: Variant, temp_dir: Path | None = None
+) -> dict[str, Any]:
+    """Write ``pairs.parquet`` for one variant and return its manifest."""
+    t0 = time.time()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    s = {n: (silver / f"{n}.parquet").as_posix() for n in ("case_ingredients", "case_reactions")}
+    con = connect(temp_dir)
+    n = prepare(con, silver, variant)
 
     con.execute("""
         CREATE TEMP TABLE pairs AS
@@ -167,9 +186,9 @@ def build(
         "aggregate_version": AGGREGATE_VERSION,
         "variant": asdict(variant),
         "cases_in_analysis": n,
-        "drugs": one("SELECT count(*) FROM n_drug"),
-        "events": one("SELECT count(*) FROM n_event"),
-        "pairs": one("SELECT count(*) FROM pairs"),
+        "drugs": one(con, "SELECT count(*) FROM n_drug"),
+        "events": one(con, "SELECT count(*) FROM n_event"),
+        "pairs": one(con, "SELECT count(*) FROM pairs"),
         "seconds": round(time.time() - t0),
     }
     write_json(out_dir / "_pairs_manifest.json", manifest)

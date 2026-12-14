@@ -211,3 +211,18 @@ def signals(
         typer.echo(f"[{name}] MGPS converged={s['mgps']['converged']} "
                    + " ".join(f"{k}={val:.4g}" for k, val in h.items()))  # fmt: skip
         typer.echo(f"[{name}] flagged {s['flagged']} ({s['seconds']}s)")
+
+
+@app.command()
+def history(variant: str = "primary") -> None:
+    """Signal history per pair, the emerging rule and recent change (one variant)."""
+    from pvsignal import aggregate
+    from pvsignal import history as hs
+    from pvsignal.config import data_dir, gold_dir, silver_dir
+
+    m = hs.build(silver_dir(), gold_dir() / variant, aggregate.VARIANTS[variant],
+                 temp_dir=data_dir() / "tmp")  # fmt: skip
+    typer.echo(f"[{variant}] quarters {m['quarters'][0]}..{m['quarters'][1]} ({m['quarters'][2]})")
+    for k, v in m["counts"].items():
+        typer.echo(f"  {k:16} {v:>10,}")
+    typer.echo(f"done in {m['seconds']}s")
