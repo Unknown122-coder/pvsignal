@@ -103,6 +103,46 @@ groups. Erring strict misses some duplicates among sparse reports; merging
 distinct patients would delete real evidence, so that is the safer error,
 and the sensitivity run bounds its effect.
 
+#### 3b. Content twins (added in M4, link version 4)
+
+The exact rule needs a full event date, and many reports have none. M4's
+first emerging list was headed by one Australian patient reported 23 times
+in 2026, once per generic manufacturer, with no event date: the same 9 drugs
+and 11 reactions put seven unrelated drugs on the list. Rule 3b: two cases
+are twins when
+
+- reporter country and age are known and equal;
+- sex and event date do not conflict (equal, or missing in one);
+- drug sets and reaction sets each overlap by Jaccard >= 0.8;
+- both reports are rich: at least 5 reactions or at least 3 drugs;
+- the FDA first received them within 365 days of each other.
+
+Candidates are blocked on country, age and any of each case's three rarest
+reactions; blocks of more than 200 rich cases (a common reaction at a common
+age) are skipped, which still leaves 92% of rich cases compared at least
+once. A pair whose set sizes or receipt dates already rule out a match is
+dropped before any set comparison: without both cuts the first run made 470
+million comparisons and was stopped after 35 minutes. Matches from both rules are joined into groups; a case missing sex
+or event date that links cases disagreeing on it (F ~ ? ~ M) is ambiguous,
+its twin links are dropped and the group is formed again. One case per group
+is kept, as above, and `case_duplicates.rule` records `exact` or `content`.
+
+Why these thresholds (measured on the whole era, `09-source-schema.md`):
+pairs with both Jaccards >= 0.8 arrive a median of **63 days** apart,
+unrelated pairs in the same blocks **1,160 days**; 64% of rich twins arrive
+within 180 days against 11% of unrelated pairs. Thin reports (three skin
+reactions to one acne product, same age and country) are excluded because
+two patients can plausibly send identical thin reports.
+
+Result (link version 4, 13 minutes): 4,716,318 rich cases checked, 1,171,062
+twin matches, **628,862 cases flagged (3.5%)** in 321,073 groups, against
+285,390 under rule 3 alone. The largest group, 153 cases, is one Canadian
+patient (65, the same 12 reactions) sent by 23 senders from 2022 to 2026;
+groups can span years by chaining, but every link is within a year. The
+Australian patient behind M4's first emerging list: 18 of its 23 reports
+are flagged and one is kept; of the other four, two have no age and one no
+country, so rule 3b cannot see them.
+
 ### 4. Drug normalisation
 Target: RxNorm **ingredient** (RxCUI of type `IN`). Order of attempts:
 

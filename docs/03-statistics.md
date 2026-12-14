@@ -144,10 +144,22 @@ received on or before *t*, and the measures are recomputed. This gives every
 pair a series of `(quarter, a, E, IC, IC025, IC975, EBGM, EB05)`.
 
 To keep history honest, cases are assigned to the quarter the FDA **first
-received** them, and the as-of table for quarter *t* uses the newest case
-version available at *t*, as far as the quarterly files allow. The limitation
-(deleted cases are only known from 2019 on, and old versions are not always
-recoverable) is stated on the methods page.
+received** them. As built (M4), a case is counted with the content of its
+latest version from its first quarter on: older versions are not all
+recoverable, so a follow-up that adds a drug or reaction is backdated to the
+first receipt. Deleted cases are only known from 2019 on. Both limitations
+are stated on the methods page. Cases first received before 2012 Q4 sit in
+the first quarter, so the series starts with everything received to then.
+
+The signal status at each quarter is the primary definition. IC025 > 0 is
+tested without inverting the gamma distribution: it holds exactly when the
+posterior Gamma(a + 0.5, E + 0.5) has less than 2.5% of its mass at or below
+1, so `gammainc(a + 0.5, E + 0.5) < 0.025` (a property test checks the
+equivalence against the quantile form). The whole history of 3.48 million
+pairs over 56 quarters takes about a minute. Stored per pair: the status
+string, first quarter, first signal quarter, first emerging quarter; plus
+cumulative margins and, for every pair that is ever a signal, its cumulative
+`a` series, from which any measure's series is recomputed for a pair page.
 
 EBGM hyperparameters are refitted per quarter only for the benchmark run; the
 routine quarterly build fits them once on the latest data. IC needs no fit.
@@ -160,23 +172,51 @@ A pair is **emerging** in quarter *t* when all of these hold:
    consecutive quarters, to damp the repeated-testing problem).
 2. It did not meet the definition at any quarter before *t-4*.
 3. `a >= 5` at *t*.
+4. *t* is at least five quarters into the series, so rule 2 has a full
+   look-back.
 
-Each emerging pair then carries flags, shown separately and never folded into
-an opaque score:
+Each signal, emerging or recent-change pair then carries flags (M4,
+`flags.py`), shown separately and never folded into an opaque score. The
+thresholds were fixed before ranking and are provisional until the M6
+benchmark:
 
 | Flag | Meaning | Source |
 |---|---|---|
-| Unlabelled | Event not found on the drug's US label | OnSIDES; openFDA label text as fallback |
-| Serious | Share of cases with death, life-threatening or hospitalisation outcome | `OUTC` |
-| IME / DME | Term is on EMA's important or designated medical event list | EMA lists |
-| Likely indication | The event term is also among the drug's most reported indications | `INDI` |
-| Litigation-heavy | High share of cases reported by lawyers | `occp_cod` |
-| Single-source | Most cases from one manufacturer or one quarter | `mfr_sndr`, dates |
+| On label | Reaction found on the drug's US label; null when OnSIDES has no US label for the drug | OnSIDES v3.1.1 (data CC BY 4.0) |
+| Serious share | Share of cases with death, life-threatening or hospitalisation outcome; death share separately | `OUTC` |
+| IME | Term is on EMA's Important Medical Event list (MedDRA 29.1, 7,846 PTs) | EMA, downloaded at build time |
+| Likely indication | The event is a stated indication for this drug in at least 1% of its cases with a stated indication (unknown indications excluded) | `INDI`, matched on `drug_seq` |
+| Litigation-heavy | At least 25% of cases reported by lawyers | `occp_cod` |
+| Single sender | At least 80% of cases from one sender that sends under half of the drug's own cases | `mfr_sndr` |
+| Burst | At least 50% of cases (and at least 5) in one quarter | first-received quarter |
+| Non-clinical | Product, device, error, efficacy, exposure or administrative term | pattern list, `terms.py` |
+| Co-reported | At least 80% of the pair's cases also name one other drug with the same event (shown with that drug); emerging and recent-change pairs only | computed |
+| Pregnancy reports | At least half the cases carry a pregnancy, foetal, neonatal or congenital term | `REAC` |
 | Concordant | Flagged by all four measures | computed |
 
-The default feed ordering is: unlabelled first, then IME/DME, then `IC025`
-descending. "Likely indication" pairs are hidden by default and one click
-away.
+"On label" says "not found on the label", never "absent from it": OnSIDES
+extracts a median of 16 reactions per US label, a combination label credits
+every ingredient, and a reaction labelled under another MedDRA term is
+missed. DME (EMA's designated medical events) is not implemented yet; it is
+listed under M5 with its source and licence still to be checked.
+
+The IME list is made of MedDRA terms, a licensed terminology, and EMA's
+reuse permission excludes third-party content. So the list is never
+committed or republished: it is downloaded at build time and only a per-pair
+yes/no flag is shown, beside the reaction names FAERS itself publishes.
+
+"Co-reported" does not say which drug is responsible: the counts cannot tell
+a case series counted against every drug in it from a fixed regimen
+(rifapentine with isoniazid), a combination product, or a disease treated by
+several drugs (cisplatin and fluorouracil with oesophageal fistula). It was
+added after the first top-50 review, where 30 of the 50 pairs were such
+series and 13 were pregnancy exposure reports (`09-source-schema.md`).
+
+The default feed shows concordant pairs and hides non-clinical and
+likely-indication pairs (one click away). Pairs with none of co-reported,
+single sender, litigation-heavy or pregnancy reports come first; within each
+part the order is not on the label, then IME, then `IC025` descending. The
+flagged pairs stay in the feed with their flags shown.
 
 A second detector covers old drugs, whose cumulative totals hide a recent
 shift: the same measures computed on a **rolling eight-quarter window**. A pair

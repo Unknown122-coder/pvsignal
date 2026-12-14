@@ -94,10 +94,18 @@ Details in `03-statistics.md` and `09-source-schema.md`.
 Exit: an emerging list for the latest quarter that a person can read through
 and find sensible; a written review of the top 50.
 
+**Done 2026-12-14.** `history`, `flags`, `onsides` commands; 21,424 emerging
+pairs, 7,448 in the default feed. The first review found repeat reporting at
+the top, which led to duplicate rule 3b (link version 4, 628,862 flagged) and
+the co-reported and pregnancy flags. The written review of the final top 50
+is in `09-source-schema.md`. The EMA IME list is used under the rule in
+`03-statistics.md` (downloaded, never republished); DME moves to M5.
+
 ## M5. Validation
 
 - Legacy AERS parser (2004 Q1 to 2012 Q3) and cross-era deduplication.
-- Event groups for the reference outcomes.
+- Event groups for the reference outcomes (also for the indication check, which misses narrower terms).
+- EMA DME list: find the source and check its reuse terms.
 - OMOP and time-indexed benchmarks; as-of-quarter replay for lead time.
 
 Exit: AUC table and lead-time distribution produced by one command; OMOP AUC

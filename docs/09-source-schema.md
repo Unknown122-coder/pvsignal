@@ -309,6 +309,107 @@ benchmark's negative controls.
 | adalimumab – headache | 23,701 | 17,949.7 | 0.38 | 1.31 | no (IC only, barely) |
 | atorvastatin – pneumonia | 992 | 1,370.7 | −0.56 | 0.69 | no |
 
+## M4: time, emerging and the top-50 review (2026-12-14)
+
+### History
+
+`pvsignal history` rebuilds every pair's 2x2 table at each of 56 quarter ends
+(2012 Q4 to 2026 Q3) from cases placed in their first-received quarter. On
+the primary variant: 3,469,069 pairs, 828,142 ever a signal, 711,282 a signal
+now (equal to the snapshot), **21,424 emerging now**, 30,400 recent change;
+60 seconds. Emerging dates for known signals match the public record:
+
+| Pair | First signal | Emerging |
+|---|---|---|
+| ranitidine, prostate cancer | 2019 Q4 | 2020 Q1 |
+| semaglutide, optic ischaemic neuropathy | 2024 Q1 | 2024 Q2 |
+| semaglutide, suicidal ideation | 2023 Q3 | 2023 Q4 |
+| tirzepatide, pancreatitis | 2022 Q3 | 2022 Q4 |
+| dupilumab, conjunctivitis | 2017 Q2 | 2017 Q3 |
+
+### Labelled status (OnSIDES v3.1.1)
+
+US labels only: 46,938 ingredient-reaction pairs over 1,309 ingredients.
+OnSIDES extracts a median of 16 reactions per US label (atorvastatin: 53
+distinct terms over 382 labels), so "not on the label" is a weak statement
+and is worded "not found on the label". As a check of direction, 52% of
+labelled pairs present in the data are signals, against 22% of all pairs;
+69% of boxed-warning pairs.
+
+### The first review, and what it changed
+
+The first top 50 (link version 3) was led by repeat reporting. One
+Australian patient, sent 23 times in 2026 by 18 generic manufacturers with no
+event date, made gastric ileus "emerging" for seven unrelated drugs. That led
+to duplicate rule 3b (`02-data.md`), which raised flagged duplicates from
+285,390 to 628,862, and cut signals from 769,537 to 711,282 and emerging
+pairs from 25,597 to 21,424.
+
+Reviewed again after rule 3b, the top 50 by the first ordering held 15 pairs
+that looked plausible, 15 co-reported case series (Ewing's sarcoma against
+the antiemetics given with its chemotherapy, oesophageal fistula against
+cisplatin and fluorouracil, transplant regimens), 10 pregnancy exposure
+series (one 33-case cleft palate series against four drugs), 6 unclear, 2
+steroid effects under an unlabelled term, 1 efficacy term the pattern list
+missed and 1 single-sender burst. The co-reported and pregnancy flags were
+added from this; 12 of the 15 series and 10 of the 10 pregnancy series are
+caught. The 3 series missed share 63% to 75% of their cases.
+
+### Variants after rule 3b
+
+| Variant | Cases | Signal | PRR | ROR | EB05 >= 2 | Concordant |
+|---|---|---|---|---|---|---|
+| primary | 17,237,209 | 711,282 | 723,891 | 821,020 | 500,900 | 472,712 |
+| primary_suspect_only | 17,213,883 | 374,335 | 382,181 | 445,119 | 232,238 | 219,683 |
+| all_roles | 17,259,411 | 1,319,526 | 1,299,663 | 1,582,493 | 731,861 | 702,853 |
+| health_professional | 7,864,592 | 546,462 | 566,636 | 635,414 | 386,763 | 364,592 |
+| with_duplicates | 17,865,785 | 780,293 | 781,419 | 883,501 | 559,444 | 534,349 |
+| stratified | 17,237,209 | 691,078 | 723,891 | 821,020 | 472,019 | 446,370 |
+
+Primary MGPS prior refitted: alpha1 0.0952, beta1 0.005538, alpha2 0.4289,
+beta2 0.5645, p 0.08117; converged, all starts agree. These replace the M3
+table above, which was computed with rule 3 alone.
+
+### The M4 exit review: top 50 of the default feed
+
+Default feed: emerging now, concordant, not non-clinical, not likely
+indication: 7,448 pairs, of which 3,274 carry none of co-reported, single
+sender, litigation-heavy or pregnancy reports and are listed first. The top
+50 of those, read one by one (a reviewer's reading against known
+pharmacology, not an adjudication):
+
+- **30 plausible on known pharmacology or class effects.** Immunosuppression
+  with opportunistic infections and virus-driven tumours (azathioprine,
+  methylprednisolone with disseminated nocardiosis; mycophenolic acid with
+  disseminated strongyloidiasis; cyclosporine and prednisolone with
+  iatrogenic Kaposi sarcoma; tacrolimus with anogenital dysplasia,
+  porocarcinoma and Buschke-Lowenstein tumour; methotrexate with EBV-positive
+  mucocutaneous ulcer; cyclosporine with herpes simplex pneumonia;
+  mycophenolate with parotid abscess); semaglutide with ocular stroke and
+  optic disc oedema, consistent with the NAION signal; metformin with
+  subacute combined cord degeneration, through B12 deficiency;
+  succinylcholine with pigment nephropathy; heparin with adrenal infarction;
+  disulfiram with toxic optic neuropathy; testosterone with cerebral venous
+  sinus thrombosis; and 12 more of the same kind.
+- **11 regimen or disease confounding under the 80% threshold**, such as
+  diltiazem with arrhythmia-induced cardiomyopathy (63% shared with
+  enzalutamide), melphalan with clonal cytopenia, tretinoin with
+  myelodysplastic syndrome, and mesalamine with cardiac myxoma (70% shared
+  with infliximab).
+- **3 indication or term misses:** nintedanib with connective tissue
+  disease-associated interstitial lung disease and corticotropin with
+  sarcoidosis are the drugs' own indications under a narrower term; the
+  steroid "pseudo Cushing's syndrome" pairs are an expected effect labelled
+  under another term.
+- **6 unclear or not adverse reactions**, including simvastatin with chronic
+  lymphocytic leukaemia (173 cases since 2013, emerging only in 2025) and
+  daridorexant with deliberate poisoning (intent, not a reaction).
+
+Judgement: a person can read the list and find it sensible; 30 of 50 are the
+kind of pair a safety reviewer would open. What remains is known work:
+event grouping (M5) would catch the narrower indication terms, and the
+co-reported share is shown on every pair so the 60% to 80% cases are visible.
+
 ## Still to measure
 
 - A legacy AERS quarter (M5).

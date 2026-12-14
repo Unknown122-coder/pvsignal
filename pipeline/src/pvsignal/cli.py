@@ -226,3 +226,46 @@ def history(variant: str = "primary") -> None:
     for k, v in m["counts"].items():
         typer.echo(f"  {k:16} {v:>10,}")
     typer.echo(f"done in {m['seconds']}s")
+
+
+@app.command()
+def flags() -> None:
+    """Context flags for the primary variant's signal pairs (needs signals and history)."""
+    from pvsignal import flags as fl
+    from pvsignal import ime
+    from pvsignal.config import data_dir, gold_dir, reference_dir, silver_dir
+
+    xlsx = data_dir() / "external" / f"ema-ime-{ime.VERSION}" / "ime.xlsx"
+    if not xlsx.exists():
+        import urllib.request
+
+        xlsx.parent.mkdir(parents=True, exist_ok=True)
+        req = urllib.request.Request(ime.URL, headers={"User-Agent": "pvsignal-fetch/0.1"})
+        with urllib.request.urlopen(req) as r:
+            xlsx.write_bytes(r.read())
+    labelled = reference_dir() / "onsides_us_labelled.parquet"
+    m = fl.build(silver_dir(), gold_dir() / "primary", labelled, temp_dir=data_dir() / "tmp",
+                 ime_terms=ime.load(xlsx))  # fmt: skip
+    typer.echo(f"{m['pairs']:,} pairs; flagged {m['flagged']} ({m['seconds']}s)")
+
+
+@app.command()
+def onsides() -> None:
+    """Download OnSIDES (data CC BY 4.0) and write reference/onsides_us_labelled.parquet."""
+    import urllib.request
+    import zipfile
+
+    from pvsignal import onsides as ons
+    from pvsignal.config import data_dir, reference_dir
+
+    root = data_dir() / "external" / f"onsides-{ons.RELEASE}"
+    root.mkdir(parents=True, exist_ok=True)
+    archive = root / f"onsides-{ons.RELEASE}.zip"
+    if not archive.exists():
+        req = urllib.request.Request(ons.URL, headers={"User-Agent": "pvsignal-fetch/0.1"})
+        with urllib.request.urlopen(req) as r, archive.open("wb") as f:
+            f.write(r.read())
+    with zipfile.ZipFile(archive) as z:
+        z.extractall(root, [n for n in z.namelist() if n.startswith("csv/")])
+    m = ons.build(root / "csv", reference_dir() / "onsides_us_labelled.parquet")
+    typer.echo(f"OnSIDES {ons.RELEASE} US labels: {m['pairs']:,} pairs over {m['drugs']:,} drugs")

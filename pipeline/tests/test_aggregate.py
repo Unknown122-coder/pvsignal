@@ -12,8 +12,11 @@ from pvsignal.aggregate import Variant
 T = dict[str, pa.DataType]
 CASE_T: T = {
     "caseid": pa.int64(), "reporter_type": pa.string(), "age_band": pa.string(),
-    "sex": pa.string(), "init_quarter": pa.string(),
+    "sex": pa.string(), "init_quarter": pa.string(), "mfr_sndr": pa.string(),
 }  # fmt: skip
+OUTC_T: T = {"caseid": pa.int64(), "outc_cod": pa.string()}
+INDI_T: T = {"caseid": pa.int64(), "drug_seq": pa.int32(), "indi_pt": pa.string()}
+SENDER = {1: "ACME", 2: "ACME", 3: "ACME", 4: "SMALL", 5: "OTHER", 6: "ACME", 7: "ACME"}
 ING_T: T = {
     "caseid": pa.int64(), "drug_seq": pa.int32(), "role_cod": pa.string(),
     "ingredient_rxcui": pa.string(), "ingredient": pa.string(),
@@ -31,9 +34,9 @@ def write(path: Path, rows: list[dict[str, Any]], types: T) -> None:
 CASES = [
     # caseid, reporter, sex, drugs as (role, rxcui), events
     (1, "health_professional", "F", [("PS", "1")], ["Nausea"]),
-    (2, "consumer", "F", [("PS", "1"), ("C", "2")], ["NAUSEA", "Rash"]),
+    (2, "lawyer", "F", [("PS", "1"), ("C", "2")], ["NAUSEA", "Rash"]),
     (3, "health_professional", "M", [("SS", "1"), ("PS", "2")], ["Rash"]),
-    (4, "health_professional", "M", [("PS", "2")], ["Nausea"]),
+    (4, "health_professional", "M", [("PS", "2")], ["Nausea", "Foetal exposure during pregnancy"]),
     (5, "consumer", "F", [("PS", "2"), ("PS", "2")], ["Rash", "rash"]),  # repeats count once
     (6, "health_professional", "F", [("PS", None)], ["Nausea"]),  # unmapped drug only
     (7, "health_professional", "F", [("PS", "1")], ["Nausea"]),  # flagged duplicate of 1
@@ -46,7 +49,7 @@ def silver(tmp_path: Path) -> Path:
     s.mkdir()
     write(s / "cases.parquet", [
         {"caseid": c, "reporter_type": r, "age_band": "18-64", "sex": sex,
-         "init_quarter": "2020q1" if c % 2 else "2021q1"}
+         "init_quarter": "2020q1" if c % 2 else "2021q1", "mfr_sndr": SENDER[c]}
         for c, r, sex, _, _ in CASES
     ], CASE_T)  # fmt: skip
     ings = [{"caseid": c, "drug_seq": i, "role_cod": role, "ingredient_rxcui": rx,
@@ -56,6 +59,14 @@ def silver(tmp_path: Path) -> Path:
     write(s / "case_reactions.parquet",
           [{"caseid": c, "pt": pt} for c, _, _, _, evs in CASES for pt in evs], REAC_T)  # fmt: skip
     write(s / "case_duplicates.parquet", [{"caseid": 7, "duplicate_of": 1, "group_size": 2}], DUP_T)
+    outcomes = [(1, "HO"), (2, "OT"), (4, "DE"), (4, "HO")]
+    write(s / "case_outcomes.parquet", [{"caseid": c, "outc_cod": o} for c, o in outcomes], OUTC_T)
+    write(s / "case_indications.parquet", [
+        {"caseid": 1, "drug_seq": 0, "indi_pt": "Rash"},
+        {"caseid": 2, "drug_seq": 0, "indi_pt": "Product used for unknown indication"},
+        {"caseid": 3, "drug_seq": 0, "indi_pt": "Headache"},
+        {"caseid": 2, "drug_seq": 1, "indi_pt": "Nausea"},  # drug Y's line, not drug X's
+    ], INDI_T)  # fmt: skip
     return s
 
 
@@ -125,3 +136,44 @@ def test_history_ends_where_the_snapshot_is(silver: Path, tmp_path: Path) -> Non
     # Cases first received in 2020q1 appear from 2020q1 on, not before.
     x_n = next(r for r in hist if (r["drug_rxcui"], r["event_key"]) == ("1", "nausea"))
     assert x_n["first_quarter"] == "2020q1"
+
+
+def test_flags(silver: Path, tmp_path: Path) -> None:
+    from pvsignal import flags, history
+
+    out = tmp_path / "primary"
+    aggregate.build(silver, out, aggregate.PRIMARY)
+    signals.run(out)
+    history.build(silver, out, aggregate.PRIMARY)
+    lab = tmp_path / "labelled.parquet"
+    pq.write_table(pa.table({"drug_rxcui": ["1"], "event_key": ["nausea"],
+                             "sections": [["AR"]]}), lab)  # fmt: skip
+    m = flags.build(silver, out, lab, all_pairs=True, ime_terms={"rash"})
+    f = {(r["drug"], r["event_key"]): r for r in pq.read_table(out / "flags.parquet").to_pylist()}
+    assert m["pairs"] == len(f) == 5
+    x_n, x_r, y_n, y_r = (f[k] for k in [("drug x", "nausea"), ("drug x", "rash"),
+                                         ("drug y", "nausea"), ("drug y", "rash")])  # fmt: skip
+    # X / nausea: cases 1 (HO) and 2 (OT, lawyer); duplicate 7 left out.
+    assert x_n["cases"] == 2 and x_n["serious_share"] == 0.5 and x_n["death_share"] == 0
+    assert x_n["litigation_share"] == 0.5 and x_n["litigation_heavy"]
+    # Y / nausea: case 4 only, DE and HO, sent by a sender with 1 of Y's 3 cases.
+    assert y_n["serious_share"] == 1 and y_n["death_share"] == 1
+    assert y_n["top_sender"] == "SMALL" and y_n["single_sender"]
+    # X's cases all come from ACME, X's own maker: concentration means nothing there.
+    assert x_n["top_sender_share"] == 1 and not x_n["single_sender"]
+    # X's stated indications: rash (case 1) and headache (case 3); unknown ones dropped,
+    # and Y's indication line in case 2 is not X's.
+    assert x_r["indication_share"] == 0.5 and x_r["likely_indication"]
+    assert x_n["indication_share"] == 0 and not x_n["likely_indication"]
+    # On the label: X / nausea yes, X / rash no, Y unknown (no label for Y).
+    assert x_n["on_label"] is True and x_n["label_sections"] == ["AR"]
+    assert x_r["on_label"] is False and y_r["on_label"] is None
+    assert not any(r["burst"] for r in f.values())
+    assert f[("drug y", "foetal exposure during pregnancy")]["non_clinical"]
+    # Pregnancy reports: Y / nausea is case 4, an exposure report.
+    assert y_n["pregnancy_share"] == 1 and y_n["pregnancy_reports"]
+    assert x_n["pregnancy_share"] == 0 and not x_n["pregnancy_reports"]
+    # Co-reported: X / rash (cases 2, 3) shares case 3 with Y; Y / nausea shares nothing.
+    assert x_r["co_reported_share"] == 0.5 and x_r["co_drug"] == "drug y"
+    assert not x_r["co_reported"] and y_n["co_reported_share"] == 0
+    assert x_r["ime"] is True and x_n["ime"] is False
