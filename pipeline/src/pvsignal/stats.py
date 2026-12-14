@@ -201,6 +201,51 @@ def squash(a: Any, e: Any, resolution: float = 0.01) -> tuple[F, F, F]:
     return uniq[:, 0].astype(np.float64), e_mean, w
 
 
+def zero_cells(
+    n_drug: Any, n_event: Any, n: float, observed_e: Any, resolution: float = 0.01
+) -> tuple[F, F]:
+    """The drug-event combinations with no case, squashed: (e, weight), all with a = 0.
+
+    The zero cells are never materialised, but they are fully known: every
+    combination of a drug total and an event total that is not an observed
+    pair, with E = n_drug * n_event / n. Each is binned exactly as ``squash``
+    bins observed cells (same count, E within ``resolution`` on the log
+    scale), by enumerating all combinations in chunks and subtracting the
+    observed pairs' bins.
+
+    With the zeros in, the full likelihood needs no truncation. That matters
+    on real data: under the zero-truncated likelihood a component piled up at
+    lambda ~ 0 produces only zero counts, the truncation removes exactly those,
+    and the fit is free to use it (FAERS 2012-2026 drove one component to the
+    alpha = 1e-5 bound).
+    """
+    nd = np.sort(_f(n_drug))
+    ne = np.log(_f(n_event)) - np.log(n)
+    counts: dict[int, float] = {}
+    sums: dict[int, float] = {}
+    for start in range(0, nd.size, 64):
+        log_e = (np.log(nd[start : start + 64])[:, None] + ne[None, :]).ravel()
+        keys = np.floor(log_e / resolution).astype(np.int64)
+        uk, inv = np.unique(keys, return_inverse=True)
+        c = np.bincount(inv).astype(np.float64)
+        sm = np.bincount(inv, weights=np.exp(log_e))
+        for key, ci, si in zip(uk.tolist(), c.tolist(), sm.tolist(), strict=True):
+            counts[key] = counts.get(key, 0.0) + ci
+            sums[key] = sums.get(key, 0.0) + si
+    obs = _f(observed_e)
+    okeys = np.floor(np.log(obs) / resolution).astype(np.int64)
+    uk, inv = np.unique(okeys, return_inverse=True)
+    oc = np.bincount(inv).astype(np.float64)
+    osum = np.bincount(inv, weights=obs)
+    for key, ci, si in zip(uk.tolist(), oc.tolist(), osum.tolist(), strict=True):
+        counts[key] -= ci
+        sums[key] -= si
+    keys_left = [k for k, c in counts.items() if c > 0.5]
+    w = np.array([counts[k] for k in keys_left])
+    e = np.array([sums[k] for k in keys_left]) / w
+    return e, w
+
+
 # Starting points spread over the region where FAERS fits land (a broad,
 # low-signal component and a narrow component near 1, or the reverse).
 STARTS = [

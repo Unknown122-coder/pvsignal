@@ -179,3 +179,27 @@ def test_large_counts_converge_to_observed_over_expected() -> None:
     a, e = np.array([5000.0]), np.array([1000.0])
     assert stats.ebgm(TRUE, a, e)[0] == pytest.approx(5.0, rel=0.01)
     assert 2 ** stats.ic(a, e)[0][0] == pytest.approx(5.0, rel=0.01)
+
+
+def test_zero_cells_are_every_unobserved_combination() -> None:
+    n_drug, n_event, n = np.array([1.0, 2.0, 30.0]), np.array([2.0, 5.0, 40.0, 7.0]), 100.0
+    all_e = (n_drug[:, None] * n_event[None, :] / n).ravel()
+    observed = all_e[[0, 5, 11]]  # three pairs with a >= 1
+    e, w = stats.zero_cells(n_drug, n_event, n, observed)
+    assert w.sum() == all_e.size - 3
+    assert (e * w).sum() == pytest.approx(all_e.sum() - observed.sum())
+
+
+def test_full_likelihood_with_zero_cells_recovers_the_truth() -> None:
+    rng = np.random.default_rng(3)
+    size = 150_000
+    e = np.exp(rng.normal(-1.5, 1.5, size))
+    first = rng.random(size) < TRUE.p
+    lam = np.where(first, rng.gamma(TRUE.alpha1, 1 / TRUE.beta1, size),
+                   rng.gamma(TRUE.alpha2, 1 / TRUE.beta2, size))  # fmt: skip
+    a = rng.poisson(lam * e).astype(float)
+    fit = stats.fit_hyper(*stats.squash(a, e), truncation="none")
+    assert fit.converged
+    seen = a > 0
+    rel = np.abs(stats.ebgm(fit.hyper, a[seen], e[seen]) / stats.ebgm(TRUE, a[seen], e[seen]) - 1)
+    assert np.median(rel) < 0.01 and np.quantile(rel, 0.99) < 0.05
