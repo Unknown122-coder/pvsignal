@@ -205,6 +205,20 @@ feed, and when. This is the only test that cannot be tuned after the fact:
 each of our releases is published and timestamped, so what it said before the
 FDA's list appeared is on the record.
 
+Switched on 2026-12-15 with a look back over the four lists posted before the
+first release (July 2025 to June 2026). `reference/fda_potential_signals.csv`
+matches each item by hand to ingredients and Preferred Terms; 14 of 67 items
+are not one clinical event (medication errors, product lots, labelling, misuse)
+and are kept but not scored. For each clinical item the replay asks whether any
+of its pairs was a signal in the quarter before the FDA's, and for how many
+quarters in a row (a pair that met the rule once and dropped off does not
+count). Result: 34 of 53 were signals then, median 17 quarters in a row; 3
+first met the rule in the FDA's own quarter; 15 had reports but no signal and 1
+had none. Caveats: a new product of an old ingredient inherits the old
+ingredient's history (Vykat XR, diazoxide); grouped terms make a match easier
+than one term would; and the look back uses today's cleaned data. The first
+list scored before it appears will be July to September 2026.
+
 ## Guarding against fooling ourselves
 
 - The signal definition, the emerging rule and the thresholds are fixed in

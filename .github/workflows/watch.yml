@@ -1,0 +1,52 @@
+name: watch FDA sources
+
+# Weekly: is there a new quarter of FDA data, or a new FDA list of potential signals?
+# Each finding opens one issue (never a duplicate). The build itself runs locally with
+# `pvsignal release`: a full rebuild needs more disk and memory than a hosted runner has.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - id: check
+        run: uv run python scripts/watch_sources.py
+      - name: Open issues
+        if: steps.check.outputs.new-data != '' || steps.check.outputs.new-list != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW_DATA: ${{ steps.check.outputs.new-data }}
+          NEW_LIST: ${{ steps.check.outputs.new-list }}
+        run: |
+          open_once() {
+            if gh issue list --state all --search "\"$1\" in:title" --json title --jq '.[].title' | grep -qxF "$1"; then
+              echo "already filed: $1"
+            else
+              gh issue create --title "$1" --body "$2"
+            fi
+          }
+          if [ -n "$NEW_DATA" ]; then
+            open_once "FDA data for $NEW_DATA is out" \
+              "The FDA has posted the $NEW_DATA quarterly extract. Run \`uv run pvsignal release\` in \`pipeline/\` (about 1.5 hours; see docs/07-roadmap.md)."
+          fi
+          if [ -n "$NEW_LIST" ]; then
+            open_once "FDA potential-signals list for $NEW_LIST is out" \
+              "Match its items in \`reference/fda_potential_signals.csv\` (ingredients and Preferred Terms; non-clinical items with the reason), then publish. Record the date it appeared: the site's results for that list were fixed before it."
+          fi

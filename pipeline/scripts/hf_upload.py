@@ -105,7 +105,7 @@ def main() -> None:
     # also removes its own files that a newer publish no longer writes. A pattern's *
     # also matches "/", so the root files are named exactly.
     root = ["manifest.json", "methods.json", "validation.json", "feed*.json.gz",
-            "search_*.json.gz", "parquet/*"]  # fmt: skip
+            "search_*.json.gz", "fda_potential_signals.csv", "parquet/*"]  # fmt: skip
     parts: list[tuple[str, list[str], list[str]]] = [
         ("site files and Parquet", root, []),
         ("drug shards", ["drugs/*"], ["drugs/*"]),

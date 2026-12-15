@@ -1,6 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
 import validation from "../data/validation.json";
+import { pairUrl } from "../lib/data";
+
+const dataBase = (import.meta.env.PUBLIC_DATA_URL as string | undefined) ?? "/data";
 
 type Result = { auc: number; ci95: number[]; sensitivity?: number; specificity?: number };
 type Block = { positive: number; negative: number; scored: number; as_of: string; results: Record<string, Result>;
@@ -55,6 +58,17 @@ function colPath(i: number, v: number) {
   const x0 = lx(i), y0 = ly(v), base = ly(0), r = Math.min(4, bw / 2);
   return `M${x0},${base}V${y0 + r}Q${x0},${y0} ${x0 + r},${y0}H${x0 + bw - r}Q${x0 + bw},${y0} ${x0 + bw},${y0 + r}V${base}Z`;
 }
+type FdaItem = { fda_quarter: string; products: string; fda_term: string; scope: string; source_url: string;
+  status?: string; lead_quarters?: number | null; first_signal_quarter?: string | null; reports?: number;
+  best?: { drug: string; event: string; a: number; ic025: number | null; slug: string | null } };
+const fda = (validation as any).fda_signals as { items: FdaItem[]; summary: { posted: number; clinical: number;
+  counts: Record<string, number>; median_lead_quarters: number | null;
+  by_quarter: Record<string, Record<string, number>> } } | undefined;
+const fdaQ = (q: string) => { const [y, n] = q.split("q"); return `${["January–March", "April–June", "July–September", "October–December"][Number(n) - 1]} ${y}`; };
+const STATUS: Record<string, string> = { before: "On our list before", same: "First in the FDA's quarter",
+  after: "Only later", not_flagged: "Not a signal then", no_reports: "No reports" };
+const fdaClinical = fda ? fda.items.filter((x) => x.scope === "clinical")
+  .sort((a, b) => b.fda_quarter.localeCompare(a.fda_quarter) || (b.lead_quarters ?? -1) - (a.lead_quarters ?? -1)) : [];
 const ltRows = (validation.lead_time_narrow as any[]).slice().sort((a, b) => (b.ic025_lead ?? -999) - (a.ic025_lead ?? -999));
 ---
 
@@ -196,6 +210,61 @@ const ltRows = (validation.lead_time_narrow as any[]).slice().sort((a, b) => (b.
       </div>
     </details>
 
+    {fda && (
+      <>
+        <h2 id="fda">Against the FDA's own lists</h2>
+        <p>
+          Each quarter the FDA posts the potential signals of serious risks it identified from its adverse event
+          system. Its four most recent lists hold {fda.summary.posted} items. {fda.summary.posted - fda.summary.clinical} are
+          not one clinical event (medication errors, product lots, labelling, misuse) and are left out. Of the
+          other {fda.summary.clinical}, <strong>{fda.summary.counts.before}</strong> were on this site's signal list
+          in the quarter before the FDA identified them, for a median of {fda.summary.median_lead_quarters} quarters in
+          a row. {fda.summary.counts.same} first met the rule in the FDA's own quarter, and{" "}
+          {fda.summary.counts.not_flagged + fda.summary.counts.no_reports} were not signals here at the time.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">FDA list</th><th scope="col" class="n">Clinical items</th>
+              <th scope="col" class="n">On our list before</th><th scope="col" class="n">First in the FDA's quarter</th>
+              <th scope="col" class="n">Not a signal then</th></tr></thead>
+            <tbody>
+              {Object.entries(fda.summary.by_quarter).reverse().map(([q, c]) => (
+                <tr><td>{fdaQ(q)}</td><td class="n">{c.items}</td><td class="n">{c.before ?? 0}</td>
+                  <td class="n">{c.same ?? 0}</td><td class="n">{(c.not_flagged ?? 0) + (c.no_reports ?? 0) + (c.after ?? 0)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted">
+          This look back is not a forecast. These lists came out before this site's first release, and the replay
+          uses today's cleaned data, sorted by the date the FDA received each report. Each FDA wording is matched to
+          the medicines' ingredients and to one or more Preferred Terms by hand (a "severe cutaneous adverse
+          reaction" covers Stevens-Johnson syndrome, toxic epidermal necrolysis and four others). A new product of an
+          old ingredient inherits the old ingredient's history. From the next FDA list on, each release records the
+          result before the list appears; the matching is in{" "}
+          <a href={`${dataBase}/fda_potential_signals.csv`} download>the published matching file</a>.
+        </p>
+        <details>
+          <summary class="small">Table view: all {fdaClinical.length} clinical items</summary>
+          <div class="table-wrap tall">
+            <table>
+              <thead><tr><th scope="col">FDA list</th><th scope="col">Products</th><th scope="col">FDA wording</th>
+                <th scope="col">Here</th><th scope="col" class="n">Quarters before</th><th scope="col">Strongest pair</th></tr></thead>
+              <tbody>
+                {fdaClinical.map((x) => (
+                  <tr><td><a href={x.source_url}>{x.fda_quarter.replace("q", " Q")}</a></td><td>{x.products}</td>
+                    <td>{x.fda_term}</td><td>{STATUS[x.status ?? ""] ?? "–"}</td><td class="n">{x.lead_quarters ?? "–"}</td>
+                    <td>{x.best && x.best.slug && x.best.a >= 3
+                      ? <a href={pairUrl(x.best.slug, x.best.event)}>{x.best.drug}, {x.best.event.toLowerCase()}</a>
+                      : x.best ? `${x.best.drug}, ${x.best.event.toLowerCase()}` : "–"}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </>
+    )}
+
     <h2 id="caveats">What this does not show</h2>
     <ul>
       <li>Reference sets are small, and biased toward well-studied medicines and outcomes.</li>
@@ -204,7 +273,9 @@ const ltRows = (validation.lead_time_narrow as any[]).slice().sort((a, b) => (b.
     </ul>
     <p class="small muted">
       Sources: Ryan PB et al., <em>Drug Saf</em> 2013;36 Suppl 1:S33–47 (OMOP reference set, Apache 2.0, via OHDSI
-      MethodEvaluation). Harpaz R et al., <em>Sci Data</em> 2014;1:140043 (CC0). Per-pair scores are in{" "}
+      MethodEvaluation). Harpaz R et al., <em>Sci Data</em> 2014;1:140043 (CC0). FDA, New Safety Information or
+      Potential Signals of Serious Risks Identified from the FDA Adverse Event Monitoring System, quarterly lists
+      July 2025 to June 2026. Per-pair scores are in{" "}
       <a href="/data">the published files</a>.
     </p>
   </article>

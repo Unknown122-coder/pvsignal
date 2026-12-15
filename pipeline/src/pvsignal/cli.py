@@ -374,3 +374,35 @@ def _print_benchmark(s: dict[str, Any]) -> None:
                            f"({lt['share_before'] or 0:.0%})  ever {lt['flagged_ever']:>3}  "
                            f"median {lt['median_lead_quarters']}  "
                            f"quartiles {lt['lead_quartiles']}")  # fmt: skip
+
+
+@app.command()
+def release(
+    start: Annotated[
+        str | None, typer.Option("--from", help="Resume at this stage (see --dry-run).")
+    ] = None,
+    force: Annotated[
+        bool, typer.Option(help="Build even with no new FDA quarter; skips the growth gates.")
+    ] = False,
+    dry_run: Annotated[bool, typer.Option(help="Print the plan and stop.")] = False,
+    local_only: Annotated[
+        bool, typer.Option(help="Build and check only: no upload, deploy or commit.")
+    ] = False,
+) -> None:
+    """Fetch, build, check, upload, deploy and commit a new quarter, in one command."""
+    from pvsignal import fetch as f
+    from pvsignal import release as rl
+    from pvsignal.config import REPO_ROOT
+
+    def remote() -> list[str]:
+        with f.make_client() as client:
+            html = client.get(f.LISTING_URL).raise_for_status().text
+        return [str(r.quarter) for r in f.discover(html)]
+
+    code = rl.release(REPO_ROOT, data_dir(), start=start, force=force, dry_run=dry_run,
+                      local_only=local_only, remote_quarters=remote)  # fmt: skip
+    raise typer.Exit(code)
+
+
+if __name__ == "__main__":
+    app()

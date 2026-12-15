@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-14",
+  "built": "2026-12-15",
   "cases_cumulative": [
     54468,
     98399,
@@ -93,7 +93,7 @@
     19703842,
     20044729
   ],
-  "commit": "f599cc7",
+  "commit": "4bb2d6c",
   "counts": {
     "cases": 20044729,
     "default_feed": 6899,
@@ -224,7 +224,7 @@
     "2026q2",
     "2026q3"
   ],
-  "seconds": 184,
+  "seconds": 179,
   "sizes_bytes": {
     "drugs": {
       "files": 4814,

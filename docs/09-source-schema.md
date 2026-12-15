@@ -459,5 +459,5 @@ sarcoidosis. "Neurosarcoidosis" is one word and still missed.
 
 ## Still to measure
 
-- The FDA's own quarterly list of potential signals against the emerging
-  feed (forward-looking lead time, from the first public release).
+- The FDA's own quarterly list of potential signals, scored before it appears
+  (from the July to September 2026 list on; the look back is in docs/06).

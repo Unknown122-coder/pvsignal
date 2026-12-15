@@ -9,7 +9,8 @@ fixed number formats, gzip with mtime 0.
     feed.json.gz            the first FEED_FIRST pairs of the default feed (fast first paint)
     feed_rest.json.gz       the rest of the default feed
     feed_more.json.gz       hidden emerging pairs and recent-change pairs
-    validation.json         benchmark tables, ROC points and lead time
+    validation.json         benchmark tables, ROC points, lead time, the FDA's own lists
+    fda_potential_signals.csv  the hand matching of the FDA's lists (reference/), as is
     methods.json            the stage manifests the methods page is generated from
     drugs/<slug>.json.gz    one drug: per-quarter cases, names, every pair with a >= 3
     pairs/<slug>/<b>.json.gz one drug's pair detail (history, flags, sensitivity variants),
@@ -34,7 +35,7 @@ from typing import Any
 import duckdb
 import numpy as np
 
-from pvsignal import __version__, stats
+from pvsignal import __version__, fdalist, stats
 from pvsignal.history import quarter_range
 from pvsignal.jsonio import read_json, write_json
 from pvsignal.terms import is_non_clinical
@@ -459,6 +460,10 @@ def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
         lt = p / f"lead_time_{level}.json"
         if lt.exists():
             validation[f"lead_time_{level}"] = read_json(lt)
+    fda_csv = repo / "reference" / "fda_potential_signals.csv"
+    if fda_csv.exists() and (p / "history.parquet").exists():
+        validation["fda_signals"] = fdalist.track(con, p, fdalist.load(fda_csv), quarters, slugs)
+        (out / fda_csv.name).write_bytes(fda_csv.read_bytes())  # the hand matching, published
     write_json(out / "validation.json", validation)
 
     repo_ref = repo / "reference"

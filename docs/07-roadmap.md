@@ -155,6 +155,26 @@ on the data page (IC 10.256, IC025 10.181, PRR 18,796, ROR 22,717).
 Exit: a quarterly release cut by one command, with no manual step between
 build and live site.
 
+Status (2026-12-15):
+
+- `pvsignal release` runs fetch to publish, the web tests and build, the
+  gates, the Hugging Face upload, the Vercel deploy and a commit of the site's
+  data files, each stage in its own process and logged to `data/releases/`.
+  It stops when the FDA has no newer quarter than the live site. Exercised
+  locally from `publish` through the gates; the first full run is the 2026 Q4
+  release.
+- `.github/workflows/watch.yml` checks the FDA weekly for a new data quarter
+  and a new potential-signals list and opens one issue for each.
+- The repository is public (owner, 2026-12-15). The quarterly build stays on
+  the laptop (D16).
+- FDA signal tracking is on: `reference/fda_potential_signals.csv` holds the
+  four lists from July 2025 to June 2026, matched by hand; 34 of 53 clinical
+  items were signals here in the quarter before the FDA identified them. Shown
+  on the validation page and published with the dataset.
+- README rewritten with the headline numbers and a pipeline diagram.
+- Still to do: a dataset DOI (Zenodo or Hugging Face, both need the owner in
+  a browser) and the case study on the portfolio site.
+
 ## M8. Stretch
 
 In rough order of value:

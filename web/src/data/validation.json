@@ -1,4 +1,1249 @@
 {
+  "fda_signals": {
+    "items": [
+      {
+        "fda_quarter": "2025q3",
+        "fda_term": "Neutralizing antibodies with fatal outcome",
+        "first_signal_quarter": null,
+        "ingredients_missing": [],
+        "lead_quarters": null,
+        "pairs": 0,
+        "products": "ADZYNMA",
+        "reports": 0,
+        "scope": "clinical",
+        "signal_now": false,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/july-september-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "no_reports"
+      },
+      {
+        "fda_quarter": "2025q3",
+        "fda_term": "Increased hypersensitivity reactions in certain product lots",
+        "products": "Asceniv",
+        "scope": "excluded: product-lot issue",
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/july-september-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse"
+      },
+      {
+        "best": {
+          "a": 12,
+          "drug": "belimumab",
+          "event": "Erythema multiforme",
+          "ic025": -1.004,
+          "slug": "belimumab"
+        },
+        "fda_quarter": "2025q3",
+        "fda_term": "Severe cutaneous adverse reactions",
+        "first_signal_quarter": null,
+        "ingredients_missing": [],
+        "lead_quarters": null,
+        "pairs": 5,
+        "products": "Benlysta",
+        "reports": 28,
+        "scope": "clinical",
+        "signal_now": false,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/july-september-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "not_flagged"
+      },
+      {
+        "best": {
+          "a": 26,
+          "drug": "vemurafenib",
+          "event": "Sarcoidosis",
+          "ic025": 2.563,
+          "slug": "vemurafenib"
+        },
+        "fda_quarter": "2025q3",
+        "fda_term": "Sarcoidosis",
+        "first_signal_quarter": "2013q3",
+        "ingredients_missing": [],
+        "lead_quarters": 44,
+        "pairs": 3,
+        "products": "Braftovi; Tafinlar; Zelboraf",
+        "reports": 67,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/july-september-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 45,
+          "drug": "lenvatinib",
+          "event": "Thrombotic microangiopathy",
+          "ic025": 1.061,
+          "slug": "lenvatinib"
+        },
+        "fda_quarter": "2025q3",
+        "fda_term": "Thrombotic microangiopathy",
+        "first_signal_quarter": "2019q2",
+        "ingredients_missing": [],
+        "lead_quarters": 13,
+        "pairs": 2,
+        "products": "Cabometyx; Cometriq; Lenvima",
+        "reports": 66,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/july-september-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 12,
+          "drug": "cobimetinib",
+          "event": "Sarcoidosis",
+          "ic025": 2.256,
+          "slug": "cobimetinib"
+        },
+        "fda_quarter": "2025q3",
+        "fda_term": "Sarcoidosis",
+        "first_signal_quarter": "2018q1",
+        "ingredients_missing": [],
+        "lead_quarters": 28,
+        "pairs": 3,
+        "products": "Cotellic; Mekinist; Mektovi",
+        "reports": 50,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/july-september-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 1,
+          "drug": "delandistrogene moxeparvovec",
+          "event": "Mesenteric vein thrombosis",
+          "ic025": -2.257,
+          "slug": "delandistrogene-moxeparvovec"
+        },
+        "fda_quarter": "2025q3",
+        "fda_term": "Mesenteric vein thrombosis following product-related acute liver injury",
+        "first_signal_quarter": null,
+        "ingredients_missing": [],
+        "lead_quarters": null,
+        "pairs": 1,
+        "products": "ELEVIDYS",
+        "reports": 1,
+        "scope": "clinical",
+        "signal_now": false,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/july-september-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "not_flagged"
+      },
+      {
+        "fda_quarter": "2025q3",
+        "fda_term": "Drug interaction",
+        "products": "Firmagon; Myfembree; Orgovyx",
+        "scope": "excluded: drug interaction, not a single event",
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/july-september-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse"
+      },
+      {
+        "fda_quarter": "2025q3",
+        "fda_term": "Pregnancy, puerperium and perinatal conditions",
+        "products": "Ifex",
+        "scope": "excluded: system organ class, no single event",
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/july-september-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse"
+      },
+      {
+        "best": {
+          "a": 13,
+          "drug": "nirogacestat",
+          "event": "Visual impairment",
+          "ic025": 0.336,
+          "slug": "nirogacestat"
+        },
+        "fda_quarter": "2025q3",
+        "fda_term": "Visual impairment",
+        "first_signal_quarter": "2024q1",
+        "ingredients_missing": [],
+        "lead_quarters": 6,
+        "pairs": 1,
+        "products": "Ogsiveo",
+        "reports": 13,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/july-september-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 213,
+          "drug": "relugolix",
+          "event": "Hypertension",
+          "ic025": -0.408,
+          "slug": "relugolix"
+        },
+        "fda_quarter": "2025q3",
+        "fda_term": "Hypertension",
+        "first_signal_quarter": null,
+        "ingredients_missing": [],
+        "lead_quarters": null,
+        "pairs": 1,
+        "products": "Orgovyx",
+        "reports": 213,
+        "scope": "clinical",
+        "signal_now": false,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/july-september-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "not_flagged"
+      },
+      {
+        "best": {
+          "a": 2,
+          "drug": "rezafungin",
+          "event": "Anaphylactic shock",
+          "ic025": -0.66,
+          "slug": "rezafungin"
+        },
+        "fda_quarter": "2025q3",
+        "fda_term": "Hypersensitivity",
+        "first_signal_quarter": null,
+        "ingredients_missing": [],
+        "lead_quarters": null,
+        "pairs": 2,
+        "products": "Rezzayo",
+        "reports": 3,
+        "scope": "clinical",
+        "signal_now": false,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/july-september-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "not_flagged"
+      },
+      {
+        "fda_quarter": "2025q3",
+        "fda_term": "Wrong drug administered",
+        "products": "Septocaine; mepivacaine (a generic)",
+        "scope": "excluded: medication error",
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/july-september-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse"
+      },
+      {
+        "fda_quarter": "2025q4",
+        "fda_term": "Increased hypersensitivity reactions in certain product lots",
+        "products": "Alyglo",
+        "scope": "excluded: product-lot issue",
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/october-december-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda"
+      },
+      {
+        "best": {
+          "a": 54,
+          "drug": "epcoritamab",
+          "event": "Hypogammaglobulinaemia",
+          "ic025": 4.909,
+          "slug": "epcoritamab"
+        },
+        "fda_quarter": "2025q4",
+        "fda_term": "Hypogammaglobulinemia",
+        "first_signal_quarter": "2024q1",
+        "ingredients_missing": [],
+        "lead_quarters": 7,
+        "pairs": 6,
+        "products": "Columvi; Epkinly; Imdelltra; Kimmtrak; Talvey",
+        "reports": 132,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/october-december-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 33,
+          "drug": "cladribine",
+          "event": "Colitis",
+          "ic025": 0.523,
+          "slug": "cladribine"
+        },
+        "fda_quarter": "2025q4",
+        "fda_term": "Colitis",
+        "first_signal_quarter": "2014q1",
+        "ingredients_missing": [],
+        "lead_quarters": 14,
+        "pairs": 3,
+        "products": "Briumvi; Kesimpta; Mavenclad",
+        "reports": 120,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/october-december-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 20,
+          "drug": "acalabrutinib",
+          "event": "Aplastic anaemia",
+          "ic025": 1.988,
+          "slug": "acalabrutinib"
+        },
+        "fda_quarter": "2025q4",
+        "fda_term": "Aplastic anemia",
+        "first_signal_quarter": "2021q3",
+        "ingredients_missing": [],
+        "lead_quarters": 17,
+        "pairs": 1,
+        "products": "Calquence",
+        "reports": 20,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/october-december-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 16,
+          "drug": "datopotamab deruxtecan",
+          "event": "Infusion related reaction",
+          "ic025": 1.704,
+          "slug": "datopotamab-deruxtecan"
+        },
+        "fda_quarter": "2025q4",
+        "fda_term": "Infusion related reaction, including anaphylaxis",
+        "first_signal_quarter": "2025q3",
+        "ingredients_missing": [],
+        "lead_quarters": 1,
+        "pairs": 3,
+        "products": "Datroway",
+        "reports": 19,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/october-december-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 6,
+          "drug": "pralsetinib",
+          "event": "Hepatitis B reactivation",
+          "ic025": 1.753,
+          "slug": "pralsetinib"
+        },
+        "fda_quarter": "2025q4",
+        "fda_term": "Hepatitis B reactivation",
+        "first_signal_quarter": "2024q3",
+        "ingredients_missing": [],
+        "lead_quarters": 5,
+        "pairs": 1,
+        "products": "Gavreto",
+        "reports": 6,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/october-december-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 6,
+          "drug": "pralsetinib",
+          "event": "Rhabdomyolysis",
+          "ic025": -0.495,
+          "slug": "pralsetinib"
+        },
+        "fda_quarter": "2025q4",
+        "fda_term": "Rhabdomyolysis",
+        "first_signal_quarter": null,
+        "ingredients_missing": [],
+        "lead_quarters": null,
+        "pairs": 1,
+        "products": "Gavreto",
+        "reports": 6,
+        "scope": "clinical",
+        "signal_now": false,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/october-december-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda",
+        "status": "not_flagged"
+      },
+      {
+        "best": {
+          "a": 7,
+          "drug": "pralsetinib",
+          "event": "Pulmonary tuberculosis",
+          "ic025": 1.879,
+          "slug": "pralsetinib"
+        },
+        "fda_quarter": "2025q4",
+        "fda_term": "Tuberculosis",
+        "first_signal_quarter": "2023q3",
+        "ingredients_missing": [],
+        "lead_quarters": 9,
+        "pairs": 2,
+        "products": "Gavreto",
+        "reports": 10,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/october-december-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda",
+        "status": "before"
+      },
+      {
+        "fda_quarter": "2025q4",
+        "fda_term": "Lactic acidosis in patients with mitochondrial disease",
+        "products": "Metformin-containing products",
+        "scope": "excluded: known reaction, new patient subgroup the counts cannot isolate",
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/october-december-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda"
+      },
+      {
+        "fda_quarter": "2025q4",
+        "fda_term": "Product label confusion",
+        "products": "Vecuronium (a generic)",
+        "scope": "excluded: labelling",
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/october-december-2025-new-safety-information-or-potential-signals-serious-risks-identified-fda"
+      },
+      {
+        "best": {
+          "a": 247,
+          "drug": "corticotropin",
+          "event": "Hypersensitivity",
+          "ic025": 0.203,
+          "slug": "corticotropin"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Drug hypersensitivity",
+        "first_signal_quarter": "2019q1",
+        "ingredients_missing": [],
+        "lead_quarters": 28,
+        "pairs": 4,
+        "products": "Acthar Gel; Cortrophin Gel",
+        "reports": 366,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 12,
+          "drug": "nirsevimab",
+          "event": "Immune thrombocytopenia",
+          "ic025": 2.97,
+          "slug": "nirsevimab"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Immune thrombocytopenia",
+        "first_signal_quarter": "2024q1",
+        "ingredients_missing": [],
+        "lead_quarters": 8,
+        "pairs": 2,
+        "products": "Beyfortus",
+        "reports": 19,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 15,
+          "drug": "nirsevimab",
+          "event": "Seizure",
+          "ic025": -0.166,
+          "slug": "nirsevimab"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Seizure",
+        "first_signal_quarter": "2025q3",
+        "ingredients_missing": [],
+        "lead_quarters": null,
+        "pairs": 1,
+        "products": "Beyfortus",
+        "reports": 15,
+        "scope": "clinical",
+        "signal_now": false,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "not_flagged"
+      },
+      {
+        "best": {
+          "a": 12,
+          "drug": "encorafenib",
+          "event": "Erythema multiforme",
+          "ic025": 0.566,
+          "slug": "encorafenib"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Severe cutaneous adverse reaction",
+        "first_signal_quarter": "2021q3",
+        "ingredients_missing": [],
+        "lead_quarters": 14,
+        "pairs": 7,
+        "products": "Braftovi; Ojemda",
+        "reports": 36,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 6,
+          "drug": "ofatumumab",
+          "event": "Pneumocystis jirovecii infection",
+          "ic025": 0.204,
+          "slug": "ofatumumab"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Pneumocystis jirovecii infection",
+        "first_signal_quarter": "2013q4",
+        "ingredients_missing": [],
+        "lead_quarters": 30,
+        "pairs": 5,
+        "products": "Briumvi; Kesimpta; Ocrevus",
+        "reports": 47,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 307,
+          "drug": "valproate",
+          "event": "Pleural effusion",
+          "ic025": 0.711,
+          "slug": "valproate"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Pleural effusion",
+        "first_signal_quarter": "2007q2",
+        "ingredients_missing": [],
+        "lead_quarters": 57,
+        "pairs": 1,
+        "products": "Depakote; Stavzor; valproate products",
+        "reports": 307,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 8,
+          "drug": "mirvetuximab soravtansine",
+          "event": "Extravasation",
+          "ic025": 2.195,
+          "slug": "mirvetuximab-soravtansine"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Extravasation",
+        "first_signal_quarter": "2024q3",
+        "ingredients_missing": [],
+        "lead_quarters": 6,
+        "pairs": 1,
+        "products": "Elahere",
+        "reports": 8,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 18,
+          "drug": "elranatamab",
+          "event": "Uveitis",
+          "ic025": 2.563,
+          "slug": "elranatamab"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Uveitis",
+        "first_signal_quarter": "2024q3",
+        "ingredients_missing": [],
+        "lead_quarters": 6,
+        "pairs": 2,
+        "products": "Elrexfio; Tecvayli",
+        "reports": 27,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 14,
+          "drug": "gadopiclenol",
+          "event": "Anaphylactic reaction",
+          "ic025": 2.793,
+          "slug": "gadopiclenol"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Anaphylactic reaction",
+        "first_signal_quarter": "2025q4",
+        "ingredients_missing": [],
+        "lead_quarters": 1,
+        "pairs": 2,
+        "products": "Elucirem",
+        "reports": 15,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 62,
+          "drug": "gadobenate",
+          "event": "Angioedema",
+          "ic025": 3.333,
+          "slug": "gadobenate"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Angioedema",
+        "first_signal_quarter": "2016q1",
+        "ingredients_missing": [],
+        "lead_quarters": 37,
+        "pairs": 6,
+        "products": "Gadolinium-based contrast agents",
+        "reports": 126,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 12,
+          "drug": "binimetinib",
+          "event": "Erythema multiforme",
+          "ic025": 0.872,
+          "slug": "binimetinib"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Severe cutaneous adverse reaction",
+        "first_signal_quarter": "2021q3",
+        "ingredients_missing": [],
+        "lead_quarters": 18,
+        "pairs": 5,
+        "products": "Gomekli; Koselugo; Mektovi",
+        "reports": 30,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 209,
+          "drug": "leuprolide",
+          "event": "Injection site reaction",
+          "ic025": -0.642,
+          "slug": "leuprolide"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Injection site reaction",
+        "first_signal_quarter": "2006q1",
+        "ingredients_missing": [],
+        "lead_quarters": null,
+        "pairs": 2,
+        "products": "GnRH agonists",
+        "reports": 215,
+        "scope": "clinical",
+        "signal_now": false,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "not_flagged"
+      },
+      {
+        "best": {
+          "a": 1125,
+          "drug": "ferric carboxymaltose",
+          "event": "Hypophosphataemia",
+          "ic025": 8.34,
+          "slug": "ferric-carboxymaltose"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Hypophosphatemia",
+        "first_signal_quarter": "2014q1",
+        "ingredients_missing": [],
+        "lead_quarters": 48,
+        "pairs": 1,
+        "products": "Injectafer",
+        "reports": 1125,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 25,
+          "drug": "viloxazine",
+          "event": "Seizure",
+          "ic025": 1.276,
+          "slug": "viloxazine"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Seizure",
+        "first_signal_quarter": "2021q4",
+        "ingredients_missing": [],
+        "lead_quarters": 14,
+        "pairs": 1,
+        "products": "Qelbree",
+        "reports": 25,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 87,
+          "drug": "upadacitinib",
+          "event": "Semen discolouration",
+          "ic025": 5.377,
+          "slug": "upadacitinib"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Semen discoloration",
+        "first_signal_quarter": "2023q4",
+        "ingredients_missing": [],
+        "lead_quarters": 9,
+        "pairs": 1,
+        "products": "Rinvoq",
+        "reports": 87,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 20,
+          "drug": "ceftaroline",
+          "event": "Toxic epidermal necrolysis",
+          "ic025": 4.122,
+          "slug": "ceftaroline"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Severe cutaneous adverse reactions",
+        "first_signal_quarter": "2015q1",
+        "ingredients_missing": [],
+        "lead_quarters": 44,
+        "pairs": 10,
+        "products": "Teflaro",
+        "reports": 111,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 131,
+          "drug": "teprotumumab",
+          "event": "Hypertension",
+          "ic025": 0.915,
+          "slug": "teprotumumab"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Hypertension",
+        "first_signal_quarter": "2022q2",
+        "ingredients_missing": [],
+        "lead_quarters": 12,
+        "pairs": 1,
+        "products": "Tepezza",
+        "reports": 131,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 13,
+          "drug": "teprotumumab",
+          "event": "Encephalopathy",
+          "ic025": 0.097,
+          "slug": "teprotumumab"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Encephalopathy",
+        "first_signal_quarter": "2026q1",
+        "ingredients_missing": [],
+        "lead_quarters": 0,
+        "pairs": 1,
+        "products": "Tepezza",
+        "reports": 13,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "same"
+      },
+      {
+        "best": {
+          "a": 34,
+          "drug": "teprotumumab",
+          "event": "Hypersensitivity",
+          "ic025": -1.087,
+          "slug": "teprotumumab"
+        },
+        "fda_quarter": "2026q1",
+        "fda_term": "Hypersensitivity",
+        "first_signal_quarter": null,
+        "ingredients_missing": [],
+        "lead_quarters": null,
+        "pairs": 3,
+        "products": "Tepezza",
+        "reports": 43,
+        "scope": "clinical",
+        "signal_now": false,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "not_flagged"
+      },
+      {
+        "fda_quarter": "2026q1",
+        "fda_term": "Device occlusion",
+        "products": "Vistogard; Xuriden",
+        "scope": "excluded: device",
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/january-march-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse"
+      },
+      {
+        "best": {
+          "a": 3,
+          "drug": "idecabtagene vicleucel",
+          "event": "Enterocolitis",
+          "ic025": 0.113,
+          "slug": "idecabtagene-vicleucel"
+        },
+        "fda_quarter": "2026q2",
+        "fda_term": "Immune effector cell-associated enterocolitis",
+        "first_signal_quarter": "2026q2",
+        "ingredients_missing": [],
+        "lead_quarters": 0,
+        "pairs": 2,
+        "products": "ABECMA",
+        "reports": 7,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "same"
+      },
+      {
+        "fda_quarter": "2026q2",
+        "fda_term": "Thromboembolic events in patients with risk factors",
+        "products": "ALTUVIIIO",
+        "scope": "excluded: product not mapped to an RxNorm ingredient in the data",
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse"
+      },
+      {
+        "best": {
+          "a": 86,
+          "drug": "ocrelizumab",
+          "event": "Pneumonitis",
+          "ic025": -0.105,
+          "slug": "ocrelizumab"
+        },
+        "fda_quarter": "2026q2",
+        "fda_term": "Pneumonitis",
+        "first_signal_quarter": "2013q2",
+        "ingredients_missing": [],
+        "lead_quarters": null,
+        "pairs": 3,
+        "products": "Briumvi; Kesimpta; Ocrevus",
+        "reports": 122,
+        "scope": "clinical",
+        "signal_now": false,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "not_flagged"
+      },
+      {
+        "best": {
+          "a": 19,
+          "drug": "ocrelizumab",
+          "event": "Serum sickness",
+          "ic025": 0.52,
+          "slug": "ocrelizumab"
+        },
+        "fda_quarter": "2026q2",
+        "fda_term": "Serum sickness",
+        "first_signal_quarter": "2019q2",
+        "ingredients_missing": [],
+        "lead_quarters": 11,
+        "pairs": 3,
+        "products": "Briumvi; Kesimpta; Ocrevus",
+        "reports": 32,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 56,
+          "drug": "acoramidis",
+          "event": "Renal impairment",
+          "ic025": 3.852,
+          "slug": "acoramidis"
+        },
+        "fda_quarter": "2026q2",
+        "fda_term": "Renal impairment",
+        "first_signal_quarter": "2023q2",
+        "ingredients_missing": [],
+        "lead_quarters": 12,
+        "pairs": 2,
+        "products": "Attruby",
+        "reports": 94,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 31,
+          "drug": "dabrafenib",
+          "event": "Myocarditis",
+          "ic025": 1.029,
+          "slug": "dabrafenib"
+        },
+        "fda_quarter": "2026q2",
+        "fda_term": "Myocarditis",
+        "first_signal_quarter": "2018q3",
+        "ingredients_missing": [],
+        "lead_quarters": 31,
+        "pairs": 3,
+        "products": "Braftovi; Ojemda; Tafinlar; Zelboraf",
+        "reports": 55,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 2,
+          "drug": "lisocabtagene maraleucel",
+          "event": "Colitis",
+          "ic025": -2.226,
+          "slug": "lisocabtagene-maraleucel"
+        },
+        "fda_quarter": "2026q2",
+        "fda_term": "Immune effector cell-associated enterocolitis",
+        "first_signal_quarter": null,
+        "ingredients_missing": [],
+        "lead_quarters": null,
+        "pairs": 1,
+        "products": "BREYANZI",
+        "reports": 2,
+        "scope": "clinical",
+        "signal_now": false,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "not_flagged"
+      },
+      {
+        "best": {
+          "a": 261,
+          "drug": "fremanezumab",
+          "event": "Arthralgia",
+          "ic025": 0.185,
+          "slug": "fremanezumab"
+        },
+        "fda_quarter": "2026q2",
+        "fda_term": "Arthralgia",
+        "first_signal_quarter": "2015q3",
+        "ingredients_missing": [],
+        "lead_quarters": 26,
+        "pairs": 8,
+        "products": "CGRP inhibitors",
+        "reports": 2098,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 62,
+          "drug": "abemaciclib",
+          "event": "Colitis",
+          "ic025": 0.471,
+          "slug": "abemaciclib"
+        },
+        "fda_quarter": "2026q2",
+        "fda_term": "Colitis",
+        "first_signal_quarter": "2019q2",
+        "ingredients_missing": [],
+        "lead_quarters": 25,
+        "pairs": 3,
+        "products": "Ibrance; Kisqali; Verzenio",
+        "reports": 323,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 66,
+          "drug": "elexacaftor",
+          "event": "Abnormal behaviour",
+          "ic025": 0.887,
+          "slug": "elexacaftor"
+        },
+        "fda_quarter": "2026q2",
+        "fda_term": "Abnormal behavior",
+        "first_signal_quarter": "2021q1",
+        "ingredients_missing": [],
+        "lead_quarters": 21,
+        "pairs": 6,
+        "products": "CFTR-targeted drugs",
+        "reports": 277,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "fda_quarter": "2026q2",
+        "fda_term": "Pregnancy and neonatal topics",
+        "products": "CFTR-targeted drugs",
+        "scope": "excluded: no single event",
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse"
+      },
+      {
+        "fda_quarter": "2026q2",
+        "fda_term": "Toxidrome with intentional misuse",
+        "products": "Imidazoline products (nonprescription)",
+        "scope": "excluded: misuse of nonprescription products",
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse"
+      },
+      {
+        "fda_quarter": "2026q2",
+        "fda_term": "Toxidrome with incorrect route",
+        "products": "Imidazoline products (nonprescription)",
+        "scope": "excluded: misuse of nonprescription products",
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse"
+      },
+      {
+        "best": {
+          "a": 1,
+          "drug": "atidarsagene autotemcel",
+          "event": "Cerebral haemorrhage",
+          "ic025": -2.246,
+          "slug": "atidarsagene-autotemcel"
+        },
+        "fda_quarter": "2026q2",
+        "fda_term": "Cerebral hemorrhage following severe immune thrombocytopenia",
+        "first_signal_quarter": null,
+        "ingredients_missing": [],
+        "lead_quarters": null,
+        "pairs": 1,
+        "products": "LENMELDY",
+        "reports": 1,
+        "scope": "clinical",
+        "signal_now": false,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "not_flagged"
+      },
+      {
+        "best": {
+          "a": 72,
+          "drug": "linezolid",
+          "event": "Pancreatitis acute",
+          "ic025": 1.437,
+          "slug": "linezolid"
+        },
+        "fda_quarter": "2026q2",
+        "fda_term": "Pancreatitis",
+        "first_signal_quarter": "2006q2",
+        "ingredients_missing": [],
+        "lead_quarters": 51,
+        "pairs": 2,
+        "products": "Zyvox; linezolid injection",
+        "reports": 209,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "fda_quarter": "2026q2",
+        "fda_term": "Wrong drug administered",
+        "products": "Lutathera; Pluvicto",
+        "scope": "excluded: medication error",
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse"
+      },
+      {
+        "best": {
+          "a": 7,
+          "drug": "elinzanetant",
+          "event": "Seizure",
+          "ic025": 0.238,
+          "slug": "elinzanetant"
+        },
+        "fda_quarter": "2026q2",
+        "fda_term": "Seizures",
+        "first_signal_quarter": "2026q2",
+        "ingredients_missing": [],
+        "lead_quarters": 0,
+        "pairs": 1,
+        "products": "Lynkuet",
+        "reports": 7,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "same"
+      },
+      {
+        "best": {
+          "a": 24,
+          "drug": "cobimetinib",
+          "event": "Myocarditis",
+          "ic025": 2.63,
+          "slug": "cobimetinib"
+        },
+        "fda_quarter": "2026q2",
+        "fda_term": "Myocarditis",
+        "first_signal_quarter": "2018q3",
+        "ingredients_missing": [],
+        "lead_quarters": 31,
+        "pairs": 3,
+        "products": "Cotellic; Mekinist; Mektovi",
+        "reports": 63,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 2,
+          "drug": "phenelzine",
+          "event": "Hepatic failure",
+          "ic025": -2.476,
+          "slug": "phenelzine"
+        },
+        "fda_quarter": "2026q2",
+        "fda_term": "Drug-induced liver injury",
+        "first_signal_quarter": null,
+        "ingredients_missing": [],
+        "lead_quarters": null,
+        "pairs": 3,
+        "products": "Nardil",
+        "reports": 4,
+        "scope": "clinical",
+        "signal_now": false,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "not_flagged"
+      },
+      {
+        "best": {
+          "a": 6,
+          "drug": "lemborexant",
+          "event": "Anaphylactic reaction",
+          "ic025": -0.341,
+          "slug": "lemborexant"
+        },
+        "fda_quarter": "2026q2",
+        "fda_term": "Anaphylactic reaction",
+        "first_signal_quarter": null,
+        "ingredients_missing": [],
+        "lead_quarters": null,
+        "pairs": 4,
+        "products": "Belsomra; Dayvigo; Quviviq",
+        "reports": 18,
+        "scope": "clinical",
+        "signal_now": false,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "not_flagged"
+      },
+      {
+        "best": {
+          "a": 2,
+          "drug": "resmetirom",
+          "event": "Hypothyroidism",
+          "ic025": -3.109,
+          "slug": "resmetirom"
+        },
+        "fda_quarter": "2026q2",
+        "fda_term": "Hypothyroidism",
+        "first_signal_quarter": null,
+        "ingredients_missing": [],
+        "lead_quarters": null,
+        "pairs": 1,
+        "products": "Rezdiffra",
+        "reports": 2,
+        "scope": "clinical",
+        "signal_now": false,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "not_flagged"
+      },
+      {
+        "fda_quarter": "2026q2",
+        "fda_term": "Product packaging issue",
+        "products": "Sodium chloride 0.9% (a generic)",
+        "scope": "excluded: packaging",
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse"
+      },
+      {
+        "best": {
+          "a": 96,
+          "drug": "diazoxide",
+          "event": "Oedema",
+          "ic025": 4.432,
+          "slug": "diazoxide"
+        },
+        "fda_quarter": "2026q2",
+        "fda_term": "Fluid retention",
+        "first_signal_quarter": "2012q3",
+        "ingredients_missing": [],
+        "lead_quarters": 55,
+        "pairs": 3,
+        "products": "Vykat XR",
+        "reports": 341,
+        "scope": "clinical",
+        "signal_now": true,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "before"
+      },
+      {
+        "best": {
+          "a": 5,
+          "drug": "sotatercept",
+          "event": "Anaphylactic reaction",
+          "ic025": -2.836,
+          "slug": "sotatercept"
+        },
+        "fda_quarter": "2026q2",
+        "fda_term": "Anaphylactic reaction",
+        "first_signal_quarter": null,
+        "ingredients_missing": [],
+        "lead_quarters": null,
+        "pairs": 2,
+        "products": "Winrevair",
+        "reports": 6,
+        "scope": "clinical",
+        "signal_now": false,
+        "source_url": "https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/april-june-2026-new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse",
+        "status": "not_flagged"
+      }
+    ],
+    "summary": {
+      "by_quarter": {
+        "2025q3": {
+          "before": 4,
+          "items": 9,
+          "no_reports": 1,
+          "not_flagged": 4
+        },
+        "2025q4": {
+          "before": 6,
+          "items": 7,
+          "not_flagged": 1
+        },
+        "2026q1": {
+          "before": 15,
+          "items": 19,
+          "not_flagged": 3,
+          "same": 1
+        },
+        "2026q2": {
+          "before": 9,
+          "items": 18,
+          "not_flagged": 7,
+          "same": 2
+        }
+      },
+      "clinical": 53,
+      "counts": {
+        "after": 0,
+        "before": 34,
+        "no_reports": 1,
+        "not_flagged": 15,
+        "same": 3
+      },
+      "median_lead_quarters": 17,
+      "posted": 67
+    }
+  },
   "lead_time_broad": [
     {
       "drug": "Pantoprazole",

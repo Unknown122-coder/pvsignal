@@ -16,11 +16,13 @@
 | D10 | The site is built after validation | Design around real numbers | |
 | D11 | Project copy says "AEMS (formerly FAERS)"; "FAERS" stays out of the name | The FDA renamed the system on 2026-03-11 | |
 | D12 | Name is **pvsignal** (owner, 2026-12-13) | | |
-| D13 | Repository is **private for now**, to be made public later (owner, 2026-12-13) | Owner's choice | When the owner says so; M7 is the natural point |
+| D13 | Repository is **private for now**, to be made public later (owner, 2026-12-13) | Owner's choice | Done: public since 2026-12-15 (D16) |
 | D14 | FAERS era (2012 Q4 onward) through M4; legacy AERS (2004 to 2012 Q3) added in M5 (owner, 2026-12-13) | First statistics one milestone sooner | |
 | D15 | Site hosted on Vercel Hobby, free `vercel.app` subdomain (owner, 2026-12-13) | Same account and workflow as the portfolio | A custom domain is wanted |
+| D16 | Repository made **public** (owner, 2026-12-15); the quarterly build still runs locally with `pvsignal release`, and CI only watches the FDA and opens issues | A hosted runner has about 14 GB of disk and 16 GB of memory; raw, bronze, silver and gold together need more, and the RxNav cache and deploy tokens would have to live in CI | A larger runner is free, or the build is split so each stage fits |
+| D17 | The FDA's own potential-signal lists are matched to ingredients and Preferred Terms by hand, in `reference/fda_potential_signals.csv`, with non-clinical items kept and marked | The FDA's wording is a class of products or a group of terms; matching it by rule would hide judgement calls that a reader should be able to check | The FDA publishes the lists with coded terms |
 
-### What a private repository changes
+### What a private repository changed (until 2026-12-15)
 
 - **CI runners are smaller.** Private repositories get the standard 2-core
   runner with about 14 GB of disk and draw on the account's 2,000 free

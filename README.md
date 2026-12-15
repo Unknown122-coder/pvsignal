@@ -3,7 +3,80 @@
 Drug safety signal detection on the FDA's public adverse event data (AEMS,
 formerly FAERS), with a public signal explorer.
 
-Status: **blueprint**. No code yet.
+**Site:** https://pvsignal.vercel.app ·
+**Data:** https://huggingface.co/datasets/MLBrat/pvsignal (CC BY 4.0)
+
+A batch pipeline reads every quarterly extract the FDA has published since
+2004, removes duplicate and deleted reports, maps free-text drug names to
+RxNorm ingredients, and computes four disproportionality measures (PRR, ROR,
+the information component and the empirical Bayes geometric mean) with their
+intervals, for every drug-event pair and every quarter. It flags pairs that are
+newly signals and not on the medicine's label, scores itself against published
+reference sets, and writes static files that the site reads directly. There is
+no server.
+
+> A signal is a statistical association in spontaneous reports. It is not
+> proof that a medicine caused anything, and it says nothing about how often
+> anything happens. Nothing here is medical advice.
+
+## In numbers (data through 2026 Q3)
+
+| | |
+|---|---|
+| Case reports, after duplicates and deletions | 20,044,729 |
+| Drug ingredients · events · drug-event pairs | 4,814 · 25,090 · 3,921,570 |
+| Pairs meeting the signal rule (IC025 > 0, 3+ reports) | 774,628 |
+| Newly signals in the last year (the emerging feed) | 21,132 |
+| OMOP reference set, IC025 AUC | 0.824 (95% CI 0.778 to 0.867) |
+| Harpaz 2014 label changes, scored on data to end of 2012 | AUC 0.781; 32 of 62 flagged before the change, median 23 quarters |
+| FDA's own potential-signal lists, July 2025 to June 2026 | 34 of 53 clinical items were already signals here, median 17 quarters in a row |
+
+Published studies of these methods on FDA data report AUCs of about 0.7 to 0.8
+on the OMOP set. The FDA comparison is a look back, run after those lists
+appeared; from the next list on, each release records its result first. Details
+and caveats are on the [validation page](https://pvsignal.vercel.app/validation).
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[FDA quarterly extracts<br/>2004 to now] --> B[parse<br/>bronze Parquet]
+  B --> C[clean<br/>latest versions, deletions]
+  C --> D[map-drugs<br/>RxNorm ingredients]
+  D --> E[link<br/>probable duplicates]
+  E --> F[signals<br/>PRR, ROR, IC, EBGM<br/>6 analysis variants]
+  F --> G[history<br/>per-quarter replay,<br/>emerging rule]
+  G --> H[flags<br/>label, indication,<br/>artefacts]
+  H --> I[benchmark<br/>OMOP, Harpaz,<br/>FDA lists]
+  I --> J[publish<br/>JSON shards + Parquet]
+  J --> K[(Hugging Face<br/>dataset)]
+  J --> L[Astro site<br/>on Vercel]
+  K --> L
+```
+
+Python 3.12, DuckDB and Parquet throughout; the empirical Bayes model (MGPS) is
+written from scratch and checked against R's openEBGM. The site is Astro with
+Svelte islands; it recomputes each pair's statistics in the browser from the
+published counts, and every pair page shows its 2×2 table and the arithmetic.
+
+## Run it
+
+```
+cd pipeline
+uv sync
+uv run pvsignal --help
+uv run pvsignal release --dry-run   # the whole chain, as one command
+```
+
+`pvsignal release` checks the FDA for a new quarter, runs every stage in its own
+process, compares the new build with the live one (case growth, pair and signal
+counts, benchmark AUC, the openFDA reconciliation), and only then uploads the
+data, deploys the site and commits the release. A failed stage or gate stops it
+with the reason; `--from <stage>` resumes. A first build downloads about 5 GB
+and takes a few hours, most of it drug-name lookups that are cached afterwards.
+
+A weekly workflow watches the FDA for a new quarter of data and for a new
+potential-signals list, and opens an issue for each.
 
 ## Read in this order
 
@@ -19,12 +92,11 @@ Status: **blueprint**. No code yet.
 | [08 Risks and decisions](docs/08-risks-and-decisions.md) | Decision log, open questions, risks, what is verified |
 | [09 Source schema](docs/09-source-schema.md) | What the FDA files actually contain, measured |
 
-## In one paragraph
+## Sources and licences
 
-A Python and DuckDB batch pipeline downloads every quarterly extract since
-2004, deduplicates about 20 million case reports, maps free-text drug names to
-RxNorm ingredients, and computes four disproportionality measures with their
-intervals for every drug-event pair and every quarter. It flags pairs that
-newly crossed the threshold and are not on the drug's label, scores itself
-against published reference sets, and writes static Parquet and JSON that an
-Astro site reads directly. There is no server.
+FDA Adverse Event Monitoring System quarterly extracts (public domain). Drug
+names mapped with the NLM's RxNorm API. Label status from OnSIDES (CC BY 4.0;
+Tanaka et al. 2025). Reference sets: OMOP (Ryan et al. 2013, Apache 2.0) and
+Harpaz et al. 2014 (CC0). Event names are MedDRA Preferred Terms as the FDA
+publishes them; no MedDRA codes or hierarchy are redistributed. See
+[reference/NOTICE.md](reference/NOTICE.md).
