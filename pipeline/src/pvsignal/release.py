@@ -56,6 +56,7 @@ def stages(python: str = sys.executable) -> list[Stage]:
         Stage("history", (*cli, "history")),
         Stage("flags", (*cli, "flags")),
         Stage("classes", (*cli, "classes")),
+        Stage("unmask", (*cli, "unmask")),
         Stage("cube", (*cli, "cube")),
         Stage("benchmark", (*cli, "benchmark", "--variant", "all")),
         Stage("publish", (*cli, "publish")),

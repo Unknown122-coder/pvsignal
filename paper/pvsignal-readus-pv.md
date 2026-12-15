@@ -31,7 +31,7 @@ primary signal rule, fixed before validation, was IC025 > 0 with at least
 three reports. Performance was measured as the area under the ROC curve (AUC,
 bootstrap 95% CI) on the OMOP reference set and on a time-indexed reference
 set scored on data to the end of 2012, with lead time before 2013 label
-changes, five sensitivity analyses and a class comparator. No case-by-case
+changes, five sensitivity analyses, a class comparator and unmasking. No case-by-case
 analysis was performed.
 
 **Results.** 20,044,729 cases were analysed, giving 3,921,570 drug–event
@@ -110,7 +110,8 @@ its results described as hypotheses.
 3. Measure how early, before a label change, the primary rule flags new
    adverse reactions.
 4. Measure the effect of five design choices (drug roles, reporter type,
-   duplicate removal, stratification) and of a class comparator.
+   duplicate removal, stratification), of a class comparator and of
+   unmasking.
 5. Compare the screen with the FDA's own published lists of potential
    signals.
 
@@ -128,8 +129,9 @@ A disproportionality analysis of individual case safety reports: a
 case/non-case design applied to every drug–event pair in the database
 (database-wide screen). The primary analysis compares, for each pair, reports
 of the medicine with reports of all other medicines. Five sensitivity
-analyses repeat it with one design choice changed (§2.4.3), and a class
-comparator repeats it against the medicine's own ATC class. Performance is
+analyses repeat it with one design choice changed (§2.4.3); a class
+comparator repeats it against the medicine's own ATC class, and unmasking
+without the medicine that masks each pair most. Performance is
 assessed against two reference sets (discrimination), a time-indexed replay
 (lead time), the FDA's own potential-signal lists, and an independent count
 from openFDA. No case-by-case analysis or causality assessment was performed.
@@ -270,7 +272,8 @@ positive rate against negative controls.
 
 #### 2.4.3 Sensitivity analyses and control of confounding
 
-Each repeats the whole analysis with one choice changed:
+Each repeats the whole analysis with one choice changed (the last two change
+the background):
 
 1. Primary suspect only (role PS).
 2. All roles, including concomitant and interacting medicines.
@@ -287,6 +290,13 @@ Each repeats the whole analysis with one choice changed:
    are recomputed; EBGM is not, as its prior is fitted database-wide. The
    overlap floor was set after inspecting its distribution, and the result
    without it is also reported.
+7. Unmasking: each pair without the reports of the medicine that masks it
+   most, chosen by Maignen's report-level masking ratio (Maignen 2014), A's
+   PRR without the reports naming B but not A divided by its PRR with them.
+   Reports naming both stay with A. The masker is searched among the event's
+   three strongest candidates, ranked by the ratio without A (an exhaustive
+   search was run on the reference pairs to check this), and removed once.
+   IC, PRR and ROR are recomputed, not EBGM.
 
 Confounding by indication is further addressed by a per-pair flag (the event,
 or a related term, is a stated indication for the medicine in at least 1% of
@@ -453,6 +463,20 @@ anti-inflammatory drugs and upper gastrointestinal bleeding, triptans and
 myocardial infarction, ACE inhibitors and kidney injury, azole antifungals
 and liver injury.
 
+*Unmasking.* 1,826,362 pairs had a medicine whose removal raised their PRR
+(median masking ratio 1.10); 874,585 had a ratio above 1.1, 136,486 above 1.5
+and 19,748 above 3. Unmasked, 55,072 more pairs met the primary rule (7%) and
+none stopped meeting it; their median IC025 moved from −0.10 to +0.09. The
+share of non-signals revealed fell with the event's report count: 24% for
+events with under 100 reports, 9% for 100 to 999, 6% for 1,000 to 9,999 and 4%
+for 10,000 or more. On the same reference pairs the IC025 AUC was unchanged
+(OMOP 0.824 to 0.825, difference +0.001, 95% CI −0.001 to +0.003;
+time-indexed +0.004, −0.005 to +0.016); OMOP sensitivity rose from 0.70 to
+0.73 and specificity fell from 0.83 to 0.80. The positives gained were mostly
+myocardial infarction once rosiglitazone's reports were removed. On all 532
+reference pairs the exhaustive search chose the same masker as the candidate
+search.
+
 ### 3.6 Lead time
 
 Of the 62 time-indexed positives, 41 met the primary rule at some quarter, and
@@ -542,9 +566,8 @@ evidence behind each, meant for pharmacovigilance reviewers, not for clinical
 decisions about individual patients. Signals of interest need case-by-case
 review and, where warranted, pharmacoepidemiological studies with exposure
 data (for example, active-comparator new-user cohorts in claims or electronic
-health records). Planned extensions are an unmasking analysis (Wang 2010),
-drug–drug interaction signals, and replication in a second database (for
-example Canada Vigilance).
+health records). Planned extensions are drug–drug interaction signals and
+replication in a second database (for example Canada Vigilance).
 
 ### 4.4 Limitations
 
@@ -564,7 +587,8 @@ Specific limitations:
   suspect roles only, the co-reported flag, and the stratified analysis
   (92.3% of signals hold).
 - *Masking.* A heavily reported medicine raises the background for an event
-  and can hide others' signals; not yet addressed.
+  and can hide others' signals. Mitigation: the unmasking analysis, which
+  removes one masker per pair; several maskers together are not removed.
 - *Duplicates.* Rule-based detection misses duplicates that differ in key
   fields and can merge distinct reports; the sensitivity analysis shows the
   ranking is robust to it, not that every count is right.
@@ -661,6 +685,12 @@ version control.
   adverse drug reaction surveillance. Drug Saf 2008;31:1035–1048.
 - Khaleel MA, Khan AH, Ghadzi SMS, et al. A standardized dataset of a
   spontaneous adverse event reporting system. Healthcare 2022;10:420.
+- Maignen F, Hauben M, Hung E, et al. Assessing the extent and impact of the
+  masking effect of disproportionality analyses on two spontaneous reporting
+  systems databases. Pharmacoepidemiol Drug Saf 2014;23:195–207.
+- Maignen F, Hauben M, Dogné JM. A mathematical framework to quantify the
+  masking effect associated with the confidence intervals of measures of
+  disproportionality. Ther Adv Drug Saf 2017;8:231–244.
 - Norén GN, Hopstadius J, Bate A. Shrinkage observed-to-expected ratios for
   robust and transparent large-scale pattern discovery. Stat Methods Med Res
   2013;22:57–69.

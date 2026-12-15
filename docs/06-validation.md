@@ -273,6 +273,46 @@ class with no other members got an indication overlap of 1.0. It could not
 become a main class (no comparator reports), but the published overlap would
 have been wrong.
 
+## Unmasking (M8, 2026-12-16)
+
+`pvsignal unmask` (docs/03, sensitivity analysis 7) recomputes every pair
+without its strongest masker, and the benchmark scores IC025 with and without
+it on the same pairs, with the same paired bootstrap. Narrow event groups:
+
+| Set | Pairs (positive) | AUC all → unmasked | Difference (95% CI) | Sensitivity | Specificity |
+|---|---|---|---|---|---|
+| OMOP | 395 (165) | 0.824 → 0.825 | +0.001 (−0.001 to +0.003) | 70% → 73% | 83% → 80% |
+| Harpaz 2014, to 2012 | 137 (62) | 0.781 → 0.785 | +0.004 (−0.005 to +0.016) | 50% → 50% | 95% → 89% |
+
+Reading:
+
+- **Masking is common and mostly small.** 1,826,362 of 1,828,877 pairs have
+  some medicine whose removal raises their PRR; the median ratio is 1.10.
+  874,585 pairs (48%) are above 1.1, 136,486 above 1.5 and 19,748 above 3,
+  Maignen's moderate, higher and important bands.
+- **It reveals 55,072 signals (7% more), and removes none.** Their median
+  IC025 moves from −0.10 to +0.09: mostly pairs just below the threshold.
+  Maignen et al. (2017) found a similar gain on simulated tables (+6.6% for
+  the lower bound).
+- **Rare events gain most**, as Maignen et al. (2014) found on two real
+  databases:
+  24% of non-signals for events with under 100 reports become signals, 4%
+  for events with 10,000 or more.
+- **The ranking of known reactions does not change.** At the threshold it
+  buys a little sensitivity for a little specificity. The OMOP positives it
+  gains show its purpose: other medicines' myocardial infarction once
+  rosiglitazone's reports are removed (bromocriptine, eletriptan,
+  indomethacin, piroxicam), and orlistat's liver injury without paracetamol's.
+- **Maskers** are the medicines reported in very large numbers (adalimumab,
+  dupilumab, etanercept) and ranitidine, whose cancer reports after its 2020
+  withdrawal raise the background for every cancer term.
+- **The candidate search costs nothing measurable**: on all 532 reference
+  pairs a search over every medicine picks the same masker as the search over
+  each event's three strongest.
+
+Shown on pair pages where the ratio is at least 1.5 or the signal changes;
+every pair is in `unmask.parquet`.
+
 ## Guarding against fooling ourselves
 
 - The signal definition, the emerging rule and the thresholds are fixed in

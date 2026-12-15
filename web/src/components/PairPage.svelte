@@ -16,6 +16,7 @@
   let drug: DrugDoc | null = $state(null);
   let row: DrugPair | null = $state(null);
   let detail: PairDetail = $state({});
+  let detailReady = $state(false);
   let eventPerQuarter: number[] | null = $state(null);
   let error: string | null = $state(null);
   let wanted = $state("");
@@ -24,6 +25,7 @@
     const [, slug = "", ev = ""] = pathParts();
     const key = eventKey(ev);
     wanted = ev;
+    detailReady = false;
     (async () => {
       const d = await load<DrugDoc>(`drugs/${slug}.json.gz`);
       drug = d;
@@ -36,6 +38,7 @@
         load<EventBucket>(`events/${eventBucket(key)}.json.gz`),
       ]);
       detail = bucket[key] ?? {};
+      detailReady = true;
       eventPerQuarter = events.events[key]?.per_quarter ?? null;
     })().catch((e) => (error = e instanceof NotFound ? "notfound" : String(e)));
   });
@@ -48,6 +51,11 @@
     ? measures(row.a, drug.cases, row.n_event_class, cls.n) : null);
   const icClass = $derived(row && mc ? ic(row.a, mc.expected) : null);
   const classSignal = $derived(row && icClass ? row.a >= 3 && icClass.lo > 0 : false);
+  // Unmasking: the same a and n_drug, without the reports of the medicine that masks the pair.
+  const um = $derived(detail.unmask ?? null);
+  const mu = $derived(row && drug && um ? measures(row.a, drug.cases, um[3], um[4]) : null);
+  const icUnmasked = $derived(row && mu ? ic(row.a, mu.expected) : null);
+  const unmaskedSignal = $derived(row && icUnmasked ? row.a >= 3 && icUnmasked.lo > 0 : false);
 
   const points: Point[] = $derived.by(() => {
     if (!drug || !detail.history || !eventPerQuarter) return [];
@@ -202,6 +210,40 @@ ROR  = ad / bc = {ratio(m.ror.est)}</pre>
   {/if}
   <p class="small muted">ATC classes: WHO Collaborating Centre for Drug Statistics Methodology, through the
     NLM's RxClass.</p>
+
+  <h2 id="masking">Masking</h2>
+  {#if um && mu && icUnmasked}
+    {@const [mName, mSlug, mr, neU, nU] = um}
+    <p>A medicine reported very often with an event raises that event's background rate, which can hide
+      (mask) the event for other medicines. The medicine that masks this pair most is
+      {#if mSlug}<a href={drugUrl(mSlug)}>{mName}</a>{:else}{mName}{/if}: without the reports that name it but not
+      {drug.drug}, the PRR of {drug.drug} with {row.event} is
+      {#if mr == null}no longer bounded, because outside {drug.drug} the event is reported only with {mName}.{:else}{ratio(mr)} times
+      what it is with them (the masking ratio).{/if}</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Compared with</th><th scope="col" class="n">Reports</th><th scope="col" class="n">With {row.event}</th>
+          <th scope="col" class="n">Expected</th><th scope="col" class="n">IC (95% interval)</th><th scope="col">Signal</th></tr></thead>
+        <tbody>
+          <tr><td>All medicines</td><td class="n">{n(N)}</td><td class="n">{n(row.n_event)}</td><td class="n">{fixed(m.expected, 1)}</td>
+            <td class="n">{fixed(row.ic)} ({fixed(row.ic025)} to {fixed(row.ic975)})</td><td>{signal ? "Yes" : "No"}</td></tr>
+          <tr><td>All medicines without {mName}'s reports</td><td class="n">{n(nU)}</td><td class="n">{n(neU)}</td><td class="n">{fixed(mu.expected, 1)}</td>
+            <td class="n">{fixed(icUnmasked.est)} ({fixed(icUnmasked.lo)} to {fixed(icUnmasked.hi)})</td><td>{unmaskedSignal ? "Yes" : "No"}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>{#if unmaskedSignal && !signal}<strong>A signal once unmasked.</strong> Without {mName}'s reports, {row.event} is
+      reported more often with {drug.drug} than expected.
+      {:else if signal}A signal either way.
+      {:else}Not a signal even without {mName}'s reports.{/if}</p>
+    <p class="small muted">Reports naming both {drug.drug} and {mName} are kept. Unmasking is a sensitivity analysis:
+      on the <a href="/validation#unmasking">validation page</a> it leaves the ranking of known reactions unchanged.</p>
+  {:else if !detailReady}
+    <p class="muted">Loading…</p>
+  {:else}
+    <p class="muted">No strong masking: removing the reports of the medicine that masks this pair most changes its PRR by
+      less than 1.5 times and does not change whether it is a signal.</p>
+  {/if}
 
   {#if detail.variants}
     <h2>Does it hold up?</h2>

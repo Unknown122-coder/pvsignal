@@ -197,7 +197,12 @@ def score(a: Any, n_drug: Any, n_event: Any, n: Any) -> dict[str, F]:
 
 
 def paired_auc(
-    s1: Any, s2: Any, truth: Any, reps: int = benchmark.BOOTSTRAP, seed: int = benchmark.SEED
+    s1: Any,
+    s2: Any,
+    truth: Any,
+    reps: int = benchmark.BOOTSTRAP,
+    seed: int = benchmark.SEED,
+    label: str = "class",
 ) -> dict[str, Any]:
     """AUC of two scores on the same pairs, and a stratified paired bootstrap of the difference."""
     x1, x2 = np.asarray(s1, dtype=np.float64), np.asarray(s2, dtype=np.float64)
@@ -211,7 +216,7 @@ def paired_auc(
     lo, hi = np.quantile(diff, [0.025, 0.975])
     a1, a2 = benchmark.auc(x1, y), benchmark.auc(x2, y)
     return {
-        "database": round(a1, 4), "class": round(a2, 4), "difference": round(a2 - a1, 4),
+        "database": round(a1, 4), label: round(a2, 4), "difference": round(a2 - a1, 4),
         "difference_ci95": [round(float(lo), 4), round(float(hi), 4)],
     }  # fmt: skip
 

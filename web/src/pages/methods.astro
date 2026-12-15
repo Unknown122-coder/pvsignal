@@ -29,6 +29,7 @@ const recRatios = rec.rows.map((r) => r.ratio);
       <a href="#drugs">Drug names</a> · <a href="#table">The 2×2 table</a> · <a href="#measures">Measures</a> ·
       <a href="#mgps">EBGM model</a> · <a href="#time">History</a> · <a href="#flags">Flags</a> ·
       <a href="#class">Class comparator</a> ·
+      <a href="#unmasking">Unmasking</a> ·
       <a href="#checks">Checks</a> · <a href="#limits">Limitations</a> · <a href="#refs">References</a>
     </nav>
 
@@ -211,6 +212,21 @@ const recRatios = rec.rows.map((r) => r.ratio);
       diabetes mellitus"). On the reference sets the class comparator finds fewer known reactions than the
       comparison with all medicines, because many are shared by a whole class; the
       <a href="/validation#class">validation page</a> has the numbers.
+    </p>
+
+    <h2 id="unmasking">Unmasking</h2>
+    <p>
+      A second sensitivity analysis on every pair page. For a medicine A and an event, each candidate medicine B
+      gets the masking ratio of Maignen et al. (2014), at report level: A's PRR without the reports that name B but
+      not A, divided by its PRR with them. Reports naming both stay with A. The B with the highest ratio is the
+      pair's masker, and the 2×2 table is rebuilt without its reports: a and A's reports stay the same, while the
+      event's reports and N lose those of B. IC, PRR and ROR follow as before, and EBGM again does not.
+    </p>
+    <p>
+      B is searched among the three strongest maskers of the event, ranked by the same ratio without A, since a
+      search over every medicine for every pair is quadratic in the number of pairs; on the reference pairs a full
+      search chose the same maskers. One masker is removed, once: removing several in turn has no agreed stopping
+      rule. The <a href="/validation#unmasking">validation page</a> has how common masking is and what it changes.
     </p>
 
     <h2 id="checks">Checks against independent counts</h2>

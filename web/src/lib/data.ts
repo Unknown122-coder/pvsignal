@@ -125,6 +125,10 @@ export interface PairDetail {
   history?: [number, number][];
   variants?: Record<string, [number, number | null, boolean]>;
   detail?: Record<string, unknown>;
+  /** The medicine that masks this pair most: [name, slug, masking ratio (null = infinite),
+   *  n_event and N without its reports]. Only where the ratio is 1.5 or more, or removing
+   *  it changes whether the pair is a signal. */
+  unmask?: [string, string | null, number | null, number, number];
 }
 
 export interface FeedRow {

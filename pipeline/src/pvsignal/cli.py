@@ -268,6 +268,36 @@ def cube() -> None:
 
 
 @app.command()
+def unmask() -> None:
+    """Each published pair without the medicine that masks it most (primary variant)."""
+    from pvsignal import benchmark as bm
+    from pvsignal import unmask as um
+    from pvsignal.config import gold_dir, reference_dir, silver_dir
+
+    b = reference_dir() / "benchmarks"
+    refs = [
+        bm.RefSet("omop", b / "omop_pairs.csv", b / "omop_events.csv"),
+        bm.RefSet("harpaz2014", b / "harpaz2014_pairs.csv", b / "harpaz2014_events.csv"),
+    ]
+    m = um.build(silver_dir(), gold_dir() / "primary", refs,
+                 {"omop": None, "harpaz2014": "2012q4"}, temp_dir=data_dir() / "tmp")  # fmt: skip
+    s = m["summary"]
+    typer.echo(
+        f"masked: {s['pairs_masked']:,} of {s['pairs']:,} pairs (MR > 1.5: "
+        f"{s['mr_above_1.5']:,}; > 3: {s['mr_above_3.0']:,}); revealed signals: "
+        f"{s['signals_revealed']:,}"
+    )
+    for k, v in m["benchmark"].items():
+        d = v["ic025_auc"]
+        typer.echo(
+            f"{k:18} {v['pairs']:>4} pairs  AUC {d['database']:.3f} -> {d['unmasked']:.3f} "
+            f"({d['difference']:+.3f}, 95% CI {d['difference_ci95'][0]:+.3f} to "
+            f"{d['difference_ci95'][1]:+.3f})"
+        )
+    typer.echo(f"done in {m['seconds']}s")
+
+
+@app.command()
 def classes() -> None:
     """Each medicine against its own ATC class (primary variant; needs signals, flags)."""
     from pvsignal import benchmark as bm

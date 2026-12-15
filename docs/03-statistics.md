@@ -241,7 +241,7 @@ flagged in the window but not cumulatively is listed as "recent change".
 | Notoriety | Reports surge after publicity or an FDA alert | Per-quarter report chart on each pair page; single-quarter concentration flag |
 | Weber effect | Reporting peaks in a drug's first years | Years since first report shown on the drug page |
 | Confounding by indication | The disease, not the drug, causes the event | "Likely indication" flag; class comparator (below) |
-| Masking | A heavily reported drug hides others' signals for the same event | Documented; an unmasking sensitivity run is a stretch item |
+| Masking | A heavily reported drug hides others' signals for the same event | Unmasking sensitivity analysis (item 7 above), shown on pair pages where the masking ratio is at least 1.5 or the signal changes |
 | Duplicates | Inflate `a` | Two-stage deduplication, with a sensitivity run |
 | Demographic confounding | Age and sex differ by drug | Stratified expected counts (below) |
 
@@ -270,6 +270,21 @@ shows whether a signal survives each one.
    0.09 to 0.17), because it also removes class-wide reactions. Shown on pair
    pages as a sensitivity analysis; the signal rule is unchanged (docs/06,
    D18).
+7. **Unmasking** (M8, built 2026-12-16, `pvsignal unmask`, unmask.py): each
+   published pair without the reports of the medicine that masks it most.
+   For medicine A, event E and candidate B, Maignen's (2014) report-level
+   masking ratio is A's PRR without the reports naming B but not A over its
+   PRR with them: `MR = (1 + n21/n31) / (1 + n2/n3)`, with n21 the reports of
+   B and E without A, n2 those of B without A, n31 and n3 the same for
+   reports with neither. Reports naming both stay with A. The masker is the B
+   with the highest MR above 1, searched among the event's three strongest
+   maskers (ranked by the ratio without A; an exhaustive search agrees on all
+   532 reference pairs). a and n_drug are unchanged; n_event and N lose B's
+   reports. IC, PRR, ROR with intervals; no EBGM. One masker, removed once:
+   Maignen gives no rule for iterating. An MR is infinite when, outside A,
+   the event is reported only with B, and undefined (no masker) when B is in
+   every report without A. Result: 55,072 more signals (7%), mostly just
+   below the threshold; the benchmark AUC does not move (docs/06, D19).
 
 ## What is deliberately not done
 

@@ -41,6 +41,8 @@ configs:
     data_files: parquet/benchmark.parquet
   - config_name: classcomp
     data_files: parquet/classcomp.parquet
+  - config_name: unmask
+    data_files: parquet/unmask.parquet
 ---
 
 # pvsignal
@@ -73,6 +75,10 @@ no denominator, so nothing here estimates how often an event happens.
   naming a suspect medicine of the class. `indication_overlap` is the share of
   stated indications the medicine has in common with the rest of the class.
   Class names only; ATC codes are not redistributed.
+- `parquet/unmask.parquet`: unmasking. Each pair recomputed without the reports
+  of the medicine that masks it most (Maignen 2014's masking ratio, report
+  level): `masker`, `masking_ratio` (the pair's PRR without the masker's reports
+  over its PRR with them), and `n_event_unmasked`, `n_unmasked` without them.
 - `cube/`: case counts by age band, sex and year received, for the site's
   workbench (`cube/pairs/` holds one file per medicine).
 - `fda_potential_signals.csv`: the FDA's quarterly potential-signal lists,

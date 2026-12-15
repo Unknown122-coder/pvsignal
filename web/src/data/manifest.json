@@ -93,7 +93,7 @@
     19703842,
     20044729
   ],
-  "commit": "6e30d2b",
+  "commit": "6e4b3a7",
   "counts": {
     "cases": 20044729,
     "default_feed": 6899,
@@ -149,7 +149,8 @@
     "history": 18907441,
     "margins": 1994246,
     "series": 25471851,
-    "signals": 106143575
+    "signals": 106143575,
+    "unmask": 92772803
   },
   "prior": {
     "alpha1": 0.10034448362677005,
@@ -253,12 +254,12 @@
     "2026q2",
     "2026q3"
   ],
-  "seconds": 194,
+  "seconds": 201,
   "sizes_bytes": {
     "drugs": {
       "files": 4814,
-      "max": 262942,
-      "total": 59869786
+      "max": 262944,
+      "total": 59869795
     },
     "events": {
       "files": 512,
@@ -271,9 +272,9 @@
       "total": 2478057
     },
     "pairs": {
-      "files": 5280,
-      "max": 122818,
-      "total": 89188543
+      "files": 5361,
+      "max": 108488,
+      "total": 94625820
     },
     "search": {
       "files": 2,

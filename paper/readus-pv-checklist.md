@@ -23,7 +23,7 @@ database-wide screen, and the column says how.
 | 3 | Objectives with event(s), drug(s), reference group; any pre-specified hypothesis | §1.3 | Five objectives; background is all other medicines; no drug-specific hypothesis; primary rule fixed in advance |
 | **Methods** | | | |
 | 4a | Identify as disproportionality analysis of ICSRs | §2.1 | First sentence |
-| 4b | Whole design: primary and sensitivity analyses, other designs | §2.1 | Primary, five sensitivity analyses, class comparator, benchmarks, openFDA; no case-by-case analysis or literature review |
+| 4b | Whole design: primary and sensitivity analyses, other designs | §2.1 | Primary, five sensitivity analyses, class comparator, unmasking, benchmarks, openFDA; no case-by-case analysis or literature review |
 | 5a | Database, custodian, coverage, drugs, coding of drugs and events | §2.2 | AEMS/FAERS and AERS, FDA, 91 quarters 2004–2026, free text and active ingredient, MedDRA PTs |
 | 5b | Extraction dates; all pre-processing with justification | §2.2 | Downloaded 13–14 Dec 2026 with hashes; six steps (parsing, versions, deletions, duplicates, mapping, analysis set) |
 | 6a | Study population and restrictions | §2.3 | All analysed cases, no restriction |
@@ -32,19 +32,19 @@ database-wide screen, and the column says how.
 | 6d | Other data sources and how they relate to the ICSRs | §2.3 | RxNorm, OnSIDES, EMA IME/DME lists, RxClass/ATC, openFDA, reference sets, FDA lists; none changes counts |
 | 7a | Descriptive analysis, variables, tests and thresholds | §2.4.1 | Counts and percentages; no tests |
 | 7b | Disproportionality measures, signal thresholds, reason for choice | §2.4.2 | IC, EBGM, PRR, ROR with formulas, intervals and rules; primary rule and why |
-| 7c | Sensitivity analyses and control of confounding | §2.4.3 | Five analyses (restriction, stratification), class comparator, indication and reporting flags |
+| 7c | Sensitivity analyses and control of confounding | §2.4.3 | Five analyses (restriction, stratification), class comparator, unmasking, indication and reporting flags |
 | 7d | Case-by-case analysis methods | §2.1, §3.8 | Not performed; stated |
 | 7e | Statistical methods for other data sources | §2.4.4, §2.4.5 | Reference-set AUC with stratified bootstrap, paired bootstrap, lead-time replay, openFDA band, FDA-list matching; software versions |
 | **Results** | | | |
 | 8a | Number of ICSRs at each stage with reasons for exclusion | §3.1 | Flow table from 25.2 million versions to 20,044,729 cases |
 | 8b | Demographic and clinical characteristics, against a reference group if possible | §3.2 | Table; the whole database is the population, so per-pair comparisons are on the pair pages |
-| 9 | All results with confidence intervals, and sensitivity analyses | §3.3–§3.7 | Rule counts for 1.83 million pairs (each pair's intervals in the public dataset), AUCs with 95% CIs, sensitivity and class-comparator tables, lead time |
+| 9 | All results with confidence intervals, and sensitivity analyses | §3.3–§3.7 | Rule counts for 1.83 million pairs (each pair's intervals in the public dataset), AUCs with 95% CIs, sensitivity, class-comparator and unmasking results, lead time |
 | 10 | Case-by-case analysis and causality assessment | §3.8 | Not applicable: not performed; a hand quality review of the top 50 is described, and is not causality assessment |
 | **Discussion** | | | |
 | 11 | Key results against objectives and literature; expected reactions apart from emerging signals | §4.1 | Against Harpaz 2013 and Grundmark 2014; known and possibly new reactions told apart through the label flag and emerging definition, with its limits |
 | 12a | External validity | §4.2 | |
 | 12b | Relevance to clinical practice | §4.3 | A screen for reviewers, not for clinical decisions |
-| 12c | Further study designs | §4.3 | Case review, active-comparator cohorts, unmasking, interactions, a second database |
+| 12c | Further study designs | §4.3 | Case review, active-comparator cohorts, interactions, a second database |
 | 13 | Limitations: no causation or incidence; confounding, reporting bias and mitigation | §4.4 | Opening paragraph, then ten specific limitations with mitigations |
 | **Declarations** | | | |
 | 14a | Funding and funders' role | §5 | None |

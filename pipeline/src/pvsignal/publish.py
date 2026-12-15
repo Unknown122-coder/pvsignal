@@ -20,6 +20,9 @@ fixed number formats, gzip with mtime 0.
     cube/                   case counts by age band, sex and year, for the workbench (cube.py)
 Class comparator (classes.py): each drug file names the medicine's main ATC class and
 gives each row's n_event_class; class names only, never ATC codes, with attribution.
+Unmasking (unmask.py): a pair's detail names the medicine that masks it, with the counts
+without that medicine's reports, when the masking ratio is at least MASKING_SHOWN or
+unmasking changes whether the pair is a signal.
 
 Only aggregate counts are published, and only Preferred Term names (no MedDRA
 codes or hierarchy). IME/DME appear as yes/no flags, never as lists.
@@ -65,6 +68,7 @@ FLAG_BITS = {
 LABEL_KNOWN = 1024
 CLASS_MEASURES = ("expected", "ic", "ic025", "ic975", "prr", "prr_lower", "prr_upper",
                   "ror", "ror_lower", "ror_upper")  # fmt: skip
+MASKING_SHOWN = 1.5  # Maignen 2017's "higher" masking
 # Event bits.
 EV_IME, EV_DME, EV_NON_CLINICAL = 1, 2, 4
 
@@ -147,7 +151,16 @@ def write_parquet(con: duckdb.DuckDBPyConnection, p: Path, out: Path) -> dict[st
     d.mkdir(parents=True, exist_ok=True)
     opts = "(FORMAT parquet, COMPRESSION zstd, COMPRESSION_LEVEL 9)"
     measures = ", ".join(f"round({m}, 4)::FLOAT AS {m}" for m in PARQUET_MEASURES)
-    tables = ("signals", "flags", "history", "series", "margins", "benchmark", "classcomp")
+    tables = (
+        "signals",
+        "flags",
+        "history",
+        "series",
+        "margins",
+        "benchmark",
+        "classcomp",
+        "unmask",
+    )
     src = {n: (p / f"{n}.parquet").as_posix() for n in tables}
     queries = {
         "signals": f"""SELECT drug_rxcui, drug, event_key, event, a, n_drug, n_event, n,
@@ -169,6 +182,19 @@ def write_parquet(con: duckdb.DuckDBPyConnection, p: Path, out: Path) -> dict[st
                        FROM '{src['classcomp']}' c
                        JOIN '{src['signals']}' s USING (drug_rxcui, event_key)
                        WHERE c.main ORDER BY c.drug_rxcui, c.event_key""",
+        # Every published pair. An infinite masking ratio (outside the medicine, the event
+        # is reported only with the masker) stays infinite.
+        "unmask": f"""SELECT u.drug_rxcui, s.drug, u.event_key, s.event,
+                       u.masker_rxcui, nm.drug AS masker,
+                       round(u.masking_ratio, 4)::FLOAT AS masking_ratio,
+                       u.a, u.n_drug, u.n_event, u.n_event_unmasked, u.n_unmasked,
+                       {", ".join(f"round(u.{m}, 4)::FLOAT AS {m}" for m in CLASS_MEASURES)},
+                       u.signal, u.signal_database
+                       FROM '{src['unmask']}' u
+                       JOIN '{src['signals']}' s USING (drug_rxcui, event_key)
+                       LEFT JOIN (SELECT DISTINCT drug_rxcui, drug FROM '{src['signals']}') nm
+                         ON nm.drug_rxcui = u.masker_rxcui
+                       ORDER BY u.drug_rxcui, u.event_key""",
     }  # fmt: skip
     sizes: dict[str, int] = {}
     for name, sql in queries.items():
@@ -232,6 +258,36 @@ def class_validation(
             "published_pairs", "published_signals", "eligible_classes", "main",
             "by_flag")  # fmt: skip
     return {**{k: m[k] for k in keep}, "benchmark": bench, "examples": examples}
+
+
+def unmask_validation(
+    con: duckdb.DuckDBPyConnection, m: dict[str, Any], signals: str, repo: Path
+) -> dict[str, Any]:
+    """The unmasking results for the validation page, with medicine names for rxcuis."""
+    import csv
+
+    names: dict[str, str] = {
+        str(k): str(v)
+        for k, v in con.execute(f"SELECT DISTINCT drug_rxcui, drug FROM '{signals}'").fetchall()
+    }
+    for ref in ("omop", "harpaz2014"):
+        path = repo / "reference" / "benchmarks" / f"{ref}_pairs.csv"
+        if path.exists():
+            with path.open(encoding="utf-8", newline="") as fh:
+                names |= {x["drug_rxcui"]: x["drug"] for x in csv.DictReader(fh)}
+    bench: dict[str, Any] = {}
+    for key, v in m["benchmark"].items():
+        gained = [x.split("|") for x in v.get("positives_gained", [])]
+        bench[key] = {**{k: x for k, x in v.items() if k != "positives_gained"},
+                      "positives_gained": [
+                          {"drug": names.get(rx, rx), "event": ev, "masker": names.get(b, b)}
+                          for rx, ev, b in gained]}  # fmt: skip
+    top = [{**x, "drug": names.get(x["drug_rxcui"], x["drug_rxcui"])} for x in m["top_maskers"]]
+    return {
+        "unmask_version": m["unmask_version"], "candidates": m["candidates"],
+        "shown_from": MASKING_SHOWN, "summary": m["summary"],
+        "by_event_size": m["by_event_size"], "top_maskers": top, "benchmark": bench,
+    }  # fmt: skip
 
 
 def _rows(con: duckdb.DuckDBPyConnection, sql: str) -> list[dict[str, Any]]:
@@ -383,6 +439,22 @@ def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
         ).fetchall():
             n_event_class[(str(rx), str(ek))] = int(ne)
 
+    # --- unmasking: the masker, where it matters -----------------------------------
+    # [masker, masker slug, masking ratio (None = infinite), n_event and N without it]
+    unmasked: dict[tuple[str, str], list[Any]] = {}
+    ump = p / "unmask.parquet"
+    if ump.exists():
+        for rx, ek, b, bname, mr, ne, nn in con.execute(f"""
+            SELECT u.drug_rxcui, u.event_key, u.masker_rxcui, nm.drug, u.masking_ratio,
+                   u.n_event_unmasked, u.n_unmasked
+            FROM '{ump.as_posix()}' u
+            JOIN (SELECT DISTINCT drug_rxcui, drug FROM '{f['signals']}') nm
+              ON nm.drug_rxcui = u.masker_rxcui
+            WHERE u.a >= {MIN_CASES}
+              AND (u.masking_ratio >= {MASKING_SHOWN} OR u.signal <> u.signal_database)
+        """).fetchall():  # fmt: skip
+            unmasked[(str(rx), str(ek))] = [bname, slugs.get(str(b)), r(mr, 3), int(ne), int(nn)]
+
     # --- history change points (ever-signal pairs) -----------------------------
     series: dict[tuple[str, str], list[int]] = {
         (str(rx), str(ek)): [int(x) for x in a]
@@ -416,6 +488,8 @@ def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
                 item["history"] = change_points(series[key])
             if key in variant:
                 item["variants"] = variant[key]
+            if key in unmasked:
+                item["unmask"] = unmasked[key]
             if x["flagged"]:
                 item["detail"] = {
                     k: (r(x[k], 4) if isinstance(x[k], float) else x[k])
@@ -565,6 +639,9 @@ def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
         validation["class_comparator"] = class_validation(
             con, read_json(cm), ccp, f["signals"], repo, slugs
         )
+    um = p / "_unmask_manifest.json"
+    if um.exists():
+        validation["unmasking"] = unmask_validation(con, read_json(um), f["signals"], repo)
     write_json(out / "validation.json", validation)
 
     repo_ref = repo / "reference"

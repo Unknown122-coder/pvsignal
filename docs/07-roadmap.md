@@ -192,7 +192,9 @@ In rough order of value:
    (`paper/pvsignal-readus-pv.md`, with the completed checklist in
    `paper/readus-pv-checklist.md`); every number traced to a manifest,
    validation.json or a query on the gold tables. Not submitted anywhere.
-4. Unmasking sensitivity analysis.
+4. Unmasking sensitivity analysis. Built 2026-12-16 (docs/03 item 7, docs/06
+   Unmasking): 7% more signals, mostly near the threshold; benchmark AUC
+   unchanged.
 5. Drug-drug interaction signals (Omega shrinkage).
 6. A second database (for example Canada Vigilance) to show which signals
    replicate.

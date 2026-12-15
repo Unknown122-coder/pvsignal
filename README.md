@@ -32,6 +32,7 @@ no server.
 | Harpaz 2014 label changes, scored on data to end of 2012 | AUC 0.781; 32 of 62 flagged before the change, median 23 quarters |
 | FDA's own potential-signal lists, July 2025 to June 2026 | 34 of 53 clinical items were already signals here, median 17 quarters in a row |
 | Class comparator (each medicine against its own ATC class) | 1,118 medicines; OMOP AUC 0.86 → 0.73 on the same pairs: it removes class-wide reactions, so it is a sensitivity analysis |
+| Unmasking (each pair without the medicine that masks it most) | 55,072 more signals (7%), mostly just below the threshold; OMOP AUC unchanged (+0.001) |
 
 Published studies of these methods on FDA data report AUCs of about 0.7 to 0.8
 on the OMOP set. The FDA comparison is a look back, run after those lists

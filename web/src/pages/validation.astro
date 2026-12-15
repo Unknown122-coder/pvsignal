@@ -93,6 +93,21 @@ const exNone = ex.filter((x) => !x.main);
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const word = (k: number) => WORDS[k] ?? String(k);
 const fold = (drop: number) => (2 ** drop).toFixed(1);
+type UnmaskBench = { pairs: number; positive: number; negative: number;
+  ic025_auc: { database: number; unmasked: number; difference: number; difference_ci95: [number, number] };
+  signal: Record<"database" | "unmasked", { sensitivity: number; specificity: number }>;
+  search: { pairs_masked_exhaustive: number; same_masker: number };
+  positives_gained: { drug: string; event: string; masker: string }[] };
+const um = (validation as any).unmasking as undefined | {
+  candidates: number; shown_from: number;
+  summary: { pairs: number; pairs_masked: number; "mr_above_1.1": number; "mr_above_1.5": number;
+    "mr_above_3.0": number; signals_database: number; signals_revealed: number; signals_lost: number };
+  by_event_size: { reports_with_event: string; pairs: number; non_signals: number; revealed: number }[];
+  top_maskers: { drug: string; events: number; pairs: number; revealed: number }[];
+  benchmark: Record<string, UnmaskBench> };
+const a3 = (x: number) => x.toFixed(3);
+const d3 = (x: number) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(3);
+const umSearched = um ? Object.entries(um.benchmark).filter(([k]) => k.endsWith("/narrow")).map(([, b]) => b) : [];
 const ltRows = (validation.lead_time_narrow as any[]).slice().sort((a, b) => (b.ic025_lead ?? -999) - (a.ic025_lead ?? -999));
 ---
 
@@ -381,6 +396,78 @@ const ltRows = (validation.lead_time_narrow as any[]).slice().sort((a, b) => (b.
           ATC classes: WHO Collaborating Centre for Drug Statistics Methodology, through the NLM's RxClass; used
           non-commercially, with class names only. The per-pair results are in{" "}
           <a href="/data">classcomp.parquet</a>.
+        </p>
+      </>
+    )}
+
+    {um && (
+      <>
+        <h2 id="unmasking">Unmasking</h2>
+        <p>
+          A medicine reported very often with an event raises that event's background rate, and other medicines'
+          reports of the event then look less unusual than they are: masking. Each published pair was recomputed
+          without the reports of the medicine that masks it most, chosen by the masking ratio of Maignen et al.
+          (2014): the pair's PRR without that medicine's reports divided by its PRR with them. Reports naming both
+          medicines are kept.
+        </p>
+        <p>
+          Some masking is nearly universal and mostly small: {thou(um.summary["mr_above_1.1"])} of{" "}
+          {thou(um.summary.pairs)} pairs ({p0(um.summary["mr_above_1.1"] / um.summary.pairs)}) have a masking ratio
+          above 1.1, {thou(um.summary["mr_above_1.5"])} above 1.5 and {thou(um.summary["mr_above_3.0"])} above 3.
+          Unmasked, {thou(um.summary.signals_revealed)} pairs become signals, {p0(um.summary.signals_revealed / um.summary.signals_database)}{" "}
+          more than the {thou(um.summary.signals_database)} found against all medicines. Most of them were just below
+          the threshold.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Reference set</th><th scope="col" class="n">Pairs (known)</th>
+              <th scope="col" class="n">AUC, all → unmasked</th><th scope="col" class="n">Difference (95% CI)</th>
+              <th scope="col" class="n">Sensitivity</th><th scope="col" class="n">Specificity</th></tr></thead>
+            <tbody>
+              {CLASS_SETS.filter(([k]) => um.benchmark[k]).map(([k, label]) => {
+                const b = um.benchmark[k]!;
+                return (
+                  <tr><td>{label}</td><td class="n">{b.pairs} ({b.positive})</td>
+                    <td class="n">{a3(b.ic025_auc.database)} → {a3(b.ic025_auc.unmasked)}</td>
+                    <td class="n">{d3(b.ic025_auc.difference)} ({d3(b.ic025_auc.difference_ci95[0])} to {d3(b.ic025_auc.difference_ci95[1])})</td>
+                    <td class="n">{p0(b.signal.database.sensitivity)} → {p0(b.signal.unmasked.sensitivity)}</td>
+                    <td class="n">{p0(b.signal.database.specificity)} → {p0(b.signal.unmasked.specificity)}</td></tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>Unmasking leaves the ranking of known reactions where it was.</strong> It trades a little
+          specificity for a little sensitivity at the signal threshold. Two OMOP outcomes show what it is for: removing
+          rosiglitazone's reports reveals other medicines' heart attack reports, and removing paracetamol's
+          (acetaminophen) reveals their liver injury.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Events with</th><th scope="col" class="n">Pairs</th><th scope="col" class="n">Not signals</th>
+              <th scope="col" class="n">Signals once unmasked</th></tr></thead>
+            <tbody>
+              {um.by_event_size.map((x) => (
+                <tr><td>{x.reports_with_event} reports</td><td class="n">{thou(x.pairs)}</td><td class="n">{thou(x.non_signals)}</td>
+                  <td class="n">{thou(x.revealed)} ({p0(x.revealed / x.non_signals)})</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          As Maignen et al. found, rare events are the most affected. The medicines that mask most are those reported
+          in very large numbers ({um.top_maskers.filter((x) => x.drug !== "ranitidine").slice(0, 3).map((x) => x.drug).join(", ")}), and ranitidine, whose
+          cancer reports after its 2020 withdrawal raise the background for every cancer.
+        </p>
+        <p class="small muted">
+          The search for each pair's masker covers the {word(um.candidates)} strongest maskers of its event (ranked by
+          the same ratio without the medicine itself), because a search over every medicine for every pair grows
+          with the square of the number of pairs. On the reference pairs a search over every medicine chose the same
+          masker for {thou(umSearched.reduce((t, b) => t + b.search.same_masker, 0))} of{" "}
+          {thou(umSearched.reduce((t, b) => t + b.search.pairs_masked_exhaustive, 0))}. One masker per pair, removed
+          once. Pair pages show the masker when its ratio is {um.shown_from} or more or when unmasking changes the
+          signal; every pair is in <a href="/data">unmask.parquet</a>.
         </p>
       </>
     )}

@@ -24964,6 +24964,394 @@
       "signal_ror": 1.0
     }
   ],
+  "unmasking": {
+    "benchmark": {
+      "harpaz2014/broad": {
+        "as_of": "2012q4",
+        "ic025_auc": {
+          "database": 0.7963,
+          "difference": 0.0015,
+          "difference_ci95": [
+            -0.0118,
+            0.0144
+          ],
+          "unmasked": 0.7978
+        },
+        "negative": 75,
+        "pairs": 137,
+        "positive": 62,
+        "positives_gained": [
+          {
+            "drug": "Sunitinib",
+            "event": "Biliary tract disorders",
+            "masker": "ethinyl estradiol"
+          },
+          {
+            "drug": "Zaleplon",
+            "event": "Nightmares",
+            "masker": "varenicline"
+          }
+        ],
+        "search": {
+          "median_ratio_of_mr": 1.0,
+          "pairs_masked_exhaustive": 137,
+          "same_masker": 137
+        },
+        "signal": {
+          "database": {
+            "sensitivity": 0.4839,
+            "specificity": 0.92
+          },
+          "unmasked": {
+            "sensitivity": 0.5161,
+            "specificity": 0.88
+          }
+        }
+      },
+      "harpaz2014/narrow": {
+        "as_of": "2012q4",
+        "ic025_auc": {
+          "database": 0.7813,
+          "difference": 0.0041,
+          "difference_ci95": [
+            -0.0052,
+            0.0159
+          ],
+          "unmasked": 0.7854
+        },
+        "negative": 75,
+        "pairs": 137,
+        "positive": 62,
+        "positives_gained": [],
+        "search": {
+          "median_ratio_of_mr": 1.0,
+          "pairs_masked_exhaustive": 137,
+          "same_masker": 137
+        },
+        "signal": {
+          "database": {
+            "sensitivity": 0.5,
+            "specificity": 0.9467
+          },
+          "unmasked": {
+            "sensitivity": 0.5,
+            "specificity": 0.8933
+          }
+        }
+      },
+      "omop/broad": {
+        "as_of": "latest",
+        "ic025_auc": {
+          "database": 0.8243,
+          "difference": 0.0007,
+          "difference_ci95": [
+            -0.0016,
+            0.0031
+          ],
+          "unmasked": 0.825
+        },
+        "negative": 230,
+        "pairs": 395,
+        "positive": 165,
+        "positives_gained": [
+          {
+            "drug": "Epoetin Alfa",
+            "event": "Acute myocardial infarction",
+            "masker": "rosiglitazone"
+          },
+          {
+            "drug": "Acetazolamide",
+            "event": "Acute liver injury",
+            "masker": "acetaminophen"
+          },
+          {
+            "drug": "Bromocriptine",
+            "event": "Acute myocardial infarction",
+            "masker": "rosiglitazone"
+          },
+          {
+            "drug": "almotriptan",
+            "event": "Acute myocardial infarction",
+            "masker": "rosiglitazone"
+          },
+          {
+            "drug": "darbepoetin alfa",
+            "event": "Acute myocardial infarction",
+            "masker": "rosiglitazone"
+          },
+          {
+            "drug": "Estrogens, Conjugated (USP)",
+            "event": "Acute myocardial infarction",
+            "masker": "rosiglitazone"
+          },
+          {
+            "drug": "Indomethacin",
+            "event": "Acute myocardial infarction",
+            "masker": "rosiglitazone"
+          },
+          {
+            "drug": "Piroxicam",
+            "event": "Acute myocardial infarction",
+            "masker": "rosiglitazone"
+          }
+        ],
+        "search": {
+          "median_ratio_of_mr": 1.0,
+          "pairs_masked_exhaustive": 395,
+          "same_masker": 395
+        },
+        "signal": {
+          "database": {
+            "sensitivity": 0.7212,
+            "specificity": 0.8261
+          },
+          "unmasked": {
+            "sensitivity": 0.7697,
+            "specificity": 0.813
+          }
+        }
+      },
+      "omop/narrow": {
+        "as_of": "latest",
+        "ic025_auc": {
+          "database": 0.824,
+          "difference": 0.0011,
+          "difference_ci95": [
+            -0.0006,
+            0.0029
+          ],
+          "unmasked": 0.825
+        },
+        "negative": 230,
+        "pairs": 395,
+        "positive": 165,
+        "positives_gained": [
+          {
+            "drug": "Bromocriptine",
+            "event": "Acute myocardial infarction",
+            "masker": "rosiglitazone"
+          },
+          {
+            "drug": "eletriptan",
+            "event": "Acute myocardial infarction",
+            "masker": "rosiglitazone"
+          },
+          {
+            "drug": "orlistat",
+            "event": "Acute liver injury",
+            "masker": "acetaminophen"
+          },
+          {
+            "drug": "Indomethacin",
+            "event": "Acute myocardial infarction",
+            "masker": "rosiglitazone"
+          },
+          {
+            "drug": "Piroxicam",
+            "event": "Acute myocardial infarction",
+            "masker": "rosiglitazone"
+          }
+        ],
+        "search": {
+          "median_ratio_of_mr": 1.0,
+          "pairs_masked_exhaustive": 395,
+          "same_masker": 395
+        },
+        "signal": {
+          "database": {
+            "sensitivity": 0.703,
+            "specificity": 0.8261
+          },
+          "unmasked": {
+            "sensitivity": 0.7333,
+            "specificity": 0.8
+          }
+        }
+      }
+    },
+    "by_event_size": [
+      {
+        "non_signals": 4622,
+        "pairs": 53260,
+        "reports_with_event": "under 100",
+        "revealed": 1096
+      },
+      {
+        "non_signals": 119904,
+        "pairs": 309153,
+        "reports_with_event": "100 to 999",
+        "revealed": 10849
+      },
+      {
+        "non_signals": 401798,
+        "pairs": 673949,
+        "reports_with_event": "1,000 to 9,999",
+        "revealed": 22706
+      },
+      {
+        "non_signals": 527925,
+        "pairs": 792515,
+        "reports_with_event": "10,000 and over",
+        "revealed": 20421
+      }
+    ],
+    "candidates": 3,
+    "shown_from": 1.5,
+    "summary": {
+      "median_mr": 1.0954,
+      "mr_above_1.1": 874585,
+      "mr_above_1.5": 136486,
+      "mr_above_3.0": 19748,
+      "pairs": 1828877,
+      "pairs_masked": 1826362,
+      "signals_database": 774628,
+      "signals_lost": 0,
+      "signals_revealed": 55072
+    },
+    "top_maskers": [
+      {
+        "drug": "adalimumab",
+        "drug_rxcui": "327361",
+        "events": 1970,
+        "pairs": 150498,
+        "revealed": 4083
+      },
+      {
+        "drug": "dupilumab",
+        "drug_rxcui": "1876376",
+        "events": 302,
+        "pairs": 52595,
+        "revealed": 2078
+      },
+      {
+        "drug": "ranitidine",
+        "drug_rxcui": "9143",
+        "events": 227,
+        "pairs": 16783,
+        "revealed": 1818
+      },
+      {
+        "drug": "etanercept",
+        "drug_rxcui": "214555",
+        "events": 498,
+        "pairs": 54631,
+        "revealed": 1413
+      },
+      {
+        "drug": "Methotrexate",
+        "drug_rxcui": "6851",
+        "events": 634,
+        "pairs": 45757,
+        "revealed": 1184
+      },
+      {
+        "drug": "acetaminophen",
+        "drug_rxcui": "161",
+        "events": 231,
+        "pairs": 34025,
+        "revealed": 1144
+      },
+      {
+        "drug": "tacrolimus",
+        "drug_rxcui": "42316",
+        "events": 747,
+        "pairs": 31042,
+        "revealed": 1142
+      },
+      {
+        "drug": "infliximab",
+        "drug_rxcui": "191831",
+        "events": 666,
+        "pairs": 39820,
+        "revealed": 1137
+      },
+      {
+        "drug": "Clozapine",
+        "drug_rxcui": "2626",
+        "events": 246,
+        "pairs": 32073,
+        "revealed": 1133
+      },
+      {
+        "drug": "levonorgestrel",
+        "drug_rxcui": "6373",
+        "events": 349,
+        "pairs": 18216,
+        "revealed": 1073
+      },
+      {
+        "drug": "adapalene",
+        "drug_rxcui": "60223",
+        "events": 51,
+        "pairs": 21683,
+        "revealed": 1048
+      },
+      {
+        "drug": "alendronate",
+        "drug_rxcui": "46041",
+        "events": 575,
+        "pairs": 27943,
+        "revealed": 1014
+      },
+      {
+        "drug": "oxycodone",
+        "drug_rxcui": "7804",
+        "events": 168,
+        "pairs": 23727,
+        "revealed": 896
+      },
+      {
+        "drug": "ethinyl estradiol",
+        "drug_rxcui": "4124",
+        "events": 190,
+        "pairs": 17503,
+        "revealed": 849
+      },
+      {
+        "drug": "rituximab",
+        "drug_rxcui": "121191",
+        "events": 483,
+        "pairs": 21931,
+        "revealed": 748
+      },
+      {
+        "drug": "rivaroxaban",
+        "drug_rxcui": "1114195",
+        "events": 240,
+        "pairs": 23486,
+        "revealed": 713
+      },
+      {
+        "drug": "Tenofovir Disoproxil",
+        "drug_rxcui": "300195",
+        "events": 117,
+        "pairs": 14320,
+        "revealed": 712
+      },
+      {
+        "drug": "rosiglitazone",
+        "drug_rxcui": "84108",
+        "events": 69,
+        "pairs": 16500,
+        "revealed": 682
+      },
+      {
+        "drug": "rofecoxib",
+        "drug_rxcui": "232158",
+        "events": 276,
+        "pairs": 25027,
+        "revealed": 613
+      },
+      {
+        "drug": "treprostinil",
+        "drug_rxcui": "343048",
+        "events": 196,
+        "pairs": 24271,
+        "revealed": 596
+      }
+    ],
+    "unmask_version": "1"
+  },
   "variants": {
     "all_roles": {
       "benchmark_version": "2",
