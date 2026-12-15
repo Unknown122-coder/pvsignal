@@ -172,8 +172,11 @@ Status (2026-12-15):
   items were signals here in the quarter before the FDA identified them. Shown
   on the validation page and published with the dataset.
 - README rewritten with the headline numbers and a pipeline diagram.
-- Still to do: a dataset DOI (Zenodo or Hugging Face, both need the owner in
-  a browser) and the case study on the portfolio site.
+- Dataset DOI 10.57967/hf/12466 (Hugging Face, minted by the owner
+  2026-12-15); `CITATION.cff` and the data page cite it. Code licensed MIT.
+- Case study live at https://akmal-khan.vercel.app/work/pvsignal.
+- M7 complete except the first unattended quarterly release, which waits for
+  the FDA's 2026 Q4 data.
 
 ## M8. Stretch
 

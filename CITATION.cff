@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use these signals or this code, please cite the dataset."
+title: "pvsignal: drug safety signals from FDA adverse event reports"
+type: dataset
+authors:
+  - family-names: Khan
+    given-names: Akmal
+doi: 10.57967/hf/12466
+url: "https://pvsignal.vercel.app"
+repository: "https://huggingface.co/datasets/MLBrat/pvsignal"
+repository-code: "https://github.com/Unknown122-coder/pvsignal"
+license: CC-BY-4.0
+keywords:
+  - pharmacovigilance
+  - drug safety
+  - FAERS
+  - disproportionality analysis

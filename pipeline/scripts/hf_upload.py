@@ -65,6 +65,8 @@ no denominator, so nothing here estimates how often an event happens.
 - `parquet/flags.parquet`, `history.parquet`, `series.parquet`,
   `margins.parquet`, `benchmark.parquet`: artefact flags, signal history,
   cumulative counts by quarter, margins, reference-set scores.
+- `fda_potential_signals.csv`: the FDA's quarterly potential-signal lists,
+  matched by hand to ingredients and Preferred Terms (scored in `validation.json`).
 - `manifest.json`, `*.json.gz`, `drugs/`, `pairs/`, `events/`: the site's
   gzip JSON shards.
 
@@ -74,6 +76,11 @@ thresholds and the fitted EBGM prior are in `methods.json`; benchmark results
 
 No MedDRA codes or hierarchy are included, and the EMA Important and
 Designated Medical Event lists appear only as yes/no flags.
+
+## Citation
+
+Khan A. pvsignal: drug safety signals from FDA adverse event reports (2026).
+Hugging Face. doi:10.57967/hf/12466. Code (MIT): https://github.com/Unknown122-coder/pvsignal
 
 ## Sources
 

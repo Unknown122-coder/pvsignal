@@ -4,7 +4,8 @@ Drug safety signal detection on the FDA's public adverse event data (AEMS,
 formerly FAERS), with a public signal explorer.
 
 **Site:** https://pvsignal.vercel.app ·
-**Data:** https://huggingface.co/datasets/MLBrat/pvsignal (CC BY 4.0)
+**Data:** https://huggingface.co/datasets/MLBrat/pvsignal (CC BY 4.0) ·
+**DOI:** [10.57967/hf/12466](https://doi.org/10.57967/hf/12466)
 
 A batch pipeline reads every quarterly extract the FDA has published since
 2004, removes duplicate and deleted reports, maps free-text drug names to
@@ -93,6 +94,10 @@ potential-signals list, and opens an issue for each.
 | [09 Source schema](docs/09-source-schema.md) | What the FDA files actually contain, measured |
 
 ## Sources and licences
+
+Code: MIT ([LICENSE](LICENSE)). Published results: CC BY 4.0; cite the dataset as
+Khan A. *pvsignal* (2026), Hugging Face, doi:10.57967/hf/12466
+([CITATION.cff](CITATION.cff)).
 
 FDA Adverse Event Monitoring System quarterly extracts (public domain). Drug
 names mapped with the NLM's RxNorm API. Label status from OnSIDES (CC BY 4.0;
