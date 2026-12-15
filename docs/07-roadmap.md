@@ -188,7 +188,10 @@ In rough order of value:
    docs/06 Class comparator): a sensitivity analysis, worse on the benchmarks
    because it removes class effects.
 3. Short write-up of the validation results in the form of a methods paper or
-   preprint, following READUS-PV.
+   preprint, following READUS-PV. Written 2026-12-16
+   (`paper/pvsignal-readus-pv.md`, with the completed checklist in
+   `paper/readus-pv-checklist.md`); every number traced to a manifest,
+   validation.json or a query on the gold tables. Not submitted anywhere.
 4. Unmasking sensitivity analysis.
 5. Drug-drug interaction signals (Omega shrinkage).
 6. A second database (for example Canada Vigilance) to show which signals

@@ -98,6 +98,7 @@ potential-signals list, and opens an issue for each.
 | [07 Roadmap](docs/07-roadmap.md) | Milestones M0 to M8 with exit criteria |
 | [08 Risks and decisions](docs/08-risks-and-decisions.md) | Decision log, open questions, risks, what is verified |
 | [09 Source schema](docs/09-source-schema.md) | What the FDA files actually contain, measured |
+| [Paper](paper/pvsignal-readus-pv.md) | The whole study written up as a methods paper, following the READUS-PV reporting guideline ([checklist](paper/readus-pv-checklist.md)) |
 
 ## Sources and licences
 
