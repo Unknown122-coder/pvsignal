@@ -42,6 +42,12 @@
 
   const m = $derived(row && drug ? measures(row.a, drug.cases, row.n_event, N) : null);
   const icHere = $derived(row && m ? ic(row.a, m.expected) : null);
+  // Class comparator: the same a and n_drug, against the reports of the main ATC class only.
+  const cls = $derived(drug?.class ?? null);
+  const mc = $derived(row && drug && cls?.used && row.n_event_class != null
+    ? measures(row.a, drug.cases, row.n_event_class, cls.n) : null);
+  const icClass = $derived(row && mc ? ic(row.a, mc.expected) : null);
+  const classSignal = $derived(row && icClass ? row.a >= 3 && icClass.lo > 0 : false);
 
   const points: Point[] = $derived.by(() => {
     if (!drug || !detail.history || !eventPerQuarter) return [];
@@ -157,6 +163,45 @@ ROR  = ad / bc = {ratio(m.ror.est)}</pre>
   {:else}
     <p class="muted">Loading the history…</p>
   {/if}
+
+  <h2 id="class">Against its own class</h2>
+  {#if mc && icClass && cls && row.n_event_class != null}
+    <p>Here {drug.drug} is compared with the other medicines of its ATC class, <strong>{cls.name}</strong>
+      ({cls.members} medicines in the data), instead of with every medicine. They are mostly given for the same
+      conditions ({pct(cls.overlap)} of stated reasons in common), so an event that goes with the condition, or
+      with the whole class, is reported with them too.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Compared with</th><th scope="col" class="n">Reports</th><th scope="col" class="n">With {row.event}</th>
+          <th scope="col" class="n">Expected</th><th scope="col" class="n">IC (95% interval)</th><th scope="col">Signal</th></tr></thead>
+        <tbody>
+          <tr><td>All medicines</td><td class="n">{n(N)}</td><td class="n">{n(row.n_event)}</td><td class="n">{fixed(m.expected, 1)}</td>
+            <td class="n">{fixed(row.ic)} ({fixed(row.ic025)} to {fixed(row.ic975)})</td><td>{signal ? "Yes" : "No"}</td></tr>
+          <tr><td>Its class</td><td class="n">{n(cls.n)}</td><td class="n">{n(row.n_event_class)}</td><td class="n">{fixed(mc.expected, 1)}</td>
+            <td class="n">{fixed(icClass.est)} ({fixed(icClass.lo)} to {fixed(icClass.hi)})</td><td>{classSignal ? "Yes" : "No"}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>{#if signal && classSignal}<strong>Still a signal against its class.</strong> {row.event} is reported more often
+      with {drug.drug} than with the rest of its class, not only more than with medicines in general.
+      {:else if signal}<strong>Not a signal against its class.</strong> The rest of the class has {row.event} reported
+      about as often or more, so the excess may belong to the condition treated or to the class as a whole.
+      {:else if classSignal}<strong>A signal only against its class.</strong> {row.event} is reported more often with
+      {drug.drug} than with the rest of its class, though not more than with medicines in general.
+      {:else}Not a signal either way.{/if}</p>
+    <p class="small muted">Each report in the class names at least one of its medicines as suspect; {drug.drug} itself is
+      included, as it is in the comparison with all medicines. E = {n(drug.cases)} × {n(row.n_event_class)} / {n(cls.n)}.
+      The class comparator is a sensitivity analysis: on the <a href="/validation#class">validation page</a> it finds
+      fewer known reactions than the comparison with all medicines.</p>
+  {:else if cls}
+    <p class="muted">No class comparison. The closest ATC class, {cls.name}, has only {pct(cls.overlap)} of stated
+      reasons for use in common with {drug.drug}; at least 25% is needed for the comparison to share the condition
+      treated.</p>
+  {:else}
+    <p class="muted">No class comparison: {drug.drug} has no ATC class in RxClass with at least 1,000 other reports.</p>
+  {/if}
+  <p class="small muted">ATC classes: WHO Collaborating Centre for Drug Statistics Methodology, through the
+    NLM's RxClass.</p>
 
   {#if detail.variants}
     <h2>Does it hold up?</h2>

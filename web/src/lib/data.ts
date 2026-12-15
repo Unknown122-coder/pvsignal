@@ -100,11 +100,16 @@ export interface DrugPair {
   event: string; a: number; n_event: number; ic: number; ic025: number; ic975: number;
   ebgm: number | null; eb05: number | null; eb95: number | null; status: number;
   flags: number | null; first_signal_quarter: string | null;
+  /** Reports of the event among the main class's reports; only when the drug has one. */
+  n_event_class?: number | null;
 }
+/** The medicine's ATC class for the class comparator: its main class when `used`,
+ *  otherwise the closest eligible class, which shares too few indications to be used. */
+export interface DrugClass { name: string; members: number; overlap: number; n: number; used: boolean }
 export interface DrugDoc {
   rxcui: string; drug: string; slug: string; cases: number; first_quarter: string | null;
   per_quarter: number[]; names: string[]; pair_buckets: number;
-  columns: string[]; rows: unknown[][];
+  columns: string[]; rows: unknown[][]; class?: DrugClass;
 }
 
 export interface EventPair {

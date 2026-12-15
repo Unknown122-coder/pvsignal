@@ -39,6 +39,8 @@ configs:
     data_files: parquet/flags.parquet
   - config_name: benchmark
     data_files: parquet/benchmark.parquet
+  - config_name: classcomp
+    data_files: parquet/classcomp.parquet
 ---
 
 # pvsignal
@@ -65,6 +67,14 @@ no denominator, so nothing here estimates how often an event happens.
 - `parquet/flags.parquet`, `history.parquet`, `series.parquet`,
   `margins.parquet`, `benchmark.parquet`: artefact flags, signal history,
   cumulative counts by quarter, margins, reference-set scores.
+- `parquet/classcomp.parquet`: the class comparator. Each pair of a medicine
+  with a main ATC class, measured against the other medicines of that class
+  instead of the whole database: `n_event_class` and `n_class` count reports
+  naming a suspect medicine of the class. `indication_overlap` is the share of
+  stated indications the medicine has in common with the rest of the class.
+  Class names only; ATC codes are not redistributed.
+- `cube/`: case counts by age band, sex and year received, for the site's
+  workbench (`cube/pairs/` holds one file per medicine).
 - `fda_potential_signals.csv`: the FDA's quarterly potential-signal lists,
   matched by hand to ingredients and Preferred Terms (scored in `validation.json`).
 - `manifest.json`, `*.json.gz`, `drugs/`, `pairs/`, `events/`: the site's
@@ -93,6 +103,9 @@ Hugging Face. doi:10.57967/hf/12466. Code (MIT): https://github.com/Unknown122-c
   adverse drug events from drug labels using natural language processing
   models. Med 2025. doi:10.1016/j.medj.2025.100642.
 - EMA Important Medical Event and Designated Medical Event lists.
+- ATC classification (class names via RxClass, US National Library of
+  Medicine): WHO Collaborating Centre for Drug Statistics Methodology, Oslo.
+  Used non-commercially, with attribution; the ATC index is not redistributed.
 - OMOP reference set: Ryan PB et al. Drug Saf 2013;36 Suppl 1:S33-47
   (Apache 2.0, via OHDSI MethodEvaluation).
 - Harpaz R et al. A time-indexed reference standard of adverse drug

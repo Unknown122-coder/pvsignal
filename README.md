@@ -31,6 +31,7 @@ no server.
 | OMOP reference set, IC025 AUC | 0.824 (95% CI 0.778 to 0.867) |
 | Harpaz 2014 label changes, scored on data to end of 2012 | AUC 0.781; 32 of 62 flagged before the change, median 23 quarters |
 | FDA's own potential-signal lists, July 2025 to June 2026 | 34 of 53 clinical items were already signals here, median 17 quarters in a row |
+| Class comparator (each medicine against its own ATC class) | 1,118 medicines; OMOP AUC 0.86 → 0.73 on the same pairs: it removes class-wide reactions, so it is a sensitivity analysis |
 
 Published studies of these methods on FDA data report AUCs of about 0.7 to 0.8
 on the OMOP set. The FDA comparison is a look back, run after those lists
@@ -108,6 +109,8 @@ Khan A. *pvsignal* (2026), Hugging Face, doi:10.57967/hf/12466
 FDA Adverse Event Monitoring System quarterly extracts (public domain). Drug
 names mapped with the NLM's RxNorm API. Label status from OnSIDES (CC BY 4.0;
 Tanaka et al. 2025). Reference sets: OMOP (Ryan et al. 2013, Apache 2.0) and
-Harpaz et al. 2014 (CC0). Event names are MedDRA Preferred Terms as the FDA
+Harpaz et al. 2014 (CC0). ATC class names through the NLM's RxClass, from
+the WHO Collaborating Centre for Drug Statistics Methodology (used
+non-commercially; codes not redistributed). Event names are MedDRA Preferred Terms as the FDA
 publishes them; no MedDRA codes or hierarchy are redistributed. See
 [reference/NOTICE.md](reference/NOTICE.md).

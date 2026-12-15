@@ -1,4 +1,826 @@
 {
+  "class_comparator": {
+    "benchmark": {
+      "harpaz2014/broad": {
+        "as_of": "2012q4",
+        "ic025_auc": {
+          "class": 0.7143,
+          "database": 0.7951,
+          "difference": -0.0808,
+          "difference_ci95": [
+            -0.1494,
+            -0.021
+          ]
+        },
+        "negative": 51,
+        "pairs_with_class": 93,
+        "positive": 42,
+        "positives_lost": [
+          {
+            "class": "Other antiepileptics",
+            "drug": "Levetiracetam",
+            "event": "Movement disorders"
+          },
+          {
+            "class": "Serotonin (5HT3) antagonists",
+            "drug": "Ondansetron",
+            "event": "Severe bullous dermatitis"
+          },
+          {
+            "class": "Nucleoside and nucleotide reverse transcriptase inhibitors",
+            "drug": "Emtricitabine",
+            "event": "Nephrotic syndrome"
+          },
+          {
+            "class": "Carboxamide derivatives",
+            "drug": "Oxcarbazepine",
+            "event": "Hypothyroidism"
+          },
+          {
+            "class": "Centrally acting sympathomimetics",
+            "drug": "Dextroamphetamine",
+            "event": "Peripheral vascular disorder"
+          },
+          {
+            "class": "Other antifungals for topical use",
+            "drug": "Terbinafine",
+            "event": "Drug reaction with eosinophilia and systemic symptoms (DRESS)"
+          },
+          {
+            "class": "Centrally acting sympathomimetics",
+            "drug": "Methylphenidate",
+            "event": "Priapism"
+          },
+          {
+            "class": "Centrally acting sympathomimetics",
+            "drug": "Lisdexamfetamine",
+            "event": "Peripheral vascular disorder"
+          },
+          {
+            "class": "Fibrates",
+            "drug": "Fenofibrate",
+            "event": "Severely depressed HDL cholesterol"
+          }
+        ],
+        "signal": {
+          "class": {
+            "sensitivity": 0.3095,
+            "specificity": 0.9412
+          },
+          "database": {
+            "sensitivity": 0.4524,
+            "specificity": 0.902
+          }
+        }
+      },
+      "harpaz2014/narrow": {
+        "as_of": "2012q4",
+        "ic025_auc": {
+          "class": 0.6802,
+          "database": 0.7722,
+          "difference": -0.092,
+          "difference_ci95": [
+            -0.1559,
+            -0.0364
+          ]
+        },
+        "negative": 51,
+        "pairs_with_class": 93,
+        "positive": 42,
+        "positives_lost": [
+          {
+            "class": "Serotonin (5HT3) antagonists",
+            "drug": "Ondansetron",
+            "event": "Severe bullous dermatitis"
+          },
+          {
+            "class": "Nucleoside and nucleotide reverse transcriptase inhibitors",
+            "drug": "Emtricitabine",
+            "event": "Nephrotic syndrome"
+          },
+          {
+            "class": "Carboxamide derivatives",
+            "drug": "Oxcarbazepine",
+            "event": "Hypothyroidism"
+          },
+          {
+            "class": "Centrally acting sympathomimetics",
+            "drug": "Dextroamphetamine",
+            "event": "Peripheral vascular disorder"
+          },
+          {
+            "class": "Platelet aggregation inhibitors excl. heparin",
+            "drug": "Clopidogrel",
+            "event": "Eosinophilic pneumonia"
+          },
+          {
+            "class": "Other antifungals for topical use",
+            "drug": "Terbinafine",
+            "event": "Drug reaction with eosinophilia and systemic symptoms (DRESS)"
+          },
+          {
+            "class": "Centrally acting sympathomimetics",
+            "drug": "Methylphenidate",
+            "event": "Peripheral vascular disorder"
+          },
+          {
+            "class": "Centrally acting sympathomimetics",
+            "drug": "Methylphenidate",
+            "event": "Priapism"
+          },
+          {
+            "class": "Centrally acting sympathomimetics",
+            "drug": "Lisdexamfetamine",
+            "event": "Peripheral vascular disorder"
+          },
+          {
+            "class": "Other protein kinase inhibitors",
+            "drug": "Pazopanib",
+            "event": "Thrombotic microangiopathy"
+          },
+          {
+            "class": "Benzodiazepine related drugs",
+            "drug": "Zaleplon",
+            "event": "Nightmares"
+          }
+        ],
+        "signal": {
+          "class": {
+            "sensitivity": 0.2857,
+            "specificity": 0.9608
+          },
+          "database": {
+            "sensitivity": 0.5,
+            "specificity": 0.9412
+          }
+        }
+      },
+      "omop/broad": {
+        "as_of": "latest",
+        "ic025_auc": {
+          "class": 0.7149,
+          "database": 0.8624,
+          "difference": -0.1474,
+          "difference_ci95": [
+            -0.1939,
+            -0.1041
+          ]
+        },
+        "negative": 122,
+        "pairs_with_class": 252,
+        "positive": 130,
+        "positives_lost": [
+          {
+            "class": "Acetic acid derivatives and related substances",
+            "drug": "Sulindac",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Anti-estrogens",
+            "drug": "Tamoxifen",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Acetic acid derivatives and related substances",
+            "drug": "Tolmetin",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Selective serotonin (5HT1) agonists",
+            "drug": "zolmitriptan",
+            "event": "Acute myocardial infarction"
+          },
+          {
+            "class": "Selective serotonin (5HT1) agonists",
+            "drug": "naratriptan",
+            "event": "Acute myocardial infarction"
+          },
+          {
+            "class": "Dihydropyridine derivatives",
+            "drug": "Amlodipine",
+            "event": "Acute myocardial infarction"
+          },
+          {
+            "class": "Alkyl sulfonates",
+            "drug": "Busulfan",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Non-nucleoside reverse transcriptase inhibitors",
+            "drug": "efavirenz",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "ACE inhibitors, plain",
+            "drug": "Captopril",
+            "event": "Acute kidney injury"
+          },
+          {
+            "class": "Selective serotonin (5HT1) agonists",
+            "drug": "eletriptan",
+            "event": "Acute myocardial infarction"
+          },
+          {
+            "class": "Acetic acid derivatives and related substances",
+            "drug": "Etodolac",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Fluoroquinolones",
+            "drug": "Ciprofloxacin",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Coxibs",
+            "drug": "valdecoxib",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Triazole and tetrazole derivatives",
+            "drug": "Itraconazole",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "BCR-ABL tyrosine kinase inhibitors",
+            "drug": "imatinib",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Triazole and tetrazole derivatives",
+            "drug": "posaconazole",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "ACE inhibitors, plain",
+            "drug": "Lisinopril",
+            "event": "Acute kidney injury"
+          },
+          {
+            "class": "Calcineurin inhibitors",
+            "drug": "Cyclosporine",
+            "event": "Acute kidney injury"
+          },
+          {
+            "class": "ACE inhibitors, plain",
+            "drug": "moexipril",
+            "event": "Acute kidney injury"
+          },
+          {
+            "class": "Other antiinflammatory and antirheumatic agents, non-steroids",
+            "drug": "nabumetone",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Propionic acid derivatives",
+            "drug": "oxaprozin",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Propionic acid derivatives",
+            "drug": "oxaprozin",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Nucleoside and nucleotide reverse transcriptase inhibitors",
+            "drug": "Zalcitabine",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Antiinflammatory agents, non-steroids",
+            "drug": "Ketorolac",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Selective serotonin (5HT1) agonists",
+            "drug": "Sumatriptan",
+            "event": "Acute myocardial infarction"
+          },
+          {
+            "class": "ACE inhibitors, plain",
+            "drug": "trandolapril",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Macrolides",
+            "drug": "Erythromycin",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Oxicams",
+            "drug": "meloxicam",
+            "event": "Acute kidney injury"
+          },
+          {
+            "class": "Oxicams",
+            "drug": "meloxicam",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Triazole and tetrazole derivatives",
+            "drug": "Fluconazole",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Selective serotonin reuptake inhibitors",
+            "drug": "Fluoxetine",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Propionic acid derivatives",
+            "drug": "Flurbiprofen",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Thiazides, plain",
+            "drug": "Hydrochlorothiazide",
+            "event": "Acute kidney injury"
+          },
+          {
+            "class": "Propionic acid derivatives",
+            "drug": "Ibuprofen",
+            "event": "Acute kidney injury"
+          },
+          {
+            "class": "Propionic acid derivatives",
+            "drug": "Ibuprofen",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Propionic acid derivatives",
+            "drug": "Ketoprofen",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Antiinflammatory preparations, non-steroids for topical use",
+            "drug": "Naproxen",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Antiinflammatory preparations, non-steroids for topical use",
+            "drug": "Naproxen",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Dihydropyridine derivatives",
+            "drug": "Nifedipine",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Interferons",
+            "drug": "Interferon beta-1a",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Fluoroquinolones",
+            "drug": "Levofloxacin",
+            "event": "Acute liver injury"
+          }
+        ],
+        "signal": {
+          "class": {
+            "sensitivity": 0.4769,
+            "specificity": 0.7951
+          },
+          "database": {
+            "sensitivity": 0.7462,
+            "specificity": 0.8443
+          }
+        }
+      },
+      "omop/narrow": {
+        "as_of": "latest",
+        "ic025_auc": {
+          "class": 0.7263,
+          "database": 0.8561,
+          "difference": -0.1298,
+          "difference_ci95": [
+            -0.1704,
+            -0.0917
+          ]
+        },
+        "negative": 122,
+        "pairs_with_class": 252,
+        "positive": 130,
+        "positives_lost": [
+          {
+            "class": "Anti-estrogens",
+            "drug": "Tamoxifen",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Acetic acid derivatives and related substances",
+            "drug": "Tolmetin",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Selective serotonin (5HT1) agonists",
+            "drug": "zolmitriptan",
+            "event": "Acute myocardial infarction"
+          },
+          {
+            "class": "Selective serotonin (5HT1) agonists",
+            "drug": "naratriptan",
+            "event": "Acute myocardial infarction"
+          },
+          {
+            "class": "Dihydropyridine derivatives",
+            "drug": "Amlodipine",
+            "event": "Acute myocardial infarction"
+          },
+          {
+            "class": "Alkyl sulfonates",
+            "drug": "Busulfan",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Non-nucleoside reverse transcriptase inhibitors",
+            "drug": "efavirenz",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "ACE inhibitors, plain",
+            "drug": "Captopril",
+            "event": "Acute kidney injury"
+          },
+          {
+            "class": "ACE inhibitors, plain",
+            "drug": "Captopril",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Acetic acid derivatives and related substances",
+            "drug": "Etodolac",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Other antiepileptics",
+            "drug": "felbamate",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Fluoroquinolones",
+            "drug": "Ciprofloxacin",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Coxibs",
+            "drug": "valdecoxib",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Triazole and tetrazole derivatives",
+            "drug": "Itraconazole",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "BCR-ABL tyrosine kinase inhibitors",
+            "drug": "imatinib",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Triazole and tetrazole derivatives",
+            "drug": "posaconazole",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "ACE inhibitors, plain",
+            "drug": "Lisinopril",
+            "event": "Acute kidney injury"
+          },
+          {
+            "class": "Calcineurin inhibitors",
+            "drug": "Cyclosporine",
+            "event": "Acute kidney injury"
+          },
+          {
+            "class": "Other antiinflammatory and antirheumatic agents, non-steroids",
+            "drug": "nabumetone",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Propionic acid derivatives",
+            "drug": "oxaprozin",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Propionic acid derivatives",
+            "drug": "oxaprozin",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Nucleoside and nucleotide reverse transcriptase inhibitors",
+            "drug": "Zalcitabine",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Antiinflammatory agents, non-steroids",
+            "drug": "Ketorolac",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Antiinflammatory agents, non-steroids",
+            "drug": "Ketorolac",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Selective serotonin (5HT1) agonists",
+            "drug": "Sumatriptan",
+            "event": "Acute myocardial infarction"
+          },
+          {
+            "class": "ACE inhibitors, plain",
+            "drug": "trandolapril",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Macrolides",
+            "drug": "Erythromycin",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Oxicams",
+            "drug": "meloxicam",
+            "event": "Acute kidney injury"
+          },
+          {
+            "class": "Oxicams",
+            "drug": "meloxicam",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Triazole and tetrazole derivatives",
+            "drug": "Fluconazole",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Propionic acid derivatives",
+            "drug": "Flurbiprofen",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Thiazides, plain",
+            "drug": "Hydrochlorothiazide",
+            "event": "Acute kidney injury"
+          },
+          {
+            "class": "Propionic acid derivatives",
+            "drug": "Ibuprofen",
+            "event": "Acute kidney injury"
+          },
+          {
+            "class": "Propionic acid derivatives",
+            "drug": "Ibuprofen",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Antiinflammatory preparations, non-steroids for topical use",
+            "drug": "Indomethacin",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Propionic acid derivatives",
+            "drug": "Ketoprofen",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Antiinflammatory preparations, non-steroids for topical use",
+            "drug": "Naproxen",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Antiinflammatory preparations, non-steroids for topical use",
+            "drug": "Naproxen",
+            "event": "Upper gastrointestinal bleeding"
+          },
+          {
+            "class": "Dihydropyridine derivatives",
+            "drug": "Nifedipine",
+            "event": "Acute liver injury"
+          },
+          {
+            "class": "Antibiotics",
+            "drug": "Capreomycin",
+            "event": "Acute kidney injury"
+          },
+          {
+            "class": "Fluoroquinolones",
+            "drug": "Levofloxacin",
+            "event": "Acute liver injury"
+          }
+        ],
+        "signal": {
+          "class": {
+            "sensitivity": 0.4538,
+            "specificity": 0.8279
+          },
+          "database": {
+            "sensitivity": 0.7385,
+            "specificity": 0.8443
+          }
+        }
+      }
+    },
+    "by_flag": {
+      "likely_indication": {
+        "hold": 4351,
+        "median_ic_class": 0.452,
+        "median_ic_database": 2.988,
+        "median_ic_drop": 2.383,
+        "signals": 9587
+      },
+      "other": {
+        "hold": 175477,
+        "median_ic_class": 0.546,
+        "median_ic_database": 2.254,
+        "median_ic_drop": 1.492,
+        "signals": 456788
+      }
+    },
+    "class_version": "4",
+    "eligible_classes": 439,
+    "examples": [
+      {
+        "a": 25,
+        "basis": "Withdrawn worldwide in 2001 after fatal rhabdomyolysis; other statins stayed on the market",
+        "class": "HMG CoA reductase inhibitors",
+        "drug": "cerivastatin",
+        "event": "Rhabdomyolysis",
+        "ic025_class": 1.268,
+        "ic025_database": 4.554,
+        "kind": "drug-specific action",
+        "main": true,
+        "overlap": 0.519,
+        "signal_class": true,
+        "slug": "cerivastatin"
+      },
+      {
+        "a": 6,
+        "basis": "Withdrawn in the US in 2000 for liver failure; later thiazolidinediones stayed on the market",
+        "class": "Thiazolidinediones",
+        "drug": "troglitazone",
+        "event": "Hepatic failure",
+        "ic025_class": 2.08,
+        "ic025_database": 2.181,
+        "kind": "drug-specific action",
+        "main": true,
+        "overlap": 0.732,
+        "signal_class": true,
+        "slug": "troglitazone"
+      },
+      {
+        "a": 17502,
+        "basis": "Withdrawn in 2004 after a cardiovascular trial; celecoxib stayed on the market",
+        "class": "Coxibs",
+        "drug": "rofecoxib",
+        "event": "Myocardial infarction",
+        "ic025_class": 0.865,
+        "ic025_database": 5.669,
+        "kind": "drug-specific action",
+        "main": true,
+        "overlap": 0.759,
+        "signal_class": true,
+        "slug": "rofecoxib"
+      },
+      {
+        "a": 34343,
+        "basis": "US prescribing restricted for cardiovascular risk (announced 2010; lifted 2013); pioglitazone was not restricted",
+        "class": "Thiazolidinediones",
+        "drug": "rosiglitazone",
+        "event": "Myocardial infarction",
+        "ic025_class": 0.234,
+        "ic025_database": 5.454,
+        "kind": "drug-specific action",
+        "main": false,
+        "overlap": 0.24,
+        "signal_class": true,
+        "slug": "rosiglitazone"
+      },
+      {
+        "a": 9029,
+        "basis": "Bladder cancer warning added to the pioglitazone label in 2011; not on rosiglitazone's",
+        "class": "Thiazolidinediones",
+        "drug": "pioglitazone",
+        "event": "Bladder cancer",
+        "ic025_class": 2.546,
+        "ic025_database": 7.364,
+        "kind": "drug-specific action",
+        "main": false,
+        "overlap": 0.239,
+        "signal_class": true,
+        "slug": "pioglitazone"
+      },
+      {
+        "a": 2230,
+        "basis": "Boxed warning for severe neutropenia that no other antipsychotic carries; US blood-count monitoring was mandatory until 2025",
+        "class": "Diazepines, oxazepines, thiazepines and oxepines",
+        "drug": "clozapine",
+        "event": "Agranulocytosis",
+        "ic025_class": 0.99,
+        "ic025_database": 4.539,
+        "kind": "drug-specific action",
+        "main": true,
+        "overlap": 0.349,
+        "signal_class": true,
+        "slug": "clozapine"
+      },
+      {
+        "a": 2490,
+        "basis": "Boxed warning for serious skin rashes that no other medicine in its ATC class carries",
+        "class": "Other antiepileptics",
+        "drug": "lamotrigine",
+        "event": "Stevens-Johnson syndrome",
+        "ic025_class": 1.406,
+        "ic025_database": 5.105,
+        "kind": "drug-specific action",
+        "main": true,
+        "overlap": 0.542,
+        "signal_class": true,
+        "slug": "lamotrigine"
+      },
+      {
+        "a": 1341,
+        "basis": "Boxed warning for tendon rupture added in 2008 to every systemic fluoroquinolone",
+        "class": "Fluoroquinolones",
+        "drug": "ciprofloxacin",
+        "event": "Tendon rupture",
+        "ic025_class": -0.385,
+        "ic025_database": 5.476,
+        "kind": "class labelling",
+        "main": true,
+        "overlap": 0.494,
+        "signal_class": false,
+        "slug": "ciprofloxacin"
+      },
+      {
+        "a": 2822,
+        "basis": "Boxed warning for tendon rupture added in 2008 to every systemic fluoroquinolone",
+        "class": "Fluoroquinolones",
+        "drug": "levofloxacin",
+        "event": "Tendon rupture",
+        "ic025_class": 0.746,
+        "ic025_database": 6.607,
+        "kind": "class labelling",
+        "main": true,
+        "overlap": 0.669,
+        "signal_class": true,
+        "slug": "levofloxacin"
+      },
+      {
+        "a": 1634,
+        "basis": "Pancreatitis warning on the label of every GLP-1 receptor agonist",
+        "class": "Glucagon-like peptide-1 (GLP-1) analogues",
+        "drug": "semaglutide",
+        "event": "Pancreatitis",
+        "ic025_class": -0.614,
+        "ic025_database": 2.8,
+        "kind": "class labelling",
+        "main": true,
+        "overlap": 0.595,
+        "signal_class": false,
+        "slug": "semaglutide"
+      },
+      {
+        "a": 2346,
+        "basis": "Pancreatitis warning on the label of every GLP-1 receptor agonist",
+        "class": "Glucagon-like peptide-1 (GLP-1) analogues",
+        "drug": "liraglutide",
+        "event": "Pancreatitis",
+        "ic025_class": 1.088,
+        "ic025_database": 4.499,
+        "kind": "class labelling",
+        "main": true,
+        "overlap": 0.787,
+        "signal_class": true,
+        "slug": "liraglutide"
+      },
+      {
+        "a": 5621,
+        "basis": "Hypoglycaemia warning on the label of every insulin",
+        "class": "Insulins and analogues for injection, long-acting",
+        "drug": "insulin glargine",
+        "event": "Hypoglycaemia",
+        "ic025_class": -0.216,
+        "ic025_database": 4.247,
+        "kind": "class labelling",
+        "main": true,
+        "overlap": 0.768,
+        "signal_class": false,
+        "slug": "insulin-glargine"
+      }
+    ],
+    "main": {
+      "drugs_with_main_class": 1118,
+      "pairs_with_main_class": 1164096,
+      "signals_database": 466375,
+      "signals_hold": 179828,
+      "signals_only_class": 44717
+    },
+    "min_comparator": 1000,
+    "min_overlap": 0.25,
+    "published_drugs": 3562,
+    "published_pairs": 1828877,
+    "published_signals": 774628
+  },
   "fda_signals": {
     "items": [
       {

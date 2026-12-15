@@ -93,7 +93,7 @@
     19703842,
     20044729
   ],
-  "commit": "66330e2",
+  "commit": "6e30d2b",
   "counts": {
     "cases": 20044729,
     "default_feed": 6899,
@@ -139,6 +139,7 @@
   "min_cases": 3,
   "parquet_bytes": {
     "benchmark": 83865,
+    "classcomp": 42290512,
     "cube/dims.parquet": 501844,
     "cube/drugs.parquet": 705127,
     "cube/events.parquet": 2791057,
@@ -252,12 +253,12 @@
     "2026q2",
     "2026q3"
   ],
-  "seconds": 181,
+  "seconds": 194,
   "sizes_bytes": {
     "drugs": {
       "files": 4814,
-      "max": 245914,
-      "total": 57579485
+      "max": 262942,
+      "total": 59869786
     },
     "events": {
       "files": 512,

@@ -28,6 +28,7 @@ const recRatios = rec.rows.map((r) => r.ratio);
       <a href="#data">Data</a> · <a href="#cleaning">Cleaning</a> · <a href="#duplicates">Duplicates</a> ·
       <a href="#drugs">Drug names</a> · <a href="#table">The 2×2 table</a> · <a href="#measures">Measures</a> ·
       <a href="#mgps">EBGM model</a> · <a href="#time">History</a> · <a href="#flags">Flags</a> ·
+      <a href="#class">Class comparator</a> ·
       <a href="#checks">Checks</a> · <a href="#limits">Limitations</a> · <a href="#refs">References</a>
     </nav>
 
@@ -190,6 +191,27 @@ const recRatios = rec.rows.map((r) => r.ratio);
         </tbody>
       </table>
     </div>
+
+    <h2 id="class">Class comparator</h2>
+    <p>
+      A sensitivity analysis on every pair page. The 2×2 table is rebuilt with the medicine's ATC level-4 class
+      (chemical subgroup) as the background: a and the medicine's reports stay the same, while the event's reports
+      and N count only reports that name at least one suspect medicine of the class. IC, PRR and ROR follow as
+      before; EBGM does not, because its prior is fitted to the whole database. Classes come from RxClass, keeping
+      only those an ingredient belongs to itself, not through a combination product.
+    </p>
+    <p>
+      A medicine can be in several classes, so its main class is chosen on what the comparison is for, a shared
+      indication: among classes with at least 1,000 reports that do not name the medicine, the one whose other
+      medicines' reports state the most similar reasons for use. Similarity is the overlap of the two
+      distributions of stated indications (unknown ones left out), from 0 to 1, and a class needs at least 0.25. The
+      largest class would have put indomethacin with ranolazine (its neonatal heart use); ranking eye and skin
+      classes last would have put timolol, mostly reported as eye drops, with oral beta blockers. Reasons for use
+      are compared as exact Preferred Terms, which undercounts similar terms ("diabetes mellitus" and "type 2
+      diabetes mellitus"). On the reference sets the class comparator finds fewer known reactions than the
+      comparison with all medicines, because many are shared by a whole class; the
+      <a href="/validation#class">validation page</a> has the numbers.
+    </p>
 
     <h2 id="checks">Checks against independent counts</h2>
     <p>

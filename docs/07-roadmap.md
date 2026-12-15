@@ -184,7 +184,9 @@ In rough order of value:
 
 1. Workbench: DuckDB-WASM over the stratified cube. Built 2026-12-16
    (docs/05, Workbench).
-2. Class-comparator disproportionality.
+2. Class-comparator disproportionality. Built 2026-12-16 (docs/03 item 6,
+   docs/06 Class comparator): a sensitivity analysis, worse on the benchmarks
+   because it removes class effects.
 3. Short write-up of the validation results in the form of a methods paper or
    preprint, following READUS-PV.
 4. Unmasking sensitivity analysis.

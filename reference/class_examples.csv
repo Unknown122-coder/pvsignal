@@ -1,0 +1,13 @@
+drug,event_key,kind,basis
+cerivastatin,rhabdomyolysis,drug-specific action,Withdrawn worldwide in 2001 after fatal rhabdomyolysis; other statins stayed on the market
+troglitazone,hepatic failure,drug-specific action,Withdrawn in the US in 2000 for liver failure; later thiazolidinediones stayed on the market
+rofecoxib,myocardial infarction,drug-specific action,Withdrawn in 2004 after a cardiovascular trial; celecoxib stayed on the market
+rosiglitazone,myocardial infarction,drug-specific action,US prescribing restricted for cardiovascular risk (announced 2010; lifted 2013); pioglitazone was not restricted
+pioglitazone,bladder cancer,drug-specific action,Bladder cancer warning added to the pioglitazone label in 2011; not on rosiglitazone's
+clozapine,agranulocytosis,drug-specific action,Boxed warning for severe neutropenia that no other antipsychotic carries; US blood-count monitoring was mandatory until 2025
+lamotrigine,stevens-johnson syndrome,drug-specific action,Boxed warning for serious skin rashes that no other medicine in its ATC class carries
+ciprofloxacin,tendon rupture,class labelling,Boxed warning for tendon rupture added in 2008 to every systemic fluoroquinolone
+levofloxacin,tendon rupture,class labelling,Boxed warning for tendon rupture added in 2008 to every systemic fluoroquinolone
+semaglutide,pancreatitis,class labelling,Pancreatitis warning on the label of every GLP-1 receptor agonist
+liraglutide,pancreatitis,class labelling,Pancreatitis warning on the label of every GLP-1 receptor agonist
+insulin glargine,hypoglycaemia,class labelling,Hypoglycaemia warning on the label of every insulin

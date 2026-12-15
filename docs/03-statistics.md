@@ -256,9 +256,20 @@ shows whether a signal survives each one.
 4. **Without probable-duplicate removal.**
 5. **Stratified**: expected counts summed over age band x sex x report year
    strata (the Mantel-Haenszel style adjustment DuMouchel describes).
-6. **Class comparator** (stretch): the background is other drugs in the same
-   ATC level 3 or 4 class rather than the whole database, which removes most
-   confounding by indication.
+6. **Class comparator** (M8, built 2026-12-16, `pvsignal classes`,
+   classes.py): the background is the medicine's ATC level-4 class instead of
+   the whole database. a and n_drug are unchanged; n_event and N count reports
+   naming a suspect medicine of the class. IC, PRR, ROR with intervals; no
+   EBGM (its prior is database-wide). Main class: among classes with at least
+   1,000 reports without the medicine, the one with the highest overlap of
+   stated indications (histogram intersection over Preferred Terms, unknown
+   indications excluded), at least 0.25. 1,118 of 3,562 medicines have one.
+   It does not "remove most confounding by indication", as planned here: it
+   weakens likely-indication signals more than others (median IC 2.99 to 0.45,
+   against 2.25 to 0.55), but on the OMOP set its AUC is 0.13 lower (95% CI
+   0.09 to 0.17), because it also removes class-wide reactions. Shown on pair
+   pages as a sensitivity analysis; the signal rule is unchanged (docs/06,
+   D18).
 
 ## What is deliberately not done
 

@@ -55,6 +55,7 @@ def stages(python: str = sys.executable) -> list[Stage]:
         *(Stage(f"signals:{v}", (*cli, "signals", "--variant", v)) for v in VARIANTS),
         Stage("history", (*cli, "history")),
         Stage("flags", (*cli, "flags")),
+        Stage("classes", (*cli, "classes")),
         Stage("cube", (*cli, "cube")),
         Stage("benchmark", (*cli, "benchmark", "--variant", "all")),
         Stage("publish", (*cli, "publish")),

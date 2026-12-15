@@ -1,7 +1,8 @@
 <script lang="ts">
   import { load, NotFound, pathParts, rowsOf, pairUrl, eventUrl, S, F, has, type DrugDoc, type DrugPair } from "../lib/data.ts";
   import { pairChips } from "../lib/flags.ts";
-  import { n, quarter, ratio, STANDING_CAVEAT } from "../lib/format.ts";
+  import { n, pct, quarter, ratio, STANDING_CAVEAT } from "../lib/format.ts";
+  import { ic } from "../lib/stats.ts";
   import Chips from "./Chips.svelte";
   import Columns from "./Columns.svelte";
   import Interval from "./Interval.svelte";
@@ -30,6 +31,14 @@
   });
 
   const signals = $derived(rows.filter((r) => has(r.status, S.signal)).length);
+  // Signals that still hold against the main ATC class (class comparator).
+  const holdInClass = $derived.by(() => {
+    const c = doc?.class;
+    if (!doc || !c?.used) return null;
+    const d = doc;
+    return rows.filter((r) => has(r.status, S.signal) && r.n_event_class != null
+      && r.a >= 3 && ic(r.a, (d.cases * r.n_event_class) / c.n).lo > 0).length;
+  });
   const filtered = $derived.by(() => {
     const t = text.trim().toLowerCase();
     const out = rows.filter((r) =>
@@ -60,6 +69,14 @@
       ? `, the first received by ${quarter(quarters[0])}` : `, the first received in ${quarter(doc.first_quarter)}`}. {n(signals)} of its {n(rows.length)} events with at least three cases
     are signals: reported more often with {doc.drug} than with all other medicines.
   </p>
+  {#if doc.class?.used && holdInClass != null}
+    <p class="small">ATC class: {doc.class.name} ({doc.class.members} medicines in the data, {pct(doc.class.overlap)} of
+      stated reasons for use in common). Against the rest of that class, {n(holdInClass)} of the {n(signals)} signals
+      still hold; each pair page shows the comparison.</p>
+  {:else if doc.class}
+    <p class="small muted">ATC class: {doc.class.name}. It shares only {pct(doc.class.overlap)} of stated reasons for use
+      with {doc.drug}, too few for a class comparison.</p>
+  {/if}
   {#if doc.names.length}
     <p class="small muted">Also reported under: {doc.names.join(", ")}.</p>
   {/if}

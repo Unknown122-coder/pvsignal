@@ -219,6 +219,60 @@ ingredient's history (Vykat XR, diazoxide); grouped terms make a match easier
 than one term would; and the look back uses today's cleaned data. The first
 list scored before it appears will be July to September 2026.
 
+## Class comparator (M8, 2026-12-16)
+
+`pvsignal classes` scores IC025 against each medicine's main ATC class
+(docs/03, sensitivity analysis 6) on the reference pairs whose medicine has
+one, beside the database-wide IC025 on the same pairs, with a stratified paired
+bootstrap (2,000 resamples) of the AUC difference. Narrow event groups:
+
+| Set | Pairs (positive) | AUC all → class | Difference (95% CI) | Sensitivity | Specificity |
+|---|---|---|---|---|---|
+| OMOP | 252 (130) | 0.856 → 0.726 | −0.130 (−0.170 to −0.092) | 74% → 45% | 84% → 83% |
+| Harpaz 2014, to 2012 | 93 (42) | 0.772 → 0.680 | −0.092 (−0.156 to −0.036) | 50% → 29% | 94% → 96% |
+
+Worse, and not by chance. Specificity holds; sensitivity falls, because the
+lost positives are class effects: 41 OMOP positives (NSAIDs and upper GI
+bleeding, triptans and myocardial infarction, ACE inhibitors and kidney
+injury, azole antifungals and liver injury) are signals against all medicines
+and not against the class. The comparator asks whether a medicine differs from
+its class, which the reference sets do not test, so it stays a sensitivity
+analysis (D18).
+
+What it is for, it does: likely-indication signals (flags) lose more against
+the class, median IC 2.99 → 0.45, against 2.25 → 0.55 for other signals. A
+"holds or not" count hides this: with tens of thousands of reports even a
+small remaining excess passes IC025 > 0 (dupilumab and atopic dermatitis fell
+from IC025 5.15 to 0.45 under an earlier class choice and still "held").
+
+Twelve pairs with a known regulatory answer (`reference/class_examples.csv`,
+all shown on the validation page): of the five drug-specific actions with a
+comparison (cerivastatin, troglitazone, rofecoxib, clozapine, lamotrigine),
+all five hold; of the five class-wide warnings, three drop out (ciprofloxacin
+tendon rupture, semaglutide pancreatitis, insulin glargine hypoglycaemia) and
+two weaken but hold (levofloxacin, liraglutide). Rosiglitazone and pioglitazone
+get no comparison: 92% of rosiglitazone's stated indications are "diabetes
+mellitus" and 72% of pioglitazone's "type 2 diabetes mellitus", so exact-term
+overlap is 0.24, under the 0.25 floor.
+
+How the main class was chosen, and what was rejected on inspection:
+
+- Largest class: put oral ibuprofen and naproxen in "non-steroids for topical
+  use" and indomethacin in "other cardiac preparations" (with ranolazine).
+- Local-use ATC groups last, then largest: put timolol (mostly eye drops for
+  glaucoma) with systemic beta blockers, overlap 0.03 against 0.68.
+- Highest indication overlap, floor 0.25 (kept). The floor was set after
+  seeing the distribution (median best overlap 0.30); methotrexate (0.08) and
+  minoxidil (0.07) have no class that shares their indications. With the
+  floor at 0 (2,050 medicines with a main class) the OMOP difference is −0.119
+  (−0.153 to −0.087) on 331 pairs and Harpaz −0.088 (−0.142 to −0.043) on 119,
+  so the conclusion does not depend on it.
+
+A test caught a bug before release: DuckDB's `least()` ignores NULL, so a
+class with no other members got an indication overlap of 1.0. It could not
+become a main class (no comparator reports), but the published overlap would
+have been wrong.
+
 ## Guarding against fooling ourselves
 
 - The signal definition, the emerging rule and the thresholds are fixed in

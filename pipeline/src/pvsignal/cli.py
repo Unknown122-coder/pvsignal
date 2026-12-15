@@ -268,6 +268,53 @@ def cube() -> None:
 
 
 @app.command()
+def classes() -> None:
+    """Each medicine against its own ATC class (primary variant; needs signals, flags)."""
+    from pvsignal import benchmark as bm
+    from pvsignal import classes as cl
+    from pvsignal import drugs
+    from pvsignal.config import gold_dir, reference_dir, silver_dir
+    from pvsignal.fetch import make_client
+
+    table = silver_dir() / "drug_classes.parquet"
+    cache = drugs.Cache(data_dir() / "cache" / "rxnav.sqlite")
+    with make_client() as client:
+        f = cl.fetch(silver_dir(), table, drugs.rxnav_getter(cache, client))
+    typer.echo(
+        f"classes: {f['with_class']:,} of {f['ingredients']:,} ingredients in "
+        f"{f['classes']:,} ATC level-4 classes ({f['memberships']:,} memberships)"
+    )
+    b = reference_dir() / "benchmarks"
+    refs = [
+        bm.RefSet("omop", b / "omop_pairs.csv", b / "omop_events.csv"),
+        bm.RefSet("harpaz2014", b / "harpaz2014_pairs.csv", b / "harpaz2014_events.csv"),
+    ]
+    m = cl.build(silver_dir(), gold_dir() / "primary", table, refs,
+                 {"omop": None, "harpaz2014": "2012q4"}, temp_dir=data_dir() / "tmp")  # fmt: skip
+    mm = m["main"]
+    typer.echo(
+        f"{mm['drugs_with_main_class']:,} of {m['published_drugs']:,} medicines have "
+        f"a main class; {mm['pairs_with_main_class']:,} of {m['published_pairs']:,} pairs"
+    )
+    typer.echo(
+        f"signals that hold against the class: {mm['signals_hold']:,} of "
+        f"{mm['signals_database']:,}; new: {mm['signals_only_class']:,}"
+    )
+    for k, v in m["by_flag"].items():
+        typer.echo(
+            f"  {k}: {v['hold']:,} of {v['signals']:,} hold; median IC "
+            f"{v['median_ic_database']} -> {v['median_ic_class']}"
+        )
+    for k, v in m["benchmark"].items():
+        x = v["ic025_auc"]
+        typer.echo(
+            f"{k}: {v['pairs_with_class']} pairs; IC025 AUC {x['database']} -> "
+            f"{x['class']} (difference {x['difference']}, 95% CI {x['difference_ci95']})"
+        )
+    typer.echo(f"done in {m['seconds']}s")
+
+
+@app.command()
 def publish() -> None:
     """Gold to the explorer's static files in data/publish/ (needs flags and benchmark)."""
     import shutil

@@ -69,6 +69,30 @@ const STATUS: Record<string, string> = { before: "On our list before", same: "Fi
   after: "Only later", not_flagged: "Not a signal then", no_reports: "No reports" };
 const fdaClinical = fda ? fda.items.filter((x) => x.scope === "clinical")
   .sort((a, b) => b.fda_quarter.localeCompare(a.fda_quarter) || (b.lead_quarters ?? -1) - (a.lead_quarters ?? -1)) : [];
+// Class comparator (classes.py): each medicine against its own ATC class.
+type ClassBench = { pairs_with_class: number; positive: number; negative: number;
+  ic025_auc: { database: number; class: number; difference: number; difference_ci95: [number, number] };
+  signal: Record<"database" | "class", { sensitivity: number; specificity: number }>;
+  positives_lost: { drug: string; event: string; class: string }[] };
+type ClassFlag = { signals: number; hold: number; median_ic_database: number; median_ic_class: number; median_ic_drop: number };
+type ClassExample = { drug: string; slug: string | null; event: string; kind: string; basis: string; a: number;
+  ic025_database: number; class: string | null; overlap: number | null; main: boolean; ic025_class: number | null;
+  signal_class: boolean | null };
+const cc = (validation as any).class_comparator as undefined | {
+  min_comparator: number; min_overlap: number; published_drugs: number; published_pairs: number;
+  main: { drugs_with_main_class: number; pairs_with_main_class: number; signals_database: number;
+    signals_hold: number; signals_only_class: number };
+  by_flag: Record<"likely_indication" | "other", ClassFlag>; benchmark: Record<string, ClassBench>;
+  examples: ClassExample[] };
+const CLASS_SETS: [string, string][] = [["omop/narrow", "OMOP"], ["harpaz2014/narrow", "Harpaz 2014 (to 2012)"]];
+const thou = (x: number) => x.toLocaleString("en-US");
+const ex = cc?.examples ?? [];
+const exSpecific = ex.filter((x) => x.kind === "drug-specific action" && x.main);
+const exClass = ex.filter((x) => x.kind === "class labelling" && x.main);
+const exNone = ex.filter((x) => !x.main);
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const word = (k: number) => WORDS[k] ?? String(k);
+const fold = (drop: number) => (2 ** drop).toFixed(1);
 const ltRows = (validation.lead_time_narrow as any[]).slice().sort((a, b) => (b.ic025_lead ?? -999) - (a.ic025_lead ?? -999));
 ---
 
@@ -265,6 +289,102 @@ const ltRows = (validation.lead_time_narrow as any[]).slice().sort((a, b) => (b.
       </>
     )}
 
+    {cc && (
+      <>
+        <h2 id="class">Against each medicine's own class</h2>
+        <p>
+          Compared with every other medicine, a medicine's reports carry the events of the condition it treats:
+          insulin reports mention high blood sugar, arthritis drugs mention arthritis. The class comparator measures
+          the same pairs against the other medicines of the medicine's ATC class only, which are mostly given for the
+          same conditions. A class counts as the medicine's comparator when it has at least{" "}
+          {thou(cc.min_comparator)} reports that do not name the medicine and shares at least{" "}
+          {p0(cc.min_overlap)} of the stated reasons for use. {thou(cc.main.drugs_with_main_class)} of{" "}
+          {thou(cc.published_drugs)} medicines have one, covering {p0(cc.main.pairs_with_main_class / cc.published_pairs)} of
+          published pairs. Against their class, {thou(cc.main.signals_hold)} of {thou(cc.main.signals_database)} signals
+          ({p0(cc.main.signals_hold / cc.main.signals_database)}) still hold.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Reference set</th><th scope="col" class="n">Pairs (known)</th>
+              <th scope="col" class="n">AUC, all → class</th><th scope="col" class="n">Difference (95% CI)</th>
+              <th scope="col" class="n">Sensitivity</th><th scope="col" class="n">Specificity</th></tr></thead>
+            <tbody>
+              {CLASS_SETS.filter(([k]) => cc.benchmark[k]).map(([k, label]) => {
+                const b = cc.benchmark[k]!;
+                return (
+                  <tr><td>{label}</td><td class="n">{b.pairs_with_class} ({b.positive})</td>
+                    <td class="n">{f2(b.ic025_auc.database)} → {f2(b.ic025_auc.class)}</td>
+                    <td class="n">{f2(b.ic025_auc.difference)} ({f2(b.ic025_auc.difference_ci95[0])} to {f2(b.ic025_auc.difference_ci95[1])})</td>
+                    <td class="n">{p0(b.signal.database.sensitivity)} → {p0(b.signal.class.sensitivity)}</td>
+                    <td class="n">{p0(b.signal.database.specificity)} → {p0(b.signal.class.specificity)}</td></tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted">Each cell reads all medicines → own class, on the pairs whose medicine has a class.
+          AUC uses IC025; sensitivity and specificity use the signal rule.</p>
+        <p>
+          <strong>On the reference sets the class comparator does worse, not better.</strong> Specificity hardly moves;
+          sensitivity falls, because many known reactions are shared by a whole class. Measured against its class, a
+          member does not stand out for a reaction every member has: NSAIDs and stomach bleeding, triptans and heart
+          attack, ACE inhibitors and kidney injury. The comparator answers a different question, whether this medicine
+          differs from its class, so it is a sensitivity analysis on each pair page and not the signal rule.
+        </p>
+        <p>
+          It does what it is for. Signals flagged as a likely indication lose more against the class: their median IC
+          falls from {f2(cc.by_flag.likely_indication.median_ic_database)} to {f2(cc.by_flag.likely_indication.median_ic_class)},
+          observed against expected about {fold(cc.by_flag.likely_indication.median_ic_drop)} times smaller, against{" "}
+          {f2(cc.by_flag.other.median_ic_database)} to {f2(cc.by_flag.other.median_ic_class)} for other signals.
+        </p>
+        <details>
+          <summary class="small">Known reactions found against all medicines but not against the class (OMOP, {cc.benchmark["omop/narrow"]?.positives_lost.length ?? 0})</summary>
+          <ul class="small cols">
+            {(cc.benchmark["omop/narrow"]?.positives_lost ?? []).map((x) => (
+              <li>{x.drug}, {x.event.toLowerCase()} <span class="muted">({x.class})</span></li>
+            ))}
+          </ul>
+        </details>
+
+        <h3>Pairs with a known answer</h3>
+        <p class="small">
+          {word(ex.length)[0]!.toUpperCase() + word(ex.length).slice(1)} pairs we checked by hand, all of them shown, including those that do not fit the pattern. Where the
+          regulator acted on one medicine alone, the class comparator should keep the signal; where the warning is on
+          every label in the class, it should weaken.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Pair</th><th scope="col">What regulators did</th><th scope="col">Class</th>
+              <th scope="col" class="n">IC025, all medicines</th><th scope="col" class="n">IC025, own class</th>
+              <th scope="col">Against the class</th></tr></thead>
+            <tbody>
+              {cc.examples.map((x) => (
+                <tr><td>{x.slug ? <a href={pairUrl(x.slug, x.event)}>{x.drug}, {x.event.toLowerCase()}</a> : `${x.drug}, ${x.event.toLowerCase()}`}</td>
+                  <td class="small">{x.basis}.</td>
+                  <td class="small">{x.class ?? "–"}{x.class && !x.main ? ` (shares ${p0(x.overlap ?? 0)} of reasons for use: not used)` : ""}</td>
+                  <td class="n">{f2(x.ic025_database)}</td><td class="n">{f2(x.ic025_class ?? undefined)}</td>
+                  <td>{!x.main ? "No comparison" : x.signal_class ? "Still a signal" : "Not a signal"}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted">
+          Of the {word(exSpecific.length)} pairs where the regulator acted on one medicine and a class comparison
+          exists, {word(exSpecific.filter((x) => x.signal_class).length)} keep their signal against the class. Of the{" "}
+          {word(exClass.length)} pairs with a class-wide warning, {word(exClass.filter((x) => !x.signal_class).length)} lose
+          it; the rest weaken but hold (levofloxacin's tendon problems and liraglutide's pancreatitis reports stand
+          out from their classes). {exNone.map((x) => x.drug).join(" and ")} get no comparison: reasons for use are
+          matched as exact terms, so "type 2 diabetes mellitus" and "diabetes mellitus" count as different, and their
+          class shares {p0(exNone[0]?.overlap ?? 0)} of them, just under the bar.
+        </p>
+        <p class="small muted">
+          ATC classes: WHO Collaborating Centre for Drug Statistics Methodology, through the NLM's RxClass; used
+          non-commercially, with class names only. The per-pair results are in{" "}
+          <a href="/data">classcomp.parquet</a>.
+        </p>
+      </>
+    )}
+
     <h2 id="caveats">What this does not show</h2>
     <ul>
       <li>Reference sets are small, and biased toward well-studied medicines and outcomes.</li>
@@ -284,6 +404,7 @@ const ltRows = (validation.lead_time_narrow as any[]).slice().sort((a, b) => (b.
 <style>
   article { max-width: 52rem; }
   .lede { font-size: 1.1rem; color: var(--ink-2); }
+  .cols { columns: 2 18rem; column-gap: 2rem; padding-left: 1.1rem; }
   figure { margin: 1rem 0; }
   .chart { display: block; max-width: 100%; height: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
   .grid { stroke: var(--hairline); }

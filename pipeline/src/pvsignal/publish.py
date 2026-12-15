@@ -18,6 +18,8 @@ fixed number formats, gzip with mtime 0.
     events/<bucket>.json.gz events by bucket(event_key): per-quarter cases, drugs with a >= 3
     parquet/*.parquet       the same results as tables, for download (see write_parquet)
     cube/                   case counts by age band, sex and year, for the workbench (cube.py)
+Class comparator (classes.py): each drug file names the medicine's main ATC class and
+gives each row's n_event_class; class names only, never ATC codes, with attribution.
 
 Only aggregate counts are published, and only Preferred Term names (no MedDRA
 codes or hierarchy). IME/DME appear as yes/no flags, never as lists.
@@ -61,6 +63,8 @@ FLAG_BITS = {
     "dme": 256, "on_label": 512,
 }  # fmt: skip
 LABEL_KNOWN = 1024
+CLASS_MEASURES = ("expected", "ic", "ic025", "ic975", "prr", "prr_lower", "prr_upper",
+                  "ror", "ror_lower", "ror_upper")  # fmt: skip
 # Event bits.
 EV_IME, EV_DME, EV_NON_CLINICAL = 1, 2, 4
 
@@ -143,7 +147,7 @@ def write_parquet(con: duckdb.DuckDBPyConnection, p: Path, out: Path) -> dict[st
     d.mkdir(parents=True, exist_ok=True)
     opts = "(FORMAT parquet, COMPRESSION zstd, COMPRESSION_LEVEL 9)"
     measures = ", ".join(f"round({m}, 4)::FLOAT AS {m}" for m in PARQUET_MEASURES)
-    tables = ("signals", "flags", "history", "series", "margins", "benchmark")
+    tables = ("signals", "flags", "history", "series", "margins", "benchmark", "classcomp")
     src = {n: (p / f"{n}.parquet").as_posix() for n in tables}
     queries = {
         "signals": f"""SELECT drug_rxcui, drug, event_key, event, a, n_drug, n_event, n,
@@ -156,6 +160,15 @@ def write_parquet(con: duckdb.DuckDBPyConnection, p: Path, out: Path) -> dict[st
         "series": f"SELECT * FROM '{src['series']}' ORDER BY drug_rxcui, event_key",
         "margins": f"SELECT * FROM '{src['margins']}' ORDER BY kind, key",
         "benchmark": f"SELECT * FROM '{src['benchmark']}' ORDER BY ALL",
+        # Main class only, one row per pair; ATC codes stay out (names, with attribution).
+        "classcomp": f"""SELECT c.drug_rxcui, s.drug, c.event_key, s.event, c.class_name,
+                       c.members AS class_members, round(c.overlap, 4)::FLOAT AS indication_overlap,
+                       c.a, c.n_drug, c.n_event_class, c.n_class,
+                       {", ".join(f"round(c.{m}, 4)::FLOAT AS {m}" for m in CLASS_MEASURES)},
+                       c.signal, c.signal_database
+                       FROM '{src['classcomp']}' c
+                       JOIN '{src['signals']}' s USING (drug_rxcui, event_key)
+                       WHERE c.main ORDER BY c.drug_rxcui, c.event_key""",
     }  # fmt: skip
     sizes: dict[str, int] = {}
     for name, sql in queries.items():
@@ -165,6 +178,60 @@ def write_parquet(con: duckdb.DuckDBPyConnection, p: Path, out: Path) -> dict[st
         con.execute(f"COPY ({sql}) TO '{target.as_posix()}' {opts}")
         sizes[name] = target.stat().st_size
     return sizes
+
+
+def class_validation(
+    con: duckdb.DuckDBPyConnection,
+    m: dict[str, Any],
+    ccp: Path,
+    signals: str,
+    repo: Path,
+    slugs: dict[str, str],
+) -> dict[str, Any]:
+    """The class-comparator results for the validation page: coverage, the benchmark,
+    the reference positives it loses, and the illustrative pairs (reference/class_examples.csv)."""
+    import csv
+
+    names: dict[str, str] = {}
+    for ref in ("omop", "harpaz2014"):
+        path = repo / "reference" / "benchmarks" / f"{ref}_pairs.csv"
+        if path.exists():
+            with path.open(encoding="utf-8", newline="") as fh:
+                names |= {x["drug_rxcui"]: x["drug"] for x in csv.DictReader(fh)}
+    bench: dict[str, Any] = {}
+    for key, v in m["benchmark"].items():
+        lost = [x.split("|") for x in v.get("positives_lost", [])]
+        bench[key] = {**{k: x for k, x in v.items() if k != "positives_lost"},
+                      "positives_lost": [{"drug": names.get(rx, rx), "event": ev, "class": cl}
+                                         for rx, ev, cl in lost]}  # fmt: skip
+    examples: list[dict[str, Any]] = []
+    path = repo / "reference" / "class_examples.csv"
+    if path.exists():
+        with path.open(encoding="utf-8", newline="") as fh:
+            for x in csv.DictReader(fh):
+                row = con.execute(f"""
+                    SELECT s.drug_rxcui, s.event, s.a, s.ic025, c.class_name, c.overlap, c.main,
+                           c.ic025, c.signal
+                    FROM '{signals}' s LEFT JOIN '{ccp.as_posix()}' c
+                      ON c.drug_rxcui = s.drug_rxcui AND c.event_key = s.event_key AND c.eligible
+                    WHERE lower(s.drug) = ? AND s.event_key = ?
+                    ORDER BY c.main DESC NULLS LAST, c.overlap DESC NULLS LAST LIMIT 1
+                """, [x["drug"].lower(), x["event_key"]]).fetchone()  # fmt: skip
+                if row is None:
+                    raise ValueError(
+                        f"class example not in the signals: {x['drug']} / {x['event_key']}"
+                    )
+                examples.append({
+                    "drug": x["drug"], "slug": slugs.get(str(row[0])), "event": row[1],
+                    "kind": x["kind"], "basis": x["basis"], "a": int(row[2]),
+                    "ic025_database": r(row[3], 3), "class": row[4], "overlap": r(row[5], 3),
+                    "main": bool(row[6]), "ic025_class": r(row[7], 3),
+                    "signal_class": None if row[8] is None else bool(row[8]),
+                })  # fmt: skip
+    keep = ("class_version", "min_comparator", "min_overlap", "published_drugs",
+            "published_pairs", "published_signals", "eligible_classes", "main",
+            "by_flag")  # fmt: skip
+    return {**{k: m[k] for k in keep}, "benchmark": bench, "examples": examples}
 
 
 def _rows(con: duckdb.DuckDBPyConnection, sql: str) -> list[dict[str, Any]]:
@@ -295,6 +362,27 @@ def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
         """).fetchall():  # fmt: skip
             variant[(str(rx), str(ek))][v] = [int(a), r(ic025, 3), bool(sig)]
 
+    # --- class comparator: main class, or the best eligible one and why not -----
+    drug_class: dict[str, dict[str, Any]] = {}
+    n_event_class: dict[tuple[str, str], int] = {}
+    ccp = p / "classcomp.parquet"
+    if ccp.exists():
+        for rx, name, members, overlap, n_class, main in con.execute(f"""
+            SELECT drug_rxcui, class_name, members, overlap, n_class, main
+            FROM (SELECT DISTINCT drug_rxcui, class_id, class_name, members, overlap, n_class,
+                         eligible, main FROM '{ccp.as_posix()}' WHERE eligible)
+            QUALIFY row_number() OVER (PARTITION BY drug_rxcui
+                                       ORDER BY main DESC, overlap DESC, class_id) = 1
+        """).fetchall():  # fmt: skip
+            drug_class[str(rx)] = {
+                "name": name, "members": int(members), "overlap": r(overlap, 3),
+                "n": int(n_class), "used": bool(main),
+            }  # fmt: skip
+        for rx, ek, ne in con.execute(
+            f"SELECT drug_rxcui, event_key, n_event_class FROM '{ccp.as_posix()}' WHERE main"
+        ).fetchall():
+            n_event_class[(str(rx), str(ek))] = int(ne)
+
     # --- history change points (ever-signal pairs) -----------------------------
     series: dict[tuple[str, str], list[int]] = {
         (str(rx), str(ek)): [int(x) for x in a]
@@ -346,6 +434,8 @@ def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
             split[fnv1a(k) % n_buckets][k] = v
         for b in range(n_buckets):
             sizes["pairs"].append(write_gz(out / "pairs" / slug / f"{b}.json.gz", split[b]))
+        cls = drug_class.get(rx)
+        used = bool(cls and cls["used"])
         doc = {
             "rxcui": rx, "drug": d["drug"], "slug": slug, "cases": int(d["cases"]),
             "first_quarter": first, "per_quarter": per_quarter(cum),
@@ -355,8 +445,12 @@ def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
                 x["event"], int(x["a"]), int(x["n_event"]), r(x["ic"], 3), r(x["ic025"], 3),
                 r(x["ic975"], 3), r(x["ebgm"], 3), r(x["eb05"], 3), r(x["eb95"], 3),
                 status(x), flag_bits(x), x["first_signal_quarter"],
-            ] for x in rows],
+            ] + ([n_event_class.get((rx, x["event_key"]))] if used else []) for x in rows],
         }  # fmt: skip
+        if cls:
+            doc["class"] = cls
+        if used:
+            doc["columns"] = [*pair_cols, "n_event_class"]
         sizes["drugs"].append(write_gz(out / "drugs" / f"{slug}.json.gz", doc))
 
     # --- event bucket files ---------------------------------------------------------
@@ -466,6 +560,11 @@ def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
     if fda_csv.exists() and (p / "history.parquet").exists():
         validation["fda_signals"] = fdalist.track(con, p, fdalist.load(fda_csv), quarters, slugs)
         (out / fda_csv.name).write_bytes(fda_csv.read_bytes())  # the hand matching, published
+    cm = p / "_classcomp_manifest.json"
+    if cm.exists() and ccp.exists():
+        validation["class_comparator"] = class_validation(
+            con, read_json(cm), ccp, f["signals"], repo, slugs
+        )
     write_json(out / "validation.json", validation)
 
     repo_ref = repo / "reference"

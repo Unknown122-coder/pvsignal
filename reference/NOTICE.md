@@ -57,3 +57,12 @@ as Yugoslavia). "EU" follows FAERS's own use of that code.
 EMA's Important Medical Event list is made of MedDRA terms. It is downloaded
 at build time into the gitignored `data/` folder and is never committed or
 republished; see `docs/03-statistics.md`. Source: European Medicines Agency.
+
+## `class_examples.csv`
+
+Written for this project: twelve medicine and event pairs with the regulatory
+action behind each (a withdrawal, restriction or warning on one medicine, or a
+warning on every label in its class), used to illustrate the class comparator
+on the validation page. The ATC classes themselves are looked up at build time
+from the NLM's RxClass (WHO Collaborating Centre for Drug Statistics
+Methodology, Oslo); no ATC table is kept in this repository.
