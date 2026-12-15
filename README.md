@@ -95,7 +95,8 @@ potential-signals list, and opens an issue for each.
 
 ## Sources and licences
 
-Code: MIT ([LICENSE](LICENSE)). Published results: CC BY 4.0; cite the dataset as
+Code: MIT ([LICENSE](LICENSE)). Published results: CC BY 4.0. Third-party files in
+`reference/` keep their own licences ([NOTICE](reference/NOTICE.md)). Please cite the dataset as
 Khan A. *pvsignal* (2026), Hugging Face, doi:10.57967/hf/12466
 ([CITATION.cff](CITATION.cff)).
 
