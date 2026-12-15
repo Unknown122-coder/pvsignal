@@ -62,7 +62,7 @@ type FdaItem = { fda_quarter: string; products: string; fda_term: string; scope:
   status?: string; lead_quarters?: number | null; first_signal_quarter?: string | null; reports?: number;
   best?: { drug: string; event: string; a: number; ic025: number | null; slug: string | null } };
 const fda = (validation as any).fda_signals as { items: FdaItem[]; summary: { posted: number; clinical: number;
-  counts: Record<string, number>; median_lead_quarters: number | null;
+  counts: { before: number; same: number; after: number; not_flagged: number; no_reports: number }; median_lead_quarters: number | null;
   by_quarter: Record<string, Record<string, number>> } } | undefined;
 const fdaQ = (q: string) => { const [y, n] = q.split("q"); return `${["January–March", "April–June", "July–September", "October–December"][Number(n) - 1]} ${y}`; };
 const STATUS: Record<string, string> = { before: "On our list before", same: "First in the FDA's quarter",
