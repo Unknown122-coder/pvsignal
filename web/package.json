@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@astrojs/svelte": "^9.1.7",
+    "@duckdb/duckdb-wasm": "1.33.1-dev57.0",
     "astro": "^7.5.1",
     "svelte": "^5.61.0"
   },

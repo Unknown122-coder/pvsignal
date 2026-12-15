@@ -64,6 +64,8 @@
     <p class="small muted">Also reported under: {doc.names.join(", ")}.</p>
   {/if}
   <p class="caveat small">{STANDING_CAVEAT}</p>
+  <p class="small"><a href={`/workbench?drug=${doc.slug}`}>Compare subgroups in the workbench</a>: recompute
+    {doc.drug}'s signals for one sex, age band or span of years.</p>
 
   <h2>Reports by quarter received</h2>
   <Columns values={doc.per_quarter} {quarters} label={`Reports naming ${doc.drug} as suspect, by the quarter the FDA first received them`} />

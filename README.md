@@ -48,7 +48,8 @@ flowchart LR
   E --> F[signals<br/>PRR, ROR, IC, EBGM<br/>6 analysis variants]
   F --> G[history<br/>per-quarter replay,<br/>emerging rule]
   G --> H[flags<br/>label, indication,<br/>artefacts]
-  H --> I[benchmark<br/>OMOP, Harpaz,<br/>FDA lists]
+  H --> M[cube<br/>counts by age, sex, year]
+  M --> I[benchmark<br/>OMOP, Harpaz,<br/>FDA lists]
   I --> J[publish<br/>JSON shards + Parquet]
   J --> K[(Hugging Face<br/>dataset)]
   J --> L[Astro site<br/>on Vercel]
@@ -59,6 +60,10 @@ Python 3.12, DuckDB and Parquet throughout; the empirical Bayes model (MGPS) is
 written from scratch and checked against R's openEBGM. The site is Astro with
 Svelte islands; it recomputes each pair's statistics in the browser from the
 published counts, and every pair page shows its 2×2 table and the arithmetic.
+The [workbench](https://pvsignal.vercel.app/workbench) goes one step further:
+DuckDB-WASM sums a pre-aggregated cube (age band × sex × year received) in the
+browser, so any medicine's signals can be recomputed for a subgroup of reports
+without a server.
 
 ## Run it
 

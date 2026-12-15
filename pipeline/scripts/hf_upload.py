@@ -112,12 +112,14 @@ def main() -> None:
     # also removes its own files that a newer publish no longer writes. A pattern's *
     # also matches "/", so the root files are named exactly.
     root = ["manifest.json", "methods.json", "validation.json", "feed*.json.gz",
-            "search_*.json.gz", "fda_potential_signals.csv", "parquet/*"]  # fmt: skip
+            "search_*.json.gz", "fda_potential_signals.csv", "parquet/*",
+            "cube/*.parquet"]  # fmt: skip
     parts: list[tuple[str, list[str], list[str]]] = [
         ("site files and Parquet", root, []),
         ("drug shards", ["drugs/*"], ["drugs/*"]),
         ("event shards", ["events/*"], ["events/*"]),
         ("pair shards", ["pairs/**"], ["pairs/**"]),
+        ("workbench cube, one file per drug", ["cube/pairs/*"], ["cube/pairs/*"]),
     ]
     for what, allow, stale in parts:
         api.upload_folder(repo_id=REPO, repo_type="dataset", folder_path=out,

@@ -17,6 +17,7 @@ fixed number formats, gzip with mtime 0.
                             in ``pair_buckets`` files by fnv1a(event_key)
     events/<bucket>.json.gz events by bucket(event_key): per-quarter cases, drugs with a >= 3
     parquet/*.parquet       the same results as tables, for download (see write_parquet)
+    cube/                   case counts by age band, sex and year, for the workbench (cube.py)
 
 Only aggregate counts are published, and only Preferred Term names (no MedDRA
 codes or hierarchy). IME/DME appear as yes/no flags, never as lists.
@@ -25,6 +26,7 @@ codes or hierarchy). IME/DME appear as yes/no flags, never as lists.
 import gzip
 import json
 import re
+import shutil
 import subprocess
 import time
 from collections import defaultdict
@@ -482,6 +484,16 @@ def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
             methods[name] = m
     write_json(out / "methods.json", methods)
     parquet_sizes = write_parquet(con, p, out)
+    # The workbench cube, as built (pvsignal cube); absent before that stage has run.
+    if (out / "cube").exists():
+        shutil.rmtree(out / "cube")
+    if (p / "cube").exists():
+        shutil.copytree(p / "cube", out / "cube")
+        for f in sorted((out / "cube").glob("*.parquet")):
+            parquet_sizes[f"cube/{f.name}"] = f.stat().st_size
+        parquet_sizes["cube/pairs/"] = sum(
+            f.stat().st_size for f in (out / "cube" / "pairs").glob("*")
+        )
 
     # --- manifest ----------------------------------------------------------------------------
     primary_bench = validation["variants"].get("primary", {})
@@ -512,6 +524,9 @@ def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
         "sizes_bytes": {k: {"files": len(v), "total": sum(v), "max": max(v)}
                         for k, v in sorted(sizes.items())},
         "parquet_bytes": parquet_sizes,
+        "cube": {k: v for k, v in read_json(p / "_cube_manifest.json").items()
+                 if k in ("rows", "pair_files", "age_bands", "sexes")}
+        if (p / "_cube_manifest.json").exists() else None,
         "seconds": round(time.time() - t0),
     }  # fmt: skip
     write_json(out / "manifest.json", manifest)

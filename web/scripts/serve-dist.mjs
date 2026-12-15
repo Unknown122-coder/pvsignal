@@ -42,6 +42,20 @@ createServer((req, res) => {
     createReadStream(join(dist, "404.html")).pipe(res);
     return;
   }
-  res.writeHead(200, { "Content-Type": TYPES[extname(found)] ?? "application/octet-stream" });
+  // Byte ranges, as Vercel and Hugging Face serve them: the workbench reads Parquet this way.
+  const size = statSync(found).size;
+  const type = TYPES[extname(found)] ?? "application/octet-stream";
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? "");
+  if (m && (m[1] || m[2])) {
+    const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+    const end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+    res.writeHead(206, { "Content-Type": type, "Accept-Ranges": "bytes",
+      "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": end - start + 1 });
+    if (req.method === "HEAD") return res.end();
+    createReadStream(found, { start, end }).pipe(res);
+    return;
+  }
+  res.writeHead(200, { "Content-Type": type, "Accept-Ranges": "bytes", "Content-Length": size });
+  if (req.method === "HEAD") return res.end();
   createReadStream(found).pipe(res);
 }).listen(port, () => console.log(`serving dist on http://localhost:${port}`));

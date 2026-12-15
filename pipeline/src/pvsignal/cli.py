@@ -256,6 +256,18 @@ def flags() -> None:
 
 
 @app.command()
+def cube() -> None:
+    """Case counts by age band, sex and year for the workbench (primary variant)."""
+    from pvsignal import cube as cb
+    from pvsignal.config import gold_dir, silver_dir
+
+    m = cb.build(silver_dir(), gold_dir() / "primary", temp_dir=data_dir() / "tmp")
+    for k, v in m["rows"].items():
+        typer.echo(f"{k:8} {v:>12,} rows  {m['bytes'][k] / 1e6:8.1f} MB")
+    typer.echo(f"done in {m['seconds']}s")
+
+
+@app.command()
 def publish() -> None:
     """Gold to the explorer's static files in data/publish/ (needs flags and benchmark)."""
     import shutil

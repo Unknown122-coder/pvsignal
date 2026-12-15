@@ -1,0 +1,42 @@
+---
+import Base from "../layouts/Base.astro";
+import Workbench from "../components/Workbench.svelte";
+import manifest from "../data/manifest.json";
+
+const lastYear = Number(manifest.data_through.slice(0, 4));
+---
+
+<Base title="Workbench" description="Recompute a medicine's signals for a subgroup of reports, by sex, age band and year, in your browser.">
+  <h1>Workbench</h1>
+  <p class="lede">
+    Pick a medicine, narrow the reports by sex, age band and the year the FDA received them, and see which events are
+    signals in that subgroup. The counts are summed in your browser by DuckDB, from the same published files anyone
+    can download, and the measures are computed as on every pair page.
+  </p>
+  <!-- Before first paint: a link that names a medicine will fill the space below, so hold it. -->
+  <script is:inline>if (new URLSearchParams(location.search).has("drug")) document.documentElement.classList.add("wb-drug");</script>
+  <Workbench client:load {lastYear} />
+  <noscript><p>The workbench runs a database in your browser and needs JavaScript. The counts behind it are on the
+    <a href="/data">data page</a>.</p></noscript>
+  <h2>Read a subgroup with care</h2>
+  <ul class="small">
+    <li>Age is missing from 43% of reports and sex from 13%. "Not stated" is a group of its own, and narrowing by age
+      drops those reports rather than sharing them out.</li>
+    <li>A smaller group has fewer cases, so fewer events can reach the signal rule, and an interval that is wide is
+      wide for a reason. A signal that disappears in a subgroup has not been ruled out there.</li>
+    <li>Look at enough subgroups and some will differ by chance. A difference is a question for a reviewer, not a
+      finding.</li>
+    <li>The comparison inside a subgroup is with all other medicines in the same subgroup, which takes out some, not
+      all, of the differences in who reports what. Only pairs with at least three reports across all data are counted.</li>
+  </ul>
+  <p class="small muted">
+    The query engine (DuckDB-WASM, about 6 MB) is loaded from the jsDelivr CDN when this page opens. The case counts,
+    about 60 MB in all, stay on the data host; only the selected medicine's part is fetched.
+  </p>
+</Base>
+
+<style>
+  .lede { font-size: 1.1rem; color: var(--ink-2); max-width: var(--measure); }
+  ul { max-width: var(--measure); }
+  li { margin-bottom: 0.35rem; }
+</style>

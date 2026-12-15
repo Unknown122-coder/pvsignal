@@ -6,6 +6,8 @@ const base = (import.meta.env.PUBLIC_DATA_URL as string | undefined) ?? "/data";
 const n = (x: number) => new Intl.NumberFormat("en-US").format(x);
 const mb = (b: number | undefined) => (b == null ? "–" : `${(b / 1e6).toFixed(b < 1e7 ? 1 : 0)} MB`);
 const pq = (manifest as { parquet_bytes?: Record<string, number> }).parquet_bytes ?? {};
+const cube = (manifest as { cube?: { rows: Record<string, number>; pair_files: number } }).cube
+  ?? { rows: { strata: 0 }, pair_files: 0 };
 const tables: [string, string][] = [
   ["signals", `Every medicine–event pair with at least ${manifest.min_cases} reports (${n(manifest.counts.published_pairs)} pairs): the counts a, n_drug, n_event and N, and all four measures with their intervals and signal flags.`],
   ["flags", "The flags for signal, emerging and recent-change pairs, with the shares behind them."],
@@ -46,6 +48,25 @@ const tables: [string, string][] = [
       {" "}{manifest.quarters[0]!.replace("q", " Q")} to {manifest.data_through.replace("q", " Q")}, the index of each series
       position.
     </p>
+
+    <h2 id="cube">The workbench cube</h2>
+    <p>
+      Case counts for every stratum of age band × sex × the year the FDA first received the report
+      ({n(cube.rows.strata ?? 0)} strata). Each case sits in exactly one stratum, so summing any set of strata gives a
+      subgroup's 2×2 table. The <a href="/workbench">workbench</a> reads these files in the browser.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">File</th><th scope="col">Contents</th><th scope="col" class="n">Size</th></tr></thead>
+        <tbody>
+          <tr><td><a href={`${base}/cube/strata.parquet`} download><code>cube/strata.parquet</code></a></td><td>stratum_id, age_band, sex, year, and n, the reports in the stratum.</td><td class="n">{mb(pq["cube/strata.parquet"])}</td></tr>
+          <tr><td><a href={`${base}/cube/drugs.parquet`} download><code>cube/drugs.parquet</code></a></td><td>drug_id, stratum_id, n: reports naming the medicine as suspect.</td><td class="n">{mb(pq["cube/drugs.parquet"])}</td></tr>
+          <tr><td><a href={`${base}/cube/events.parquet`} download><code>cube/events.parquet</code></a></td><td>event_id, stratum_id, n: reports with the event.</td><td class="n">{mb(pq["cube/events.parquet"])}</td></tr>
+          <tr><td><a href={`${base}/cube/dims.parquet`} download><code>cube/dims.parquet</code></a></td><td>kind (drug or event), id, key (RxCUI or event key) and name.</td><td class="n">{mb(pq["cube/dims.parquet"])}</td></tr>
+          <tr><td><code>cube/pairs/&lt;drug_id&gt;.parquet</code></td><td>One file per medicine ({n(cube.pair_files)} files): event_id, stratum_id and a, for pairs with at least {manifest.min_cases} reports overall.</td><td class="n">{mb(pq["cube/pairs/"])}</td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <h2>Reproduce a pair page</h2>
     <p>With <a href="https://duckdb.org/">DuckDB</a>, from the downloaded <code>signals.parquet</code>:</p>

@@ -224,6 +224,9 @@ def test_publish_end_to_end(silver: Path, tmp_path: Path) -> None:
     pq.write_table(pa.table({"drug_rxcui": ["1"], "event_key": ["nausea"],
                              "sections": [["AR"]]}), lab)  # fmt: skip
     flags.build(silver, out, lab, all_pairs=True)
+    from pvsignal import cube
+
+    cube.build(silver, out)
     pub = tmp_path / "publish"
     m = publish.build(gold, silver, pub, tmp_path)
 
@@ -244,6 +247,7 @@ def test_publish_end_to_end(silver: Path, tmp_path: Path) -> None:
     sig = pq.read_table(pub / "parquet" / "signals.parquet")
     assert sig.num_rows == m["counts"]["published_pairs"]
     assert set(m["parquet_bytes"]) >= {"signals", "flags", "history", "series", "margins"}
+    assert (pub / "cube" / "pairs").is_dir() and "cube/strata.parquet" in m["parquet_bytes"]
 
     # Same inputs, same bytes, for every file but the manifest (build date, timing).
     def snapshot() -> dict[str, bytes]:
@@ -253,3 +257,44 @@ def test_publish_end_to_end(silver: Path, tmp_path: Path) -> None:
     before = snapshot()
     publish.build(gold, silver, pub, tmp_path)
     assert snapshot() == before
+
+
+def test_cube_sums_back_to_the_pair_counts(
+    silver: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from pvsignal import cube
+
+    out = tmp_path / "primary"
+    aggregate.build(silver, out, aggregate.PRIMARY)
+    signals.run(out)
+    monkeypatch.setattr(cube, "MIN_CASES", 1)  # the fixture's pairs all have a < 3
+    m = cube.build(silver, out)
+    assert m["cases"] == 5
+    c = out / "cube"
+    strata = pq.read_table(c / "strata.parquet").to_pylist()
+    # Strata are age band x sex x first-received year; the fixture's age band (18-64)
+    # is not one of the real ones and must still be kept, not dropped.
+    assert sorted((s["sex"], s["year"]) for s in strata) == [
+        ("F", 2020),
+        ("F", 2021),
+        ("M", 2020),
+        ("M", 2021),
+    ]
+    assert sum(s["n"] for s in strata) == 5
+    dims = pq.read_table(c / "dims.parquet").to_pylist()
+    name = {(d["kind"], d["id"]): d["key"] for d in dims}
+    got: dict[tuple[str, str], int] = {}
+    for f in sorted((c / "pairs").glob("*.parquet")):
+        drug = name[("drug", int(f.stem))]
+        rows = pq.read_table(f).to_pylist()
+        assert [r["event_id"] for r in rows] == sorted(r["event_id"] for r in rows)
+        for r in rows:
+            k = (drug, name[("event", r["event_id"])])
+            got[k] = got.get(k, 0) + r["a"]
+    sig = pq.read_table(out / "signals.parquet").to_pylist()
+    assert got == {(s["drug_rxcui"], s["event_key"]): s["a"] for s in sig}
+    n_drug: dict[str, int] = {}
+    for r in pq.read_table(c / "drugs.parquet").to_pylist():
+        n_drug[name[("drug", r["drug_id"])]] = n_drug.get(name[("drug", r["drug_id"])], 0) + r["n"]
+    assert n_drug == {s["drug_rxcui"]: s["n_drug"] for s in sig}
+    assert m["pair_files"] == 2

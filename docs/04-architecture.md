@@ -17,9 +17,10 @@ Why:
 - Reproducibility. The published files are the result. Anybody can download
   the same Parquet the site reads and check a number.
 
-What is given up: arbitrary cohort queries on raw cases. That is recovered
-later, in the browser, with DuckDB-WASM over a pre-aggregated cube (roadmap
-M8).
+What is given up: arbitrary cohort queries on raw cases. Part of that is
+recovered in the browser with DuckDB-WASM over a pre-aggregated cube (the
+workbench, built in M8): subgroups by age band, sex and year, though not by
+anything the cube does not keep.
 
 ## System diagram
 
@@ -68,6 +69,7 @@ layer, writes the next, and records a manifest.
 | Statistics | `pvsignal stats` | gold counts | `gold/signals`, `gold/signal_history` | PRR, ROR, IC, EBGM; sensitivity variants |
 | Emerging | `pvsignal emerging` | history, OnSIDES, EMA lists | `gold/emerging` | Emerging rule, flags |
 | Validate | `pvsignal validate` | gold, reference sets | `gold/validation.json` | Reconciliation, benchmarks, lead time |
+| Cube | `pvsignal cube` | silver | `gold/primary/cube/` | Case counts by age band, sex and year received, one pair file per drug, for the workbench |
 | Publish | `pvsignal publish` | gold | `publish/` | Site shards, search index, public Parquet, manifest |
 | All | `pvsignal build` | | | Runs the stages whose inputs changed |
 

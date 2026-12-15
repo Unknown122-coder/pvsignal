@@ -182,7 +182,8 @@ Status (2026-12-15):
 
 In rough order of value:
 
-1. Workbench: DuckDB-WASM over the stratified cube.
+1. Workbench: DuckDB-WASM over the stratified cube. Built 2026-12-16
+   (docs/05, Workbench).
 2. Class-comparator disproportionality.
 3. Short write-up of the validation results in the form of a methods paper or
    preprint, following READUS-PV.

@@ -75,9 +75,36 @@ about each. Misses are shown, not hidden.
 ### Data `/data`
 Download links, schema, licence, citation with DOI, changelog by quarter.
 
-### Workbench `/workbench` (M8)
-DuckDB-WASM over the cube: pick a drug, restrict by sex, age band and years,
-and recompute disproportionality in the browser.
+### Workbench `/workbench` (M8, built 2026-12-16)
+DuckDB-WASM over the cube: pick a medicine, restrict by sex, age band and the
+year the FDA first received the report, and recompute the 2×2 tables and all
+measures in the browser. As built:
+
+- The cube (`pvsignal cube`, cube.py) holds case counts per stratum: 6 age
+  bands × 3 sexes (with "not stated" as its own group) × years, 495 strata in
+  all. Each case is in exactly one stratum, so any set of strata sums to a
+  subgroup's a, n_drug, n_event and N. Pairs below 3 reports overall are left
+  out, as on the rest of the site. The build checks that the strata sum to the
+  case count and the test checks that the cube sums back to the published
+  pair counts.
+- Files: four small tables (strata, drugs, events, dims; about 4 MB) loaded
+  whole, and one Parquet file per medicine for the pair counts (3,562 files,
+  57 MB in all; the largest, adalimumab, is 0.5 MB). The browser fetches the
+  files itself and hands them to DuckDB. DuckDB-WASM's own HTTP range reads
+  were tried first, over one sorted 53 MB file: with default settings it
+  downloaded the whole file, and with range probing forced on it failed to
+  open files at all, so per-drug files with plain requests won.
+- The engine (about 6 MB from jsDelivr, pinned to one version) starts 1.5 s
+  after load, or at once when a link names a medicine (`?drug=slug`).
+  Filters are kept in the URL. First result about 5.5 s on a cold load,
+  a subgroup change about 0.1 s of query time.
+- Lighthouse: 97 to 100 on the bare page, mobile and desktop; 89 on mobile
+  for a deep link, where the simulation charges the engine download to the
+  first paint (with real throttling that page paints at 1.7 s). Space for the
+  results is held before first paint so the notes below do not jump.
+- Checked against an independent recount from silver: semaglutide, women
+  18 to 44, all years gives 5,849 reports with the drug, 1,616,564 in all, and
+  myoglobinuria 6 of 42, as the workbench shows.
 
 ## Visual direction
 

@@ -93,7 +93,7 @@
     19703842,
     20044729
   ],
-  "commit": "4bb2d6c",
+  "commit": "66330e2",
   "counts": {
     "cases": 20044729,
     "default_feed": 6899,
@@ -104,6 +104,29 @@
     "published_pairs": 1828877,
     "recent_change": 33615,
     "signals": 774628
+  },
+  "cube": {
+    "age_bands": [
+      "0-17",
+      "18-44",
+      "45-64",
+      "65-74",
+      "75+",
+      "unknown"
+    ],
+    "pair_files": 3562,
+    "rows": {
+      "dims": 29904,
+      "drugs": 449822,
+      "events": 1889825,
+      "pairs": 30121877,
+      "strata": 495
+    },
+    "sexes": [
+      "F",
+      "M",
+      "unknown"
+    ]
   },
   "data_through": "2026q3",
   "event_buckets": 512,
@@ -116,6 +139,11 @@
   "min_cases": 3,
   "parquet_bytes": {
     "benchmark": 83865,
+    "cube/dims.parquet": 501844,
+    "cube/drugs.parquet": 705127,
+    "cube/events.parquet": 2791057,
+    "cube/pairs/": 56980934,
+    "cube/strata.parquet": 3588,
     "flags": 16481916,
     "history": 18907441,
     "margins": 1994246,
@@ -224,7 +252,7 @@
     "2026q2",
     "2026q3"
   ],
-  "seconds": 179,
+  "seconds": 181,
   "sizes_bytes": {
     "drugs": {
       "files": 4814,
