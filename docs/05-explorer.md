@@ -96,8 +96,11 @@ measures in the browser. As built:
   open files at all, so per-drug files with plain requests won.
 - The engine (about 6 MB from jsDelivr, pinned to one version) starts 1.5 s
   after load, or at once when a link names a medicine (`?drug=slug`).
-  Filters are kept in the URL. First result about 5.5 s on a cold load,
-  a subgroup change about 0.1 s of query time.
+  Filters are kept in the URL. The case-count tables, the engine and its
+  Parquet reader download in parallel (they ran one after another at first,
+  10 to 16 s live). Live with the data on Hugging Face, a cold first result
+  takes about 8.5 s, most of it the engine download; a subgroup change about
+  0.1 s of query time.
 - Lighthouse: 97 to 100 on the bare page, mobile and desktop; 89 on mobile
   for a deep link, where the simulation charges the engine download to the
   first paint (with real throttling that page paints at 1.7 s). Space for the

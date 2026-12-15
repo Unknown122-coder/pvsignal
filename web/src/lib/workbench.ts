@@ -49,6 +49,11 @@ async function bytes(path: string): Promise<Uint8Array> {
 export function connect(onStage: (s: string) => void = () => {}): Promise<Engine> {
   ready ??= (async () => {
     onStage("Loading the query engine");
+    // Everything independent starts at once: the case-count tables download while the
+    // engine does, and the Parquet reader loads while they finish.
+    const tables = ["strata", "drugs", "events", "dims"];
+    const files = Promise.all(tables.map((t) => bytes(`cube/${t}.parquet`)));
+    files.catch(() => {}); // reported when awaited below
     const duckdb = await import("@duckdb/duckdb-wasm");
     const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
     // A cross-origin worker script cannot be started directly; wrap it in a same-origin blob.
@@ -62,11 +67,12 @@ export function connect(onStage: (s: string) => void = () => {}): Promise<Engine
     // redirect and uses the browser cache, and only the chosen drug's file is needed.
     const register = (name: string, b: Uint8Array) => db.registerFileBuffer(name, b);
     const conn = (await db.connect()) as unknown as Conn;
+    const parquet = conn.query("LOAD parquet");
     onStage("Loading case counts");
-    const tables = ["strata", "drugs", "events", "dims"];
-    const files = await Promise.all(tables.map((t) => bytes(`cube/${t}.parquet`)));
+    const got = await files;
+    await parquet;
     for (const [i, t] of tables.entries()) {
-      await register(`${t}.parquet`, files[i]!);
+      await register(`${t}.parquet`, got[i]!);
       await conn.query(`CREATE TABLE ${t} AS SELECT * FROM '${t}.parquet'`);
     }
     return { conn, register };

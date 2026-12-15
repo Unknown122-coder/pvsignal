@@ -38,7 +38,8 @@
     const start = () =>
       connect((s) => (stage = s)).then(() => (stage = ""), (e) => (error = `The query engine did not start (${e}).`));
     const idle = () => setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(start) : start()), 1500);
-    if (document.readyState === "complete") idle();
+    if (params.has("drug")) start(); // a link that names a medicine will query at once
+    else if (document.readyState === "complete") idle();
     else addEventListener("load", idle, { once: true });
   });
 
