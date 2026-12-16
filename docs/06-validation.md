@@ -358,6 +358,77 @@ Reading:
 Pair pages list up to five interaction partners, uncautioned first; every
 signal is in `ddi.parquet`. The examples are in `reference/ddi_examples.csv`.
 
+## Replication in Canada (M8, 2026-12-17)
+
+`pvsignal canada` (docs/03, item 9) compares FAERS with Health Canada's Canada
+Vigilance extract of 2024-11-30 over first receipt 2004 Q1 to 2024 Q3: 901,020
+Canadian cases (99.1% of suspect drug rows mapped to RxNorm) and 16,921,260
+FAERS cases once the 559,320 Canadian ones in the window are left out.
+
+Leaving Canada out matters: of the 774,628 primary signals, 686,968 are
+signals on FAERS to 2024 Q3, and 598,733 without its Canadian cases. 3% of
+the cases carry 13% of the signals.
+
+Of 635,888 FAERS-without-Canada signals, 549,600 name a medicine and an event
+present in Canada; 59,648 of those (10.9%) are Canadian signals too, 9,688 are
+below expectation there (IC975 < 0), and the rest are inconclusive. Power
+decides most of it:
+
+| Canadian cases expected | FAERS signals | Signal in Canada (of testable) | Below expected |
+|---|---|---|---|
+| under 0.5 | 503,881 (86,288 not testable) | 21,027 (5.0%) | 0 |
+| 0.5 to 2 | 68,945 | 14,659 (21.3%) | 0 |
+| 2 to 10 | 42,934 | 14,210 (33.1%) | 5,573 |
+| 10 or more | 20,128 | 9,752 (48.5%) | 4,115 |
+
+By flag, signals with 2 or more Canadian cases expected (baseline, no
+artefact flag: 39.3% of 51,555):
+
+| Flag | Signals | Signal in Canada |
+|---|---|---|
+| Likely indication | 1,816 | 66.5% |
+| Pregnancy reports | 1,592 | 58.1% |
+| On the US label | 5,066 | 54.6% |
+| Litigation | 540 | 39.6% |
+| Non-clinical term | 4,219 | 34.8% |
+| Single sender | 548 | 23.7% |
+| Burst | 416 | 21.9% |
+
+Reading:
+
+- **Replication filters one-system artefacts, not confounding.** Signals
+  carried by one sender or one quarter's burst replicate least. Likely-
+  indication signals replicate most: the condition treated is the same in
+  both countries. Litigation signals replicate at the baseline rate, so the
+  litigation flag marks reporting, not necessarily a false signal.
+- **Labelled reactions replicate more** (54.6%) than unlabelled ones (38.2%).
+- **Known reactions replicate**: clozapine with agranulocytosis, natalizumab
+  with PML, simvastatin with rhabdomyolysis, rosiglitazone with myocardial
+  infarction, isotretinoin with depression, infliximab with tuberculosis.
+- **The largest disagreements are about database mix.** About 100,000
+  Canadian reports (one in nine) name infliximab, almost all from its
+  manufacturers and over half solicited (study reports), so its common events
+  set much of Canada's background (infliximab with "drug ineffective" is a
+  FAERS signal below expectation in Canada). In FAERS 44% of ranitidine's
+  reports come from lawyers, which pushes its common events below
+  expectation there while Canada shows them.
+- 119,747 pairs are Canadian signals; 59,648 are FAERS signals too, 12,896
+  are below expectation in FAERS.
+
+Reference sets, pairs both databases can score (IC025):
+
+| Set | Pairs (positive) | FAERS without Canada AUC | Canada AUC | Sensitivity FAERS / Canada / both | Specificity FAERS / Canada / both |
+|---|---|---|---|---|---|
+| OMOP narrow | 363 (153) | 0.839 (0.792 to 0.882) | 0.790 (0.738 to 0.835) | 72% / 38% / 35% | 83% / 98% / 99% |
+| Harpaz 2014 narrow, to 2012 | 120 (54) | 0.793 (0.704 to 0.867) | 0.587 (0.481 to 0.687) | 52% / 4% / 4% | 94% / 98% / 98% |
+
+Requiring a signal in both databases trades sensitivity for specificity. On
+the Harpaz set, scored on reports to 2012, Canada had too few reports.
+
+Caveats (Health Canada's conditions): the data cannot estimate how often a
+reaction happens or compare products numerically, and a report does not show
+that a product was responsible. Every compared pair is in `canada.parquet`.
+
 ## Guarding against fooling ourselves
 
 - The signal definition, the emerging rule and the thresholds are fixed in

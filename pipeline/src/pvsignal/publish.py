@@ -28,6 +28,10 @@ Interactions (ddi.py): a pair's detail lists up to DDI_SHOWN other medicines wit
 it forms an Omega signal, those without a litigation or one-patient flag first, and the
 number of such partners; the Parquet export holds every interaction signal.
 
+Canada (canada.py): a signal's detail gives its Canadian counts (cases, expected, IC025,
+IC975, status) and its FAERS count without Canadian cases, and whether it stays a signal
+there; validation.json carries the replication tables. Open Government Licence - Canada.
+
 Only aggregate counts are published, and only Preferred Term names (no MedDRA
 codes or hierarchy). IME/DME appear as yes/no flags, never as lists.
 """
@@ -166,6 +170,7 @@ def write_parquet(con: duckdb.DuckDBPyConnection, p: Path, out: Path) -> dict[st
         "classcomp",
         "unmask",
         "ddi",
+        "canada",
     )
     src = {n: (p / f"{n}.parquet").as_posix() for n in tables}
     queries = {
@@ -218,6 +223,20 @@ def write_parquet(con: duckdb.DuckDBPyConnection, p: Path, out: Path) -> dict[st
                        JOIN (SELECT event_key, any_value(event) AS event
                              FROM '{src['signals']}' GROUP BY 1) ev USING (event_key)
                        WHERE x.signal ORDER BY x.d1, x.d2, x.event_key""",
+        # Signals in either system and every primary signal (Canada Vigilance, OGL-Canada).
+        "canada": f"""SELECT drug_rxcui, drug, event_key, event, primary_signal,
+                       f_a AS faers_ex_canada_a, f_n_drug AS faers_ex_canada_n_drug,
+                       f_n_event AS faers_ex_canada_n_event,
+                       round(f_expected, 4)::FLOAT AS faers_ex_canada_expected,
+                       round(f_ic025, 4)::FLOAT AS faers_ex_canada_ic025,
+                       f_signal AS faers_ex_canada_signal,
+                       c_a AS canada_a, c_n_drug AS canada_n_drug, c_n_event AS canada_n_event,
+                       round(c_expected, 4)::FLOAT AS canada_expected,
+                       round(c_ic, 4)::FLOAT AS canada_ic,
+                       round(c_ic025, 4)::FLOAT AS canada_ic025,
+                       round(c_ic975, 4)::FLOAT AS canada_ic975,
+                       c_signal AS canada_signal, c_status AS canada_status
+                       FROM '{src['canada']}' ORDER BY drug_rxcui, event_key""",
     }  # fmt: skip
     sizes: dict[str, int] = {}
     for name, sql in queries.items():
@@ -359,6 +378,36 @@ def ddi_validation(
             "triplets_defined", "signals", "signals_litigation_heavy", "signals_one_patient",
             "signals_unflagged", "drug_pairs_with_signal", "benchmark")  # fmt: skip
     return {**{k: m[k] for k in keep if k in m}, "examples": examples}
+
+
+CANADA_EXAMPLES = 10  # largest disagreements listed on the validation page, each way
+
+
+def canada_validation(
+    con: duckdb.DuckDBPyConnection, m: dict[str, Any], cvp: Path, slugs: dict[str, str]
+) -> dict[str, Any]:
+    """The replication tables, the benchmark in both systems, and the pairs on which the
+    two disagree with the most evidence: FAERS signals with the most Canadian cases
+    expected that Canada has below expectation, and the reverse."""
+    src = cvp.as_posix()
+
+    def listed(where: str, by: str) -> list[dict[str, Any]]:
+        rows = _rows(con, f"""
+            SELECT drug_rxcui, drug, event_key, event, f_a, f_expected, f_ic025, c_a,
+                   c_expected, c_ic025 FROM '{src}' WHERE {where}
+            ORDER BY {by} DESC, drug_rxcui, event_key LIMIT {CANADA_EXAMPLES}
+        """)  # fmt: skip
+        return [{**{k: (r(v, 3) if isinstance(v, float) else v) for k, v in x.items()},
+                 "slug": slugs.get(x["drug_rxcui"])} for x in rows]  # fmt: skip
+
+    keep = ("canada_version", "extract", "licence", "window", "canada", "faers_without_canada",
+            "faers_to_window_end", "primary_signals_still_signals", "rule", "replication",
+            "benchmark")  # fmt: skip
+    return {
+        **{k: m[k] for k in keep},
+        "faers_only": listed("f_signal AND c_status = 'below'", "c_expected"),
+        "canada_only": listed("c_signal AND f_status = 'below'", "f_expected"),
+    }
 
 
 def _rows(con: duckdb.DuckDBPyConnection, sql: str) -> list[dict[str, Any]]:
@@ -551,6 +600,19 @@ def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
                 [drug_name.get(str(o), str(o)), slugs.get(str(o)), int(float(k)),
                  r(float(w), 3), int(fl)] for o, k, w, fl in top]}  # fmt: skip
 
+    # --- Canada: the signal in a second database ------------------------------------
+    # [Canadian cases, expected, IC025, IC975, status, FAERS cases without Canada, still a
+    # signal there (0/1)]; for primary signals only.
+    in_canada: dict[tuple[str, str], list[Any]] = {}
+    cvp = p / "canada.parquet"
+    if cvp.exists():
+        for rx, ek, ca, ce, lo, hi, cs, fa, fs in con.execute(f"""
+            SELECT drug_rxcui, event_key, c_a, c_expected, c_ic025, c_ic975, c_status, f_a,
+                   f_signal FROM '{cvp.as_posix()}' WHERE primary_signal
+        """).fetchall():  # fmt: skip
+            in_canada[(str(rx), str(ek))] = [int(ca), r(ce, 2), r(lo, 3), r(hi, 3), str(cs),
+                                             int(fa), int(bool(fs))]  # fmt: skip
+
     # --- history change points (ever-signal pairs) -----------------------------
     series: dict[tuple[str, str], list[int]] = {
         (str(rx), str(ek)): [int(x) for x in a]
@@ -588,6 +650,8 @@ def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
                 item["unmask"] = unmasked[key]
             if key in interactions:
                 item["ddi"] = interactions[key]
+            if key in in_canada:
+                item["canada"] = in_canada[key]
             if x["flagged"]:
                 item["detail"] = {
                     k: (r(x[k], 4) if isinstance(x[k], float) else x[k])
@@ -744,6 +808,9 @@ def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
     if dm.exists() and dxp.exists():
         validation["interactions"] = ddi_validation(con, read_json(dm), dxp, f["signals"],
                                                     repo, slugs)  # fmt: skip
+    cvm = p / "_canada_manifest.json"
+    if cvm.exists() and cvp.exists():
+        validation["canada"] = canada_validation(con, read_json(cvm), cvp, slugs)
     write_json(out / "validation.json", validation)
 
     repo_ref = repo / "reference"
@@ -805,6 +872,10 @@ def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
         "cube": {k: v for k, v in read_json(p / "_cube_manifest.json").items()
                  if k in ("rows", "pair_files", "age_bands", "sexes")}
         if (p / "_cube_manifest.json").exists() else None,
+        "canada": {k: v for k, v in read_json(cvm).items()
+                   if k in ("extract", "window", "licence")}
+        | {"cases": read_json(cvm)["canada"]["cases_in_analysis"]}
+        if cvm.exists() else None,
         "seconds": round(time.time() - t0),
     }  # fmt: skip
     write_json(out / "manifest.json", manifest)

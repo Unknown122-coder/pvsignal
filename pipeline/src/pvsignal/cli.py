@@ -292,6 +292,57 @@ def ddi() -> None:
     typer.echo(f"done in {m['seconds']}s")
 
 
+@app.command("canada-map")
+def canada_map(workers: Annotated[int, typer.Option(help="Parallel RxNav lookups.")] = 8) -> None:
+    """Map Canada Vigilance drug names to RxNorm; writes reference/canada_drug_map.parquet."""
+    import json
+
+    from pvsignal import canada as cv
+    from pvsignal.config import reference_dir
+
+    src = cv.fetch(raw_dir() / "canada", log=typer.echo)
+    r = cv.map_drugs(src, reference_dir(), data_dir() / "cache" / "rxnav.sqlite",
+                     workers=workers, log=typer.echo)  # fmt: skip
+    typer.echo(json.dumps(r, indent=1))
+
+
+@app.command()
+def canada() -> None:
+    """Replication of FAERS signals in Canada Vigilance (primary variant; needs flags)."""
+    from pvsignal import benchmark as bm
+    from pvsignal import canada as cv
+    from pvsignal.config import gold_dir, reference_dir, silver_dir
+
+    src = cv.fetch(raw_dir() / "canada", log=typer.echo)
+    map_path = reference_dir() / cv.MAP_FILE
+    if not map_path.exists():
+        cv.map_drugs(src, reference_dir(), data_dir() / "cache" / "rxnav.sqlite", log=typer.echo)
+    b = reference_dir() / "benchmarks"
+    refs = [
+        bm.RefSet("omop", b / "omop_pairs.csv", b / "omop_events.csv"),
+        bm.RefSet("harpaz2014", b / "harpaz2014_pairs.csv", b / "harpaz2014_events.csv"),
+    ]
+    m = cv.build(src, silver_dir(), gold_dir() / "primary", map_path, refs,
+                 {"omop": None, "harpaz2014": "2012q4"}, temp_dir=data_dir() / "tmp")  # fmt: skip
+    c, r = m["canada"], m["replication"]
+    typer.echo(f"{m['extract']}  window {m['window'][0]}..{m['window'][1]}")
+    typer.echo(f"Canada: {c['cases_in_analysis']:,} cases ({c['duplicates_dropped']:,} duplicates "
+               f"dropped), suspect drug rows mapped {c['suspect_drug_rows_mapped']:,} of "
+               f"{c['suspect_drug_rows']:,}; FAERS without Canada: "
+               f"{m['faers_without_canada']['cases_in_analysis']:,} cases")  # fmt: skip
+    for k in ("faers_signals", "faers_signals_powered"):
+        v = r[k]
+        typer.echo(f"{k:22} n={v['n']:,} testable={v['testable']:,} signal={v['signal']:,} "
+                   f"({v['signal_share_of_testable']}) below={v['below']:,}")  # fmt: skip
+    typer.echo(f"Canadian signals {r['canadian_signals']:,}: in FAERS "
+               f"{r['canadian_signals_in_faers']}")  # fmt: skip
+    for k, v in m["benchmark"].items():
+        if "canada" in v:
+            typer.echo(f"{k:18} FAERS-CA AUC {v['faers_without_canada']['auc_ic025']:.3f}  "
+                       f"Canada AUC {v['canada']['auc_ic025']:.3f}  (n={v['scored']})")  # fmt: skip
+    typer.echo(f"done in {m['seconds']}s")
+
+
 @app.command()
 def unmask() -> None:
     """Each published pair without the medicine that masks it most (primary variant)."""

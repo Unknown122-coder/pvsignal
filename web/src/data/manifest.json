@@ -1,5 +1,14 @@
 {
   "built": "2026-12-16",
+  "canada": {
+    "cases": 901020,
+    "extract": "cvponline_extract_20241130",
+    "licence": "Open Government Licence - Canada",
+    "window": [
+      "2004q1",
+      "2024q3"
+    ]
+  },
   "cases_cumulative": [
     54468,
     98399,
@@ -93,7 +102,7 @@
     19703842,
     20044729
   ],
-  "commit": "802b1b5",
+  "commit": "526da17",
   "counts": {
     "cases": 20044729,
     "default_feed": 6899,
@@ -139,6 +148,7 @@
   "min_cases": 3,
   "parquet_bytes": {
     "benchmark": 83865,
+    "canada": 23202310,
     "classcomp": 42290512,
     "cube/dims.parquet": 501844,
     "cube/drugs.parquet": 705127,
@@ -255,7 +265,7 @@
     "2026q2",
     "2026q3"
   ],
-  "seconds": 240,
+  "seconds": 242,
   "sizes_bytes": {
     "drugs": {
       "files": 4814,
@@ -274,8 +284,8 @@
     },
     "pairs": {
       "files": 5553,
-      "max": 122035,
-      "total": 127819255
+      "max": 129531,
+      "total": 137068385
     },
     "search": {
       "files": 2,

@@ -4,11 +4,13 @@
 import Base from "../../layouts/Base.astro";
 import PairPage from "../../components/PairPage.svelte";
 import manifest from "../../data/manifest.json";
+import type { CanadaInfo } from "../../lib/data.ts";
 import Prefetch from "../../components/Prefetch.astro";
 ---
 
 <Base title="Loading" app>
   <Prefetch kind="pair" />
-  <PairPage client:load quarters={manifest.quarters} casesCumulative={manifest.cases_cumulative} />
+  <PairPage client:load quarters={manifest.quarters} casesCumulative={manifest.cases_cumulative}
+    canada={(manifest as { canada?: CanadaInfo | null }).canada ?? null} />
   <noscript><p>This page needs JavaScript to load its data. The same data is available as files on the <a href="/data">data page</a>.</p></noscript>
 </Base>

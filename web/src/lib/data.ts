@@ -85,7 +85,11 @@ export interface Manifest {
   prior: Record<string, number>;
   headline: Record<string, number | null>;
   min_cases: number;
+  canada?: CanadaInfo | null;
 }
+
+/** The Canada Vigilance extract the replication used (canada.py). */
+export interface CanadaInfo { extract: string; window: [string, string]; licence: string; cases: number }
 
 /** Column-oriented rows -> objects, keyed by the file's own column list. */
 export function rowsOf<T>(columns: string[], rows: unknown[][]): T[] {
@@ -132,7 +136,12 @@ export interface PairDetail {
   /** Interaction (Omega) signals with other medicines: n partners, the strongest DDI_SHOWN as
    *  [partner, slug, reports with all three, Omega025, flags: 1 litigation, 2 one patient]. */
   ddi?: { n: number; top: [string, string | null, number, number, number][] };
+  /** Canada Vigilance, for signals: [Canadian reports with both, expected, IC025, IC975,
+   *  status (signal | below | inconclusive | absent), FAERS reports without Canadian cases,
+   *  still a FAERS signal without them (0/1)], over the replication window. */
+  canada?: [number, number, number, number, CanadaStatus, number, 0 | 1];
 }
+export type CanadaStatus = "signal" | "below" | "inconclusive" | "absent";
 
 export interface FeedRow {
   drug_slug: string; drug: string; event: string; a: number; n_drug: number; n_event: number;

@@ -1,4 +1,594 @@
 {
+  "canada": {
+    "benchmark": {
+      "harpaz2014/broad": {
+        "canada": {
+          "auc_ic025": 0.6052,
+          "ci95": [
+            0.4968,
+            0.7115
+          ],
+          "sensitivity": 0.0536,
+          "specificity": 0.9706
+        },
+        "faers_without_canada": {
+          "auc_ic025": 0.8075,
+          "ci95": [
+            0.724,
+            0.8766
+          ],
+          "sensitivity": 0.4821,
+          "specificity": 0.9265
+        },
+        "negative": 68,
+        "positive": 56,
+        "scored": 124,
+        "signal_in_both": {
+          "sensitivity": 0.0536,
+          "specificity": 0.9706
+        }
+      },
+      "harpaz2014/narrow": {
+        "canada": {
+          "auc_ic025": 0.5874,
+          "ci95": [
+            0.4812,
+            0.6869
+          ],
+          "sensitivity": 0.037,
+          "specificity": 0.9848
+        },
+        "faers_without_canada": {
+          "auc_ic025": 0.7926,
+          "ci95": [
+            0.7037,
+            0.8667
+          ],
+          "sensitivity": 0.5185,
+          "specificity": 0.9394
+        },
+        "negative": 66,
+        "positive": 54,
+        "scored": 120,
+        "signal_in_both": {
+          "sensitivity": 0.037,
+          "specificity": 0.9848
+        }
+      },
+      "omop/broad": {
+        "canada": {
+          "auc_ic025": 0.8207,
+          "ci95": [
+            0.7737,
+            0.8629
+          ],
+          "sensitivity": 0.4052,
+          "specificity": 0.9667
+        },
+        "faers_without_canada": {
+          "auc_ic025": 0.8453,
+          "ci95": [
+            0.7999,
+            0.8892
+          ],
+          "sensitivity": 0.7255,
+          "specificity": 0.8381
+        },
+        "negative": 210,
+        "positive": 153,
+        "scored": 363,
+        "signal_in_both": {
+          "sensitivity": 0.3856,
+          "specificity": 0.9762
+        }
+      },
+      "omop/narrow": {
+        "canada": {
+          "auc_ic025": 0.7897,
+          "ci95": [
+            0.7382,
+            0.8353
+          ],
+          "sensitivity": 0.3791,
+          "specificity": 0.9762
+        },
+        "faers_without_canada": {
+          "auc_ic025": 0.8385,
+          "ci95": [
+            0.7925,
+            0.8817
+          ],
+          "sensitivity": 0.719,
+          "specificity": 0.8286
+        },
+        "negative": 210,
+        "positive": 153,
+        "scored": 363,
+        "signal_in_both": {
+          "sensitivity": 0.3464,
+          "specificity": 0.9905
+        }
+      }
+    },
+    "canada": {
+      "cases_in_analysis": 901020,
+      "drugs": 3367,
+      "duplicates_dropped": 54341,
+      "events": 14043,
+      "pairs": 765502,
+      "reports": 1154017,
+      "reports_in_window": 909120,
+      "suspect_drug_rows": 1924227,
+      "suspect_drug_rows_mapped": 1907443
+    },
+    "canada_only": [
+      {
+        "c_a": 1357,
+        "c_expected": 1168.407,
+        "c_ic025": 0.138,
+        "drug": "etanercept",
+        "drug_rxcui": "214555",
+        "event": "Nausea",
+        "event_key": "nausea",
+        "f_a": 10452,
+        "f_expected": 19020.847,
+        "f_ic025": -0.892,
+        "slug": "etanercept"
+      },
+      {
+        "c_a": 1655,
+        "c_expected": 1275.9,
+        "c_ic025": 0.305,
+        "drug": "etanercept",
+        "drug_rxcui": "214555",
+        "event": "Fatigue",
+        "event_key": "fatigue",
+        "f_a": 16633,
+        "f_expected": 18457.437,
+        "f_ic025": -0.172,
+        "slug": "etanercept"
+      },
+      {
+        "c_a": 3719,
+        "c_expected": 2822.506,
+        "c_ic025": 0.351,
+        "drug": "adalimumab",
+        "drug_rxcui": "327361",
+        "event": "Diarrhoea",
+        "event_key": "diarrhoea",
+        "f_a": 17090,
+        "f_expected": 17650.221,
+        "f_ic025": -0.068,
+        "slug": "adalimumab"
+      },
+      {
+        "c_a": 61,
+        "c_expected": 43.383,
+        "c_ic025": 0.102,
+        "drug": "ranitidine",
+        "drug_rxcui": "9143",
+        "event": "Nausea",
+        "event_key": "nausea",
+        "f_a": 935,
+        "f_expected": 15089.312,
+        "f_ic025": -4.106,
+        "slug": "ranitidine"
+      },
+      {
+        "c_a": 68,
+        "c_expected": 47.375,
+        "c_ic025": 0.153,
+        "drug": "ranitidine",
+        "drug_rxcui": "9143",
+        "event": "Fatigue",
+        "event_key": "fatigue",
+        "f_a": 353,
+        "f_expected": 14642.357,
+        "f_ic025": -5.527,
+        "slug": "ranitidine"
+      },
+      {
+        "c_a": 64,
+        "c_expected": 35.481,
+        "c_ic025": 0.467,
+        "drug": "ranitidine",
+        "drug_rxcui": "9143",
+        "event": "Headache",
+        "event_key": "headache",
+        "f_a": 542,
+        "f_expected": 12156.938,
+        "f_ic025": -4.61,
+        "slug": "ranitidine"
+      },
+      {
+        "c_a": 60,
+        "c_expected": 34.97,
+        "c_ic025": 0.382,
+        "drug": "ranitidine",
+        "drug_rxcui": "9143",
+        "event": "Pain",
+        "event_key": "pain",
+        "f_a": 3769,
+        "f_expected": 11973.624,
+        "f_ic025": -1.714,
+        "slug": "ranitidine"
+      },
+      {
+        "c_a": 804,
+        "c_expected": 455.71,
+        "c_ic025": 0.717,
+        "drug": "acetaminophen",
+        "drug_rxcui": "161",
+        "event": "Nausea",
+        "event_key": "nausea",
+        "f_a": 7721,
+        "f_expected": 11383.019,
+        "f_ic025": -0.592,
+        "slug": "acetaminophen"
+      },
+      {
+        "c_a": 662,
+        "c_expected": 497.635,
+        "c_ic025": 0.299,
+        "drug": "acetaminophen",
+        "drug_rxcui": "161",
+        "event": "Fatigue",
+        "event_key": "fatigue",
+        "f_a": 3219,
+        "f_expected": 11045.846,
+        "f_ic025": -1.829,
+        "slug": "acetaminophen"
+      },
+      {
+        "c_a": 61,
+        "c_expected": 35.65,
+        "c_ic025": 0.382,
+        "drug": "ranitidine",
+        "drug_rxcui": "9143",
+        "event": "Dyspnoea",
+        "event_key": "dyspnoea",
+        "f_a": 675,
+        "f_expected": 10379.914,
+        "f_ic025": -4.053,
+        "slug": "ranitidine"
+      }
+    ],
+    "canada_version": "1",
+    "extract": "cvponline_extract_20241130",
+    "faers_only": [
+      {
+        "c_a": 9671,
+        "c_expected": 18971.709,
+        "c_ic025": -1.001,
+        "drug": "infliximab",
+        "drug_rxcui": "191831",
+        "event": "Drug ineffective",
+        "event_key": "drug ineffective",
+        "f_a": 10622,
+        "f_expected": 7341.845,
+        "f_ic025": 0.505,
+        "slug": "infliximab"
+      },
+      {
+        "c_a": 3426,
+        "c_expected": 4101.134,
+        "c_ic025": -0.308,
+        "drug": "infliximab",
+        "drug_rxcui": "191831",
+        "event": "Dyspnoea",
+        "event_key": "dyspnoea",
+        "f_a": 4551,
+        "f_expected": 2999.762,
+        "f_ic025": 0.559,
+        "slug": "infliximab"
+      },
+      {
+        "c_a": 3587,
+        "c_expected": 3822.244,
+        "c_ic025": -0.139,
+        "drug": "adalimumab",
+        "drug_rxcui": "327361",
+        "event": "Fatigue",
+        "event_key": "fatigue",
+        "f_a": 25095,
+        "f_expected": 21487.597,
+        "f_ic025": 0.206,
+        "slug": "adalimumab"
+      },
+      {
+        "c_a": 1849,
+        "c_expected": 2862.62,
+        "c_ic025": -0.697,
+        "drug": "adalimumab",
+        "drug_rxcui": "327361",
+        "event": "Headache",
+        "event_key": "headache",
+        "f_a": 20492,
+        "f_expected": 17840.256,
+        "f_ic025": 0.18,
+        "slug": "adalimumab"
+      },
+      {
+        "c_a": 2196,
+        "c_expected": 2654.886,
+        "c_ic025": -0.335,
+        "drug": "adalimumab",
+        "drug_rxcui": "327361",
+        "event": "Pneumonia",
+        "event_key": "pneumonia",
+        "f_a": 10049,
+        "f_expected": 8555.653,
+        "f_ic025": 0.204,
+        "slug": "adalimumab"
+      },
+      {
+        "c_a": 2271,
+        "c_expected": 2439.509,
+        "c_ic025": -0.163,
+        "drug": "infliximab",
+        "drug_rxcui": "191831",
+        "event": "Rash",
+        "event_key": "rash",
+        "f_a": 2721,
+        "f_expected": 2342.934,
+        "f_ic025": 0.161,
+        "slug": "infliximab"
+      },
+      {
+        "c_a": 1497,
+        "c_expected": 2089.488,
+        "c_ic025": -0.555,
+        "drug": "infliximab",
+        "drug_rxcui": "191831",
+        "event": "Therapeutic product effect incomplete",
+        "event_key": "therapeutic product effect incomplete",
+        "f_a": 331,
+        "f_expected": 290.017,
+        "f_ic025": 0.031,
+        "slug": "infliximab"
+      },
+      {
+        "c_a": 1028,
+        "c_expected": 2016.37,
+        "c_ic025": -1.061,
+        "drug": "mepolizumab",
+        "drug_rxcui": "1720597",
+        "event": "Drug ineffective",
+        "event_key": "drug ineffective",
+        "f_a": 1386,
+        "f_expected": 1263.485,
+        "f_ic025": 0.057,
+        "slug": "mepolizumab"
+      },
+      {
+        "c_a": 1278,
+        "c_expected": 1904.827,
+        "c_ic025": -0.656,
+        "drug": "ustekinumab",
+        "drug_rxcui": "847083",
+        "event": "Drug ineffective",
+        "event_key": "drug ineffective",
+        "f_a": 7002,
+        "f_expected": 4178.915,
+        "f_ic025": 0.711,
+        "slug": "ustekinumab"
+      },
+      {
+        "c_a": 1305,
+        "c_expected": 1893.358,
+        "c_ic025": -0.616,
+        "drug": "infliximab",
+        "drug_rxcui": "191831",
+        "event": "Urticaria",
+        "event_key": "urticaria",
+        "f_a": 1725,
+        "f_expected": 846.048,
+        "f_ic025": 0.958,
+        "slug": "infliximab"
+      }
+    ],
+    "faers_to_window_end": {
+      "cases_in_analysis": 17480580
+    },
+    "faers_without_canada": {
+      "cases_in_analysis": 16921260,
+      "pairs": 3496269
+    },
+    "licence": "Open Government Licence - Canada",
+    "primary_signals_still_signals": {
+      "to_window_end": 686968,
+      "to_window_end_without_canadian_cases": 598733
+    },
+    "replication": {
+      "by_canadian_expected": [
+        {
+          "absent": 86288,
+          "below": 0,
+          "from": 0.0,
+          "inconclusive": 396566,
+          "n": 503881,
+          "signal": 21027,
+          "signal_share_of_testable": 0.0504,
+          "testable": 417593,
+          "to": 0.5
+        },
+        {
+          "absent": 0,
+          "below": 0,
+          "from": 0.5,
+          "inconclusive": 54286,
+          "n": 68945,
+          "signal": 14659,
+          "signal_share_of_testable": 0.2126,
+          "testable": 68945,
+          "to": 2.0
+        },
+        {
+          "absent": 0,
+          "below": 5573,
+          "from": 2.0,
+          "inconclusive": 23151,
+          "n": 42934,
+          "signal": 14210,
+          "signal_share_of_testable": 0.331,
+          "testable": 42934,
+          "to": 10.0
+        },
+        {
+          "absent": 0,
+          "below": 4115,
+          "from": 10.0,
+          "inconclusive": 6261,
+          "n": 20128,
+          "signal": 9752,
+          "signal_share_of_testable": 0.4845,
+          "testable": 20128,
+          "to": null
+        }
+      ],
+      "by_faers_ic025": [
+        {
+          "absent": 38650,
+          "below": 7055,
+          "from": 0.0,
+          "inconclusive": 236446,
+          "n": 299721,
+          "signal": 17570,
+          "signal_share_of_testable": 0.0673,
+          "testable": 261071,
+          "to": 1.0
+        },
+        {
+          "absent": 25101,
+          "below": 2033,
+          "from": 1.0,
+          "inconclusive": 135109,
+          "n": 178492,
+          "signal": 16249,
+          "signal_share_of_testable": 0.1059,
+          "testable": 153391,
+          "to": 2.0
+        },
+        {
+          "absent": 12803,
+          "below": 463,
+          "from": 2.0,
+          "inconclusive": 65440,
+          "n": 90515,
+          "signal": 11809,
+          "signal_share_of_testable": 0.152,
+          "testable": 77712,
+          "to": 3.0
+        },
+        {
+          "absent": 9734,
+          "below": 137,
+          "from": 3.0,
+          "inconclusive": 43269,
+          "n": 67160,
+          "signal": 14020,
+          "signal_share_of_testable": 0.2441,
+          "testable": 57426,
+          "to": null
+        }
+      ],
+      "by_flag": {
+        "burst": {
+          "powered": 416,
+          "signal_share": 0.0105,
+          "signal_share_powered": 0.2188,
+          "testable": 43850
+        },
+        "co_reported": {
+          "powered": 14,
+          "signal_share": 0.0435,
+          "signal_share_powered": 0.2143,
+          "testable": 92
+        },
+        "likely_indication": {
+          "powered": 1816,
+          "signal_share": 0.2701,
+          "signal_share_powered": 0.6646,
+          "testable": 12944
+        },
+        "litigation_heavy": {
+          "powered": 540,
+          "signal_share": 0.0699,
+          "signal_share_powered": 0.3963,
+          "testable": 8254
+        },
+        "no_artefact_flag": {
+          "powered": 51555,
+          "signal_share": 0.1237,
+          "signal_share_powered": 0.3928,
+          "testable": 403890
+        },
+        "non_clinical": {
+          "powered": 4219,
+          "signal_share": 0.1411,
+          "signal_share_powered": 0.3475,
+          "testable": 22318
+        },
+        "not_on_label": {
+          "powered": 38966,
+          "signal_share": 0.1046,
+          "signal_share_powered": 0.3815,
+          "testable": 383031
+        },
+        "on_label": {
+          "powered": 5066,
+          "signal_share": 0.3807,
+          "signal_share_powered": 0.546,
+          "testable": 11575
+        },
+        "pregnancy_reports": {
+          "powered": 1592,
+          "signal_share": 0.0717,
+          "signal_share_powered": 0.581,
+          "testable": 31312
+        },
+        "single_sender": {
+          "powered": 548,
+          "signal_share": 0.0377,
+          "signal_share_powered": 0.2372,
+          "testable": 18117
+        }
+      },
+      "canadian_signals": 119747,
+      "canadian_signals_in_faers": {
+        "absent": 3057,
+        "below": 12896,
+        "inconclusive": 44146,
+        "signal": 59648
+      },
+      "faers_signals": {
+        "absent": 86288,
+        "below": 9688,
+        "inconclusive": 480264,
+        "n": 635888,
+        "signal": 59648,
+        "signal_share_of_testable": 0.1085,
+        "testable": 549600
+      },
+      "faers_signals_powered": {
+        "absent": 0,
+        "below": 9688,
+        "inconclusive": 29412,
+        "n": 63062,
+        "signal": 23962,
+        "signal_share_of_testable": 0.38,
+        "testable": 63062
+      },
+      "powered_definition": "Canadian expected count at least 2",
+      "primary_signals": 774628,
+      "primary_signals_not_signal_without_canadian_cases": 170631
+    },
+    "rule": "IC025 > 0 and at least 3 cases, in each system",
+    "window": [
+      "2004q1",
+      "2024q3"
+    ]
+  },
   "class_comparator": {
     "benchmark": {
       "harpaz2014/broad": {

@@ -199,8 +199,11 @@ In rough order of value:
    item 8, docs/06 Interactions): stratified by the number of medicines a
    report names; CRESCENDDI AUC 0.583, near the published 0.567 and well
    below the single-medicine IC.
-6. A second database (for example Canada Vigilance) to show which signals
-   replicate.
+6. A second database to show which signals replicate. Built 2026-12-17
+   (docs/03 item 9, docs/06 Replication in Canada): Canada Vigilance; 11% of
+   testable FAERS signals replicate, 48% where ten or more Canadian reports
+   are expected; one-system artefacts replicate least, likely-indication
+   signals most.
 
 ## Sequencing notes
 

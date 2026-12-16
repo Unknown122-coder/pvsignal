@@ -33,8 +33,9 @@ bootstrap 95% CI) on the OMOP reference set and on a time-indexed reference
 set scored on data to the end of 2012, with lead time before 2013 label
 changes, five sensitivity analyses, a class comparator and unmasking.
 Drug–drug interaction signals (Omega, stratified by the number of medicines
-a report names) were scored on the CRESCENDDI reference set. No case-by-case
-analysis was performed.
+a report names) were scored on the CRESCENDDI reference set. Signals were
+replicated in Health Canada's Canada Vigilance database against FAERS
+without its Canadian cases. No case-by-case analysis was performed.
 
 **Results.** 20,044,729 cases were analysed, giving 3,921,570 drug–event
 pairs, of which 1,828,877 had at least three reports and 774,628 met the
@@ -48,7 +49,10 @@ pairs, because it removes reactions shared by a whole class. Of 53 clinical
 items on the FDA's own potential-signal lists from July 2025 to June 2026, 34
 were already signals here in the quarter before. Omega ranked known
 interactions with an AUC of 0.583 (0.562 to 0.604), against 0.825 for the
-stronger of the two medicines' own IC025.
+stronger of the two medicines' own IC025. In Canada Vigilance, 48% of FAERS
+signals with ten or more Canadian reports expected were signals too;
+single-sender and burst signals replicated least (22–24%), likely-indication
+signals most (66%).
 
 **Conclusion.** A transparent screen of the whole FDA database reaches the
 upper end of published performance for these methods, and its main design
@@ -120,6 +124,7 @@ its results described as hypotheses.
    signals.
 6. Measure how well an interaction measure (Omega) ranks known drug–drug
    interactions.
+7. Measure which signals replicate in a second, independent database.
 
 No hypothesis about a particular medicine and event was pre-specified. The
 primary rule and its threshold were fixed in the project's design documents
@@ -323,6 +328,18 @@ the background):
    reported repeatedly). The reference set was CRESCENDDI (Kontsioti 2022),
    matched by medicine name; the baseline was the stronger of the two
    medicines' own IC025.
+9. Replication: Health Canada's Canada Vigilance extract (Open Government
+   Licence – Canada, extract of 30 November 2024). A report is a case; of two
+   reports linked as duplicates the later is dropped; suspect and interacting
+   medicines count; each product's ingredient names are resolved to RxNorm
+   with the same resolver; Preferred Terms are matched by name. Because
+   manufacturers forward Canadian reports to the FDA, the FAERS side drops
+   every case that occurred in Canada (else whose reporter is there), and
+   both are cut to first receipt from 2004 Q1 to 2024 Q3. The same IC rule
+   is applied in each. A FAERS signal is a signal in Canada, below
+   expectation (IC975 < 0), inconclusive, or not testable; results are
+   reported by the number of Canadian reports expected and by flag, and on
+   the reference sets.
 
 Confounding by indication is further addressed by a per-pair flag (the event,
 or a related term, is a stated indication for the medicine in at least 1% of
@@ -518,6 +535,22 @@ signals (simvastatin and clarithromycin with rhabdomyolysis, Omega025 1.97;
 warfarin and fluconazole with increased INR, 1.17); clopidogrel and
 omeprazole with myocardial infarction was not (−0.12).
 
+*Replication in Canada.* 901,020 Canadian cases were analysed (99.1% of
+suspect-drug rows mapped) against 16,921,260 FAERS cases without the 559,320
+from Canada. Of the 774,628 primary signals, 686,968 were signals on FAERS to
+2024 Q3 and 598,733 without its Canadian cases. Of 635,888 FAERS signals
+without Canada, 549,600 were testable in Canada; 59,648 (10.9%) were Canadian
+signals and 9,688 below expectation. The share rose with the Canadian reports
+expected: 5.0% under 0.5, 21.3% from 0.5 to 2, 33.1% from 2 to 10 and 48.5%
+at 10 or more. With at least two expected, unflagged signals replicated in
+39.3%, likely-indication signals in 66.5%, labelled reactions in 54.6%,
+litigation signals in 39.6%, single-sender in 23.7% and burst in 21.9%. On
+the OMOP set (363 pairs scorable in both) the IC025 AUC was 0.790 (0.738 to
+0.835) in Canada against 0.839 (0.792 to 0.882) in FAERS without Canada;
+requiring a signal in both gave sensitivity 0.35 and specificity 0.99,
+against 0.72 and 0.83 for FAERS alone. On the time-indexed set scored to
+2012, Canada's AUC was 0.587 (0.481 to 0.687).
+
 ### 3.6 Lead time
 
 Of the 62 time-indexed positives, 41 met the primary rule at some quarter, and
@@ -598,7 +631,9 @@ from consumers, and age is missing for 43%. They describe what was reported,
 not what happened, and reporting varies by medicine, era, publicity and
 litigation. Results describe the FDA's database; they need not hold in other
 spontaneous reporting systems, whose populations and rules differ, and they
-say nothing about patients who never had a report.
+say nothing about patients who never had a report. The Canadian replication
+measures this directly for one other system: where Canada has enough reports
+to tell, about half of FAERS signals hold there.
 
 ### 4.3 Relevance and further work
 
@@ -611,8 +646,10 @@ health records). Omega's interaction signals are weak rankers of known
 interactions, as published for FAERS (AUC 0.567, Kontsioti 2022), partly
 because most known interactions are events one medicine causes alone, which
 Omega discounts by design; they are offered as hypotheses beside the
-single-medicine signals. A planned extension is replication in a second
-database (for example Canada Vigilance).
+single-medicine signals. Replication in Canada Vigilance separates
+artefacts of one reporting system (one sender, one quarter's burst) from
+signals both systems show, but not from biases they share: likely-indication
+signals replicate most. It is shown beside each signal, not used to filter.
 
 ### 4.4 Limitations
 
@@ -639,6 +676,10 @@ Specific limitations:
   age, and reports listing dozens of medicines, still produce strong Omega
   signals that neither caution catches. CRESCENDDI is matched by medicine
   name and its positives mix interactions with single-medicine effects.
+- *Replication.* Canada Vigilance has about a nineteenth of FAERS's cases,
+  so most FAERS signals cannot show either way there; a FAERS case from
+  Canada is identified by its recorded country, and an unrecorded one stays
+  in. Replication also repeats biases both systems share.
 - *Duplicates.* Rule-based detection misses duplicates that differ in key
   fields and can merge distinct reports; the sensitivity analysis shows the
   ranking is robust to it, not that every count is right.
@@ -735,6 +776,8 @@ version control.
   adverse drug reaction surveillance. Drug Saf 2008;31:1035–1048.
 - Khaleel MA, Khan AH, Ghadzi SMS, et al. A standardized dataset of a
   spontaneous adverse event reporting system. Healthcare 2022;10:420.
+- Health Canada. Canada Vigilance Adverse Reaction Online Database, data
+  extract of 30 November 2024. Open Government Licence – Canada.
 - Kontsioti E, et al. A reference set of clinically relevant adverse
   drug–drug interactions. Sci Data 2022;9:72.
 - Maignen F, Hauben M, Hung E, et al. Assessing the extent and impact of the

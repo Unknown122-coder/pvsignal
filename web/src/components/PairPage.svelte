@@ -2,7 +2,7 @@
   import {
     load, NotFound, pathParts, rowsOf, eventBucket, eventKey, drugUrl, eventUrl, fnv1a,
     fromChangePoints, cumulative, S, F, has,
-    type DrugDoc, type DrugPair, type EventBucket, type PairDetail,
+    type CanadaInfo, type DrugDoc, type DrugPair, type EventBucket, type PairDetail,
   } from "../lib/data.ts";
   import { pairChips } from "../lib/flags.ts";
   import { fixed, n, pct, plainIC, quarter, ratio, STANDING_CAVEAT } from "../lib/format.ts";
@@ -10,7 +10,8 @@
   import Chips from "./Chips.svelte";
   import History, { type Point } from "./History.svelte";
 
-  let { quarters, casesCumulative }: { quarters: string[]; casesCumulative: number[] } = $props();
+  let { quarters, casesCumulative, canada = null }:
+    { quarters: string[]; casesCumulative: number[]; canada?: CanadaInfo | null } = $props();
   const N = casesCumulative.at(-1)!;
 
   let drug: DrugDoc | null = $state(null);
@@ -272,6 +273,43 @@ ROR  = ad / bc = {ratio(m.ror.est)}</pre>
   {:else}
     <p class="muted">No interaction signal with another medicine for {row.event}. Combinations in one product, and
       medicines reported together in most of their reports, are not tested (<a href="/methods#interactions">methods</a>).</p>
+  {/if}
+
+  <h2 id="canada">In Canada's reports</h2>
+  {#if detail.canada && canada}
+    {@const [ca, ce, lo, hi, st, fa, fs] = detail.canada}
+    <p>A second, independent database: Health Canada's Canada Vigilance, reports first received
+      {quarter(canada.window[0])} to {quarter(canada.window[1])}. FAERS holds many of the same Canadian reports, so
+      here FAERS is counted without its cases from Canada, over the same period.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Database</th><th scope="col" class="n">Reports with both</th>
+          <th scope="col" class="n">Expected</th><th scope="col" class="n">IC025</th><th scope="col">Signal</th></tr></thead>
+        <tbody>
+          <tr><td>FAERS without Canadian cases</td><td class="n">{n(fa)}</td><td class="n">–</td><td class="n">–</td><td>{fs ? "Yes" : "No"}</td></tr>
+          <tr><td>Canada Vigilance</td><td class="n">{n(ca)}</td><td class="n">{st === "absent" ? "–" : fixed(ce, 1)}</td>
+            <td class="n">{st === "absent" ? "–" : fixed(lo)}</td><td>{st === "signal" ? "Yes" : "No"}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>{#if st === "signal"}<strong>Also a signal in Canada.</strong> Two reporting systems, with their own reporters and
+      rules, both show the excess. That makes an artefact of one system less likely; biases every system shares, such
+      as the condition treated, remain.
+      {:else if st === "below"}<strong>Fewer Canadian reports than expected.</strong> {n(ca)} against {fixed(ce, 1)}
+      expected, with the upper end of the interval (IC975 {fixed(hi)}) below 0: Canada's reports go the other way.
+      {:else if st === "inconclusive"}<strong>Not shown either way in Canada.</strong> {n(ca)} reports against
+      {fixed(ce, 1)} expected: too few to confirm or rule out the excess.
+      {:else}<strong>Not testable in Canada:</strong> {drug.drug} or {row.event} is not in the Canadian reports of
+      the period.{/if}
+      {#if !fs} Without its Canadian cases, this pair is not a signal in FAERS over this period.{/if}</p>
+    <p class="small muted">Health Canada's conditions: these data cannot show how often a reaction happens or compare
+      products numerically, and a report does not show that the product was responsible. Replication across all signals
+      is on the <a href="/validation#canada">validation page</a>. Contains information licensed under the Open
+      Government Licence – Canada.</p>
+  {:else if !detailReady}
+    <p class="muted">Loading…</p>
+  {:else}
+    <p class="muted">Compared with Canada's reports for signals only.</p>
   {/if}
 
   {#if detail.variants}

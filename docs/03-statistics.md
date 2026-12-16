@@ -305,6 +305,23 @@ shows whether a signal survives each one.
    of the triplet's reports from lawyers) and one_patient (≥ 50% of the
    pair's reports share one age in years, sex and country). Result: 4,375,634
    signals among 11,544,112 triplets; CRESCENDDI AUC 0.583 (docs/06, D20).
+9. **A second database: Canada Vigilance** (M8, built 2026-12-17,
+   `pvsignal canada`, canada.py). Health Canada's extract (Open Government
+   Licence - Canada; extract of 2024-11-30), read as: a report is a case
+   (the extract keeps each report's latest version); of two reports linked as
+   duplicates the higher id is dropped (54,341); Suspect and Interacting
+   medicines count; each product's ingredient names (many synonyms per
+   product) resolved with the FAERS resolver, a product's ingredients being
+   the union over its names, an approximate match counting only when none of
+   the product's names matched exactly, and placebo and salt fragments never
+   counting; Preferred Terms matched by lower-cased name. 99.1% of suspect
+   drug rows map. **Independence:** FAERS holds the Canadian reports that
+   manufacturers forward, so the FAERS side drops every case whose country of
+   occurrence (else reporter country) is Canada. **Like for like:** both are
+   cut to first receipt 2004 Q1 to 2024 Q3, the last whole quarter before the
+   extract. Same rule on both sides (IC025 > 0, 3+ cases). A FAERS signal's
+   Canadian status is signal, below (IC975 < 0), inconclusive, or absent
+   (medicine or event not in Canada). Results in docs/06 (D21).
 
 ## What is deliberately not done
 

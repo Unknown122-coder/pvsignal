@@ -30,7 +30,7 @@ const recRatios = rec.rows.map((r) => r.ratio);
       <a href="#mgps">EBGM model</a> · <a href="#time">History</a> · <a href="#flags">Flags</a> ·
       <a href="#class">Class comparator</a> ·
       <a href="#unmasking">Unmasking</a> · <a href="#interactions">Interactions</a> ·
-      <a href="#checks">Checks</a> · <a href="#limits">Limitations</a> · <a href="#refs">References</a>
+      <a href="#canada">Canada</a> · <a href="#checks">Checks</a> · <a href="#limits">Limitations</a> · <a href="#refs">References</a>
     </nav>
 
     <h2 id="data">Data</h2>
@@ -257,6 +257,25 @@ const recRatios = rec.rows.map((r) => r.ratio);
       known interactions.
     </p>
 
+    <h2 id="canada">A second database: Canada</h2>
+    <p>
+      A signal is a statement about one reporting system. Health Canada's Canada Vigilance database has its own
+      reporters, rules and market, so a signal that also stands out there is less likely to be an artefact of the
+      FDA's system. Many Canadian reports reach FAERS too, forwarded by manufacturers, so the comparison drops
+      every FAERS case that occurred in Canada (or, where that is not recorded, whose reporter is in Canada) and
+      cuts both databases to reports first received in the same period.
+    </p>
+    <p>
+      In the Canadian extract a report is a case; Health Canada keeps each report's latest version, and of two
+      reports marked as duplicates the later one is left out. Suspect and interacting medicines count. Each product's
+      ingredient names, which include many synonyms, are mapped to RxNorm with the same resolver as FAERS's drug
+      names. Reactions are MedDRA Preferred Terms, matched by name. The rule is the same in both: IC025 &gt; 0 and
+      three or more reports. A FAERS signal is then a signal in Canada, below expectation there (IC975 &lt; 0),
+      inconclusive, or not testable because Canada has no report of the medicine or the event. With fewer
+      Canadian reports, many FAERS signals are too small to show either way; the
+      <a href="/validation#canada">validation page</a> gives results by expected count.
+    </p>
+
     <h2 id="checks">Checks against independent counts</h2>
     <p>
       For {rec.total} medicine and medicine–event combinations, case counts were compared with openFDA's own
@@ -284,6 +303,7 @@ const recRatios = rec.rows.map((r) => r.ratio);
       <li>Bate A et al. A Bayesian neural network method for adverse drug reaction signal generation. <em>Eur J Clin Pharmacol</em> 1998.</li>
       <li>Norén GN, Sundberg R, Bate A, Edwards IR. A statistical methodology for drug–drug interaction surveillance. <em>Stat Med</em> 2008.</li>
       <li>Kontsioti E, et al. A reference set of clinically relevant adverse drug-drug interactions (CRESCENDDI). <em>Sci Data</em> 2022.</li>
+      <li>Health Canada. Canada Vigilance Adverse Reaction Online Database, data extract. Contains information licensed under the Open Government Licence – Canada.</li>
       <li>Norén GN, Hopstadius J, Bate A. Shrinkage observed-to-expected ratios for robust and transparent large-scale pattern discovery. <em>Stat Methods Med Res</em> 2013.</li>
       <li>DuMouchel W. Bayesian data mining in large frequency tables. <em>Am Stat</em> 1999. DuMouchel W, Pregibon D. Empirical Bayes screening for multi-item associations. KDD 2001.</li>
       <li>Szarfman A, Machado SG, O'Neill RT. Use of screening algorithms and computer systems to efficiently signal higher-than-expected combinations of drugs and events in the US FDA's spontaneous reports database. <em>Drug Saf</em> 2002.</li>

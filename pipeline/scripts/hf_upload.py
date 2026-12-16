@@ -45,6 +45,8 @@ configs:
     data_files: parquet/unmask.parquet
   - config_name: ddi
     data_files: parquet/ddi.parquet
+  - config_name: canada
+    data_files: parquet/canada.parquet
 ---
 
 # pvsignal
@@ -86,6 +88,13 @@ no denominator, so nothing here estimates how often an event happens.
   a report names, and 3 or more reports naming all three; the unstratified
   Omega beside it, and two cautions (`litigation_heavy`, `one_patient`).
   Validated against CRESCENDDI (Kontsioti et al., Sci Data 2022, CC0).
+- `parquet/canada.parquet`: replication in Health Canada's Canada Vigilance
+  database. Every primary signal and every pair that is a signal in either
+  system, with counts and IC in FAERS without its Canadian cases
+  (`faers_ex_canada_*`) and in Canada Vigilance (`canada_*`), over the same
+  window of first receipt; `canada_status` is signal, below (IC975 < 0),
+  inconclusive or absent. Canada Vigilance data cannot be used to estimate how
+  often a reaction happens or to compare products numerically.
 - `cube/`: case counts by age band, sex and year received, for the site's
   workbench (`cube/pairs/` holds one file per medicine).
 - `fda_potential_signals.csv`: the FDA's quarterly potential-signal lists,
@@ -119,6 +128,9 @@ Hugging Face. doi:10.57967/hf/12466. Code (MIT): https://github.com/Unknown122-c
 - ATC classification (class names via RxClass, US National Library of
   Medicine): WHO Collaborating Centre for Drug Statistics Methodology, Oslo.
   Used non-commercially, with attribution; the ATC index is not redistributed.
+- Canada Vigilance Adverse Reaction Online Database extract, Health Canada.
+  Contains information licensed under the Open Government Licence - Canada.
+  Not endorsed by Health Canada.
 - OMOP reference set: Ryan PB et al. Drug Saf 2013;36 Suppl 1:S33-47
   (Apache 2.0, via OHDSI MethodEvaluation).
 - Harpaz R et al. A time-indexed reference standard of adverse drug

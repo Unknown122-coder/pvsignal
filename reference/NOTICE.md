@@ -64,6 +64,14 @@ downloaded at build time into `data/raw/crescenddi`. Only its medicine and
 event names are read; its MedDRA codes are not used, and the files are not
 committed.
 
+Canada Vigilance (Health Canada's Adverse Reaction Online Database extract) is
+downloaded at build time into `data/raw/canada`. Contains information licensed
+under the Open Government Licence - Canada
+(https://open.canada.ca/en/open-government-licence-canada); not endorsed by
+Health Canada. `canada_drug_map.parquet` in this folder maps the extract's
+ingredient and drug names to RxNorm ingredients (RxNorm, US National Library
+of Medicine).
+
 ## `class_examples.csv`
 
 Written for this project: twelve medicine and event pairs with the regulatory

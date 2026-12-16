@@ -127,6 +127,42 @@ const auc = (x: Auc) => `${x.auc.toFixed(3)} (${x.ci95[0].toFixed(3)} to ${x.ci9
 const a3 = (x: number) => x.toFixed(3);
 const d3 = (x: number) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(3);
 const umSearched = um ? Object.entries(um.benchmark).filter(([k]) => k.endsWith("/narrow")).map(([, b]) => b) : [];
+type CaCounts = { n: number; testable: number; signal: number; inconclusive: number; below: number; absent: number;
+  signal_share_of_testable: number | null };
+type CaBand = CaCounts & { from: number; to: number | null };
+type CaFlag = { testable: number; signal_share: number | null; powered: number; signal_share_powered: number | null };
+type CaSys = { auc_ic025: number; ci95: [number, number]; sensitivity: number; specificity: number };
+type CaBench = { scored: number; positive: number; negative: number; faers_without_canada: CaSys; canada: CaSys;
+  signal_in_both: { sensitivity: number; specificity: number } };
+type CaPair = { drug: string; slug: string | null; event: string; f_a: number; f_expected: number; c_a: number;
+  c_expected: number };
+const ca = (validation as any).canada as undefined | {
+  extract: string; window: [string, string];
+  canada: { cases_in_analysis: number; duplicates_dropped: number; suspect_drug_rows: number;
+    suspect_drug_rows_mapped: number };
+  faers_without_canada: { cases_in_analysis: number }; faers_to_window_end: { cases_in_analysis: number };
+  primary_signals_still_signals: { to_window_end: number; to_window_end_without_canadian_cases: number };
+  replication: { primary_signals: number; faers_signals: CaCounts; faers_signals_powered: CaCounts;
+    by_canadian_expected: CaBand[]; by_flag: Record<string, CaFlag>; canadian_signals: number;
+    canadian_signals_in_faers: Record<string, number> };
+  benchmark: Record<string, CaBench>; faers_only: CaPair[]; canada_only: CaPair[];
+};
+const CA_FLAGS: [string, string][] = [
+  ["no_artefact_flag", "No artefact flag"], ["on_label", "On the US label"],
+  ["likely_indication", "Likely indication"], ["pregnancy_reports", "Pregnancy reports"],
+  ["litigation_heavy", "Litigation"], ["non_clinical", "Non-clinical term"],
+  ["single_sender", "Single sender"], ["burst", "Burst"],
+];
+const CA_SETS: [string, string][] = [["omop/narrow", "OMOP"], ["harpaz2014/narrow", "Harpaz 2014 (to 2012)"]];
+const ex1 = (x: number) => (x >= 100 ? thou(Math.round(x)) : x.toFixed(1));
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+  "November", "December"];
+const extractDate = (name: string) => {
+  const d = name.slice(-8);
+  return `${Number(d.slice(6))} ${MONTHS[Number(d.slice(4, 6)) - 1]} ${d.slice(0, 4)}`;
+};
+const qName = (q: string) => `${q.slice(0, 4)} Q${q.slice(5)}`;
+const caBand = (b: CaBand) => (b.to == null ? `${b.from} or more` : `${b.from} to under ${b.to}`);
 const ltRows = (validation.lead_time_narrow as any[]).slice().sort((a, b) => (b.ic025_lead ?? -999) - (a.ic025_lead ?? -999));
 ---
 
@@ -562,6 +598,136 @@ const ltRows = (validation.lead_time_narrow as any[]).slice().sort((a, b) => (b.
         <p class="small muted">
           CRESCENDDI: Kontsioti E, et al. Sci Data 2022;9:72 (doi:10.1038/s41597-022-01159-y), CC0. Every interaction
           signal is in <a href="/data">ddi.parquet</a>.
+        </p>
+      </>
+    )}
+
+    {ca && (
+      <>
+        <h2 id="canada">A second database: Canada</h2>
+        <p>
+          Health Canada's Canada Vigilance database has its own reporters, rules and market. A FAERS signal that also
+          stands out there is less likely to be an artefact of the FDA's system (<a href="/methods#canada">methods</a>).
+          Both are cut to reports first received from {qName(ca.window[0])} to {qName(ca.window[1])}:
+          {" "}{thou(ca.canada.cases_in_analysis)} Canadian reports, and {thou(ca.faers_without_canada.cases_in_analysis)}
+          {" "}FAERS cases once every case from Canada is left out.
+        </p>
+        <p>
+          Leaving Canada out matters. Of the {thou(ca.replication.primary_signals)} signals on this site,
+          {" "}{thou(ca.primary_signals_still_signals.to_window_end)} are signals on FAERS data to {qName(ca.window[1])};
+          without the {thou(ca.faers_to_window_end.cases_in_analysis - ca.faers_without_canada.cases_in_analysis)}
+          {" "}Canadian cases ({p0(1 - ca.faers_without_canada.cases_in_analysis / ca.faers_to_window_end.cases_in_analysis)}
+          {" "}of FAERS), {thou(ca.primary_signals_still_signals.to_window_end_without_canadian_cases)} remain. A small share
+          of the reports carries a large share of the signals.
+        </p>
+        <p>
+          Of the {thou(ca.replication.faers_signals.n)} signals in FAERS without Canada,
+          {" "}{thou(ca.replication.faers_signals.testable)} name a medicine and an event that Canada has reports of.
+          {" "}{thou(ca.replication.faers_signals.signal)} of those ({p0(ca.replication.faers_signals.signal_share_of_testable ?? undefined)})
+          {" "}are signals in Canada too. Most of the rest are too small to show either way: Canada has about a
+          nineteenth as many reports, so a FAERS signal often has fewer than one Canadian report expected.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Canadian reports expected</th><th scope="col" class="n">FAERS signals</th>
+              <th scope="col" class="n">Signal in Canada</th><th scope="col" class="n">Inconclusive</th>
+              <th scope="col" class="n">Below expected</th><th scope="col" class="n">Not in Canada</th></tr></thead>
+            <tbody>
+              {ca.replication.by_canadian_expected.map((b) => (
+                <tr><td>{caBand(b)}</td><td class="n">{thou(b.n)}</td>
+                  <td class="n">{thou(b.signal)} ({p0(b.signal_share_of_testable ?? undefined)})</td>
+                  <td class="n">{thou(b.inconclusive)}</td><td class="n">{thou(b.below)}</td><td class="n">{thou(b.absent)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          With ten or more Canadian reports expected, about half replicate, and a fifth are below expectation in
+          Canada (the upper end of the IC interval under 0). The flags show which kind of artefact stays in one
+          system. Among signals with at least two Canadian reports expected:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">FAERS signals flagged</th><th scope="col" class="n">Testable, 2+ expected</th>
+              <th scope="col" class="n">Signal in Canada</th></tr></thead>
+            <tbody>
+              {CA_FLAGS.filter(([k]) => ca.replication.by_flag[k]).map(([k, label]) => {
+                const f = ca.replication.by_flag[k]!;
+                return <tr><td>{label}</td><td class="n">{thou(f.powered)}</td><td class="n">{p0(f.signal_share_powered ?? undefined)}</td></tr>;
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>Replication filters reporting artefacts, not confounding.</strong> Signals carried by one sender or
+          by a burst of reports in one quarter replicate least, as artefacts of one system should. Likely-indication
+          signals replicate most: the condition a medicine treats is the same in both countries, so Canada repeats
+          that bias rather than removing it. Litigation signals replicate at about the baseline rate.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Reference set</th><th scope="col" class="n">Pairs (positive)</th>
+              <th scope="col" class="n">FAERS without Canada, AUC</th><th scope="col" class="n">Canada, AUC</th>
+              <th scope="col" class="n">Sensitivity: FAERS / Canada / both</th>
+              <th scope="col" class="n">Specificity: FAERS / Canada / both</th></tr></thead>
+            <tbody>
+              {CA_SETS.filter(([k]) => ca.benchmark[k]?.canada).map(([k, label]) => {
+                const b = ca.benchmark[k]!;
+                return (
+                  <tr><td>{label}</td><td class="n">{thou(b.scored)} ({thou(b.positive)})</td>
+                    <td class="n">{auc({ auc: b.faers_without_canada.auc_ic025, ci95: b.faers_without_canada.ci95 })}</td>
+                    <td class="n">{auc({ auc: b.canada.auc_ic025, ci95: b.canada.ci95 })}</td>
+                    <td class="n">{p0(b.faers_without_canada.sensitivity)} / {p0(b.canada.sensitivity)} / {p0(b.signal_in_both.sensitivity)}</td>
+                    <td class="n">{p0(b.faers_without_canada.specificity)} / {p0(b.canada.specificity)} / {p0(b.signal_in_both.specificity)}</td></tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          On the reference sets, pairs that both databases can score, Canada ranks known reactions nearly as well as
+          FAERS on the OMOP outcomes but misses more of them. Requiring a signal in both trades sensitivity for
+          specificity: fewer known reactions found, almost no negative controls flagged. On the Harpaz set, scored on
+          reports to 2012, Canada had too few reports to rank well.
+        </p>
+        <h3>Where the two disagree most</h3>
+        <p>
+          The largest disagreements are about what fills each database, not about one reaction. About 100,000
+          Canadian reports, one in nine, name infliximab, almost all sent by its manufacturers and over half solicited
+          (classed as studies), so its common events set much of Canada's background; in FAERS, 44% of ranitidine's reports come from lawyers, and the events they name leave its
+          common events below expectation. Well-established reactions replicate: clozapine with agranulocytosis, natalizumab with
+          progressive multifocal leukoencephalopathy and simvastatin with rhabdomyolysis are signals in both.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Signal in FAERS, below expected in Canada</th><th scope="col" class="n">FAERS reports (expected)</th>
+              <th scope="col" class="n">Canada reports (expected)</th></tr></thead>
+            <tbody>
+              {ca.faers_only.map((x) => (
+                <tr><td>{x.slug ? <a href={drugUrl(x.slug)}>{x.drug}</a> : x.drug}, {x.event}</td>
+                  <td class="n">{thou(x.f_a)} ({ex1(x.f_expected)})</td><td class="n">{thou(x.c_a)} ({ex1(x.c_expected)})</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Signal in Canada, below expected in FAERS</th><th scope="col" class="n">FAERS reports (expected)</th>
+              <th scope="col" class="n">Canada reports (expected)</th></tr></thead>
+            <tbody>
+              {ca.canada_only.map((x) => (
+                <tr><td>{x.slug ? <a href={drugUrl(x.slug)}>{x.drug}</a> : x.drug}, {x.event}</td>
+                  <td class="n">{thou(x.f_a)} ({ex1(x.f_expected)})</td><td class="n">{thou(x.c_a)} ({ex1(x.c_expected)})</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted">
+          Canada Vigilance Adverse Reaction Online Database, extract of {extractDate(ca.extract)}, Health
+          Canada. Contains information licensed under the Open Government Licence – Canada; not endorsed by Health
+          Canada. Health Canada's conditions: these data cannot show how often a reaction happens or compare products
+          numerically, and a report does not show that a product was responsible. Every compared pair is in{" "}
+          <a href="/data">canada.parquet</a>.
         </p>
       </>
     )}

@@ -70,7 +70,9 @@ def one(con: duckdb.DuckDBPyConnection, sql: str) -> int:
     return int(row[0]) if row else 0
 
 
-def prepare(con: duckdb.DuckDBPyConnection, silver: Path, variant: Variant) -> int:
+def prepare(
+    con: duckdb.DuckDBPyConnection, silver: Path, variant: Variant, where: str = "TRUE"
+) -> int:
     """Create the analysis set for a variant as temp tables; return its case count.
 
     ``cases(caseid, stratum, quarter)``, ``cd(caseid, drug_rxcui)`` and
@@ -78,11 +80,12 @@ def prepare(con: duckdb.DuckDBPyConnection, silver: Path, variant: Variant) -> i
     event. ``quarter`` is when the FDA first received the case (from
     ``init_fda_dt``, or the earliest legacy ``fda_dt``); a case first received
     before 2004 Q1 (seen only through a later follow-up) counts in 2004 Q1,
-    which therefore means "everything up to 2004 Q1".
+    which therefore means "everything up to 2004 Q1". ``where`` is an extra
+    condition on the silver ``cases`` columns (the Canadian replication uses it).
     """
     s = {n: (silver / f"{n}.parquet").as_posix()
          for n in ("cases", "case_ingredients", "case_reactions", "case_duplicates")}  # fmt: skip
-    case_filter = ["TRUE"]
+    case_filter = [f"({where})"]
     if variant.exclude_duplicates:
         case_filter.append(f"caseid NOT IN (SELECT caseid FROM '{s['case_duplicates']}')")
     if variant.health_professional_only:
