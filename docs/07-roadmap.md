@@ -195,7 +195,10 @@ In rough order of value:
 4. Unmasking sensitivity analysis. Built 2026-12-16 (docs/03 item 7, docs/06
    Unmasking): 7% more signals, mostly near the threshold; benchmark AUC
    unchanged.
-5. Drug-drug interaction signals (Omega shrinkage).
+5. Drug-drug interaction signals (Omega shrinkage). Built 2026-12-16 (docs/03
+   item 8, docs/06 Interactions): stratified by the number of medicines a
+   report names; CRESCENDDI AUC 0.583, near the published 0.567 and well
+   below the single-medicine IC.
 6. A second database (for example Canada Vigilance) to show which signals
    replicate.
 

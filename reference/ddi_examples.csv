@@ -1,0 +1,11 @@
+drug1,drug2,event_key,kind,basis
+simvastatin,clarithromycin,rhabdomyolysis,interaction,"Clarithromycin inhibits CYP3A4, which clears simvastatin; the simvastatin label contraindicates the combination"
+warfarin,fluconazole,international normalised ratio increased,interaction,"Fluconazole inhibits CYP2C9, which clears S-warfarin"
+tramadol,sertraline,serotonin syndrome,interaction,"Both raise serotonin; the tramadol label warns of serotonin syndrome with SSRIs"
+colchicine,clarithromycin,pancytopenia,interaction,"Clarithromycin inhibits CYP3A4 and P-glycoprotein, which clear colchicine"
+tacrolimus,clarithromycin,acute kidney injury,interaction,"Clarithromycin inhibits CYP3A4, raising tacrolimus, which harms the kidney"
+methotrexate,trimethoprim,pancytopenia,interaction,"Both are folate antagonists; together they suppress the marrow"
+clopidogrel,omeprazole,myocardial infarction,disputed,"Omeprazole inhibits CYP2C19, which activates clopidogrel; a randomised trial (COGENT) found no excess of cardiac events"
+flupenthixol,asenapine,disturbance in social behaviour,artefact,"264 reports of one patient's events, naming several antipsychotics: one-patient flag"
+lansoprazole,pantoprazole,renal haemangioma,artefact,"Kidney litigation reports naming several proton pump inhibitors: litigation flag"
+acetaminophen,ertapenem,macular degeneration,artefact,"341 reports naming a median of 51 drugs; no flag catches them"

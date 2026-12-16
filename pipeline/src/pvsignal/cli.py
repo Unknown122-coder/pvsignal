@@ -268,6 +268,31 @@ def cube() -> None:
 
 
 @app.command()
+def ddi() -> None:
+    """Drug-drug interaction signals, Omega (primary variant; needs signals)."""
+    from pvsignal import ddi as dx
+    from pvsignal.config import gold_dir, silver_dir
+
+    m = dx.build(silver_dir(), gold_dir() / "primary", data_dir() / "raw" / "crescenddi",
+                 temp_dir=data_dir() / "tmp")  # fmt: skip
+    typer.echo(
+        f"drug pairs: {m['drug_pairs']:,} co-reported 3+ times "
+        f"({m['drug_pairs_fixed_combination']:,} fixed combinations left out); "
+        f"triplets {m['triplets']:,}, Omega defined {m['triplets_defined']:,}, "
+        f"signals {m['signals']:,} ({m['signals_unflagged']:,} without a litigation or "
+        f"one-patient flag)"
+    )
+    for k, v in m["benchmark"].items():
+        if isinstance(v, dict) and "auc_omega025" in v:
+            typer.echo(
+                f"CRESCENDDI {k}: {v['triplets']:,} ({v['positive']:,} positive)  "
+                f"Omega025 AUC {v['auc_omega025']['auc']:.3f}, single-drug IC025 "
+                f"{v['auc_single_ic025']['auc']:.3f}"
+            )
+    typer.echo(f"done in {m['seconds']}s")
+
+
+@app.command()
 def unmask() -> None:
     """Each published pair without the medicine that masks it most (primary variant)."""
     from pvsignal import benchmark as bm

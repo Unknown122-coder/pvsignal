@@ -13,6 +13,7 @@ T = dict[str, pa.DataType]
 CASE_T: T = {
     "caseid": pa.int64(), "reporter_type": pa.string(), "age_band": pa.string(),
     "sex": pa.string(), "init_quarter": pa.string(), "mfr_sndr": pa.string(),
+    "age_years": pa.float64(), "occr_country": pa.string(), "reporter_country": pa.string(),
 }  # fmt: skip
 OUTC_T: T = {"caseid": pa.int64(), "outc_cod": pa.string()}
 INDI_T: T = {"caseid": pa.int64(), "drug_seq": pa.int32(), "indi_pt": pa.string()}
@@ -49,7 +50,8 @@ def silver(tmp_path: Path) -> Path:
     s.mkdir()
     write(s / "cases.parquet", [
         {"caseid": c, "reporter_type": r, "age_band": "18-64", "sex": sex,
-         "init_quarter": "2020q1" if c % 2 else "2021q1", "mfr_sndr": SENDER[c]}
+         "init_quarter": "2020q1" if c % 2 else "2021q1", "mfr_sndr": SENDER[c],
+         "age_years": 30.0 + c, "occr_country": "US", "reporter_country": "US"}
         for c, r, sex, _, _ in CASES
     ], CASE_T)  # fmt: skip
     ings = [{"caseid": c, "drug_seq": i, "role_cod": role, "ingredient_rxcui": rx,

@@ -285,14 +285,34 @@ shows whether a signal survives each one.
    the event is reported only with B, and undefined (no masker) when B is in
    every report without A. Result: 55,072 more signals (7%), mostly just
    below the threshold; the benchmark AUC does not move (docs/06, D19).
+8. **Drug-drug interactions** (M8, built 2026-12-16, `pvsignal ddi`, ddi.py):
+   Omega (Norén, Sundberg, Bate, Edwards 2008) for two medicines and an
+   event. With f the event's rate among reports naming neither (00), only
+   the first (10), only the second (01) and both (11), and o = f/(1 − f),
+   the expected rate with both is g11 = 1 − 1/(max(o00, o10) + max(o00, o01)
+   − o00 + 1), E111 = g11 · n11, and Ω = log2((n111 + 0.5)/(E111 + 0.5)) with
+   the IC's Gamma interval. Undefined when a group is empty or a rate is 1.
+   Signal: Ω025 > 0 and n111 ≥ 3. Medicines: PS, SS and I roles.
+   **Our deviation:** reports naming more suspect medicines name more events
+   (mean 2.69 with one, 3.48 with two, 8.24 with ten or more), and the
+   both-medicines group holds only such reports. Crude Ω flagged 63% of
+   triplets in a first run. So g11 is computed within bands of the number of
+   suspect medicines in the report (2, 3, 4, 5-6, 7-9, 10-19, 20+) and E111
+   summed over bands; crude Ω is kept beside it. Left out: pairs named on one
+   product line in most reports (fixed combinations, 3,046) and pairs where
+   more than half of either medicine's reports name the other (10,784), which
+   leave no reference. Cautions, shown not filtered: litigation_heavy (≥ 25%
+   of the triplet's reports from lawyers) and one_patient (≥ 50% of the
+   pair's reports share one age in years, sex and country). Result: 4,375,634
+   signals among 11,544,112 triplets; CRESCENDDI AUC 0.583 (docs/06, D20).
 
 ## What is deliberately not done
 
 - No sequential probability ratio tests (MaxSPRT): they need exposure data.
 - No regression-based methods (LASSO, regression-adjusted GPS) in version 1.
   They are the natural version 2 if the benchmark shows room to improve.
-- No drug-drug interaction signals in version 1 (the Omega shrinkage measure
-  is listed as a stretch item).
+- No drug-drug interaction signals in version 1 (Omega was added in M8, item
+  8 above).
 
 ## References to implement from
 

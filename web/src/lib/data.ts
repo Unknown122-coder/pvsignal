@@ -129,6 +129,9 @@ export interface PairDetail {
    *  n_event and N without its reports]. Only where the ratio is 1.5 or more, or removing
    *  it changes whether the pair is a signal. */
   unmask?: [string, string | null, number | null, number, number];
+  /** Interaction (Omega) signals with other medicines: n partners, the strongest DDI_SHOWN as
+   *  [partner, slug, reports with all three, Omega025, flags: 1 litigation, 2 one patient]. */
+  ddi?: { n: number; top: [string, string | null, number, number, number][] };
 }
 
 export interface FeedRow {

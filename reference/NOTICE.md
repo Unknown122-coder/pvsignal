@@ -58,6 +58,12 @@ EMA's Important Medical Event list is made of MedDRA terms. It is downloaded
 at build time into the gitignored `data/` folder and is never committed or
 republished; see `docs/03-statistics.md`. Source: European Medicines Agency.
 
+CRESCENDDI, the reference set of drug-drug interactions (Kontsioti E, et al.
+Sci Data 2022;9:72, doi:10.1038/s41597-022-01159-y; figshare, CC0), is also
+downloaded at build time into `data/raw/crescenddi`. Only its medicine and
+event names are read; its MedDRA codes are not used, and the files are not
+committed.
+
 ## `class_examples.csv`
 
 Written for this project: twelve medicine and event pairs with the regulatory
@@ -66,3 +72,9 @@ warning on every label in its class), used to illustrate the class comparator
 on the validation page. The ATC classes themselves are looked up at build time
 from the NLM's RxClass (WHO Collaborating Centre for Drug Statistics
 Methodology, Oslo); no ATC table is kept in this repository.
+
+## `ddi_examples.csv`
+
+Written for this project: ten combinations of two medicines and an event, with
+the reason each is a known interaction, a disputed one or an artefact, used to
+illustrate interaction signals on the validation page.

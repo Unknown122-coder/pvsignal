@@ -24,6 +24,10 @@ Unmasking (unmask.py): a pair's detail names the medicine that masks it, with th
 without that medicine's reports, when the masking ratio is at least MASKING_SHOWN or
 unmasking changes whether the pair is a signal.
 
+Interactions (ddi.py): a pair's detail lists up to DDI_SHOWN other medicines with which
+it forms an Omega signal, those without a litigation or one-patient flag first, and the
+number of such partners; the Parquet export holds every interaction signal.
+
 Only aggregate counts are published, and only Preferred Term names (no MedDRA
 codes or hierarchy). IME/DME appear as yes/no flags, never as lists.
 """
@@ -69,6 +73,7 @@ LABEL_KNOWN = 1024
 CLASS_MEASURES = ("expected", "ic", "ic025", "ic975", "prr", "prr_lower", "prr_upper",
                   "ror", "ror_lower", "ror_upper")  # fmt: skip
 MASKING_SHOWN = 1.5  # Maignen 2017's "higher" masking
+DDI_SHOWN = 5  # interaction partners listed on a pair, strongest Omega025 first
 # Event bits.
 EV_IME, EV_DME, EV_NON_CLINICAL = 1, 2, 4
 
@@ -160,6 +165,7 @@ def write_parquet(con: duckdb.DuckDBPyConnection, p: Path, out: Path) -> dict[st
         "benchmark",
         "classcomp",
         "unmask",
+        "ddi",
     )
     src = {n: (p / f"{n}.parquet").as_posix() for n in tables}
     queries = {
@@ -195,6 +201,23 @@ def write_parquet(con: duckdb.DuckDBPyConnection, p: Path, out: Path) -> dict[st
                        LEFT JOIN (SELECT DISTINCT drug_rxcui, drug FROM '{src['signals']}') nm
                          ON nm.drug_rxcui = u.masker_rxcui
                        ORDER BY u.drug_rxcui, u.event_key""",
+        # Interaction signals only (all triplets: data/gold, 0.5 GB).
+        "ddi": f"""SELECT x.d1 AS drug1_rxcui, n1.drug AS drug1, x.d2 AS drug2_rxcui,
+                       n2.drug AS drug2, x.event_key, ev.event, x.n111, x.n11,
+                       round(x.e111, 4)::FLOAT AS e111, round(x.omega, 4)::FLOAT AS omega,
+                       round(x.omega025, 4)::FLOAT AS omega025,
+                       round(x.omega975, 4)::FLOAT AS omega975,
+                       round(x.e111_crude, 4)::FLOAT AS e111_crude,
+                       round(x.omega_crude, 4)::FLOAT AS omega_crude,
+                       x.litigation_heavy, x.one_patient
+                       FROM '{src['ddi']}' x
+                       JOIN (SELECT DISTINCT drug_rxcui, drug FROM '{src['signals']}') n1
+                         ON n1.drug_rxcui = x.d1
+                       JOIN (SELECT DISTINCT drug_rxcui, drug FROM '{src['signals']}') n2
+                         ON n2.drug_rxcui = x.d2
+                       JOIN (SELECT event_key, any_value(event) AS event
+                             FROM '{src['signals']}' GROUP BY 1) ev USING (event_key)
+                       WHERE x.signal ORDER BY x.d1, x.d2, x.event_key""",
     }  # fmt: skip
     sizes: dict[str, int] = {}
     for name, sql in queries.items():
@@ -290,6 +313,54 @@ def unmask_validation(
     }  # fmt: skip
 
 
+def ddi_validation(
+    con: duckdb.DuckDBPyConnection,
+    m: dict[str, Any],
+    dxp: Path,
+    signals: str,
+    repo: Path,
+    slugs: dict[str, str],
+) -> dict[str, Any]:
+    """The interaction results for the validation page: the run, the CRESCENDDI
+    benchmark and the illustrative triplets (reference/ddi_examples.csv)."""
+    import csv
+
+    examples: list[dict[str, Any]] = []
+    path = repo / "reference" / "ddi_examples.csv"
+    if path.exists():
+        with path.open(encoding="utf-8", newline="") as fh:
+            for x in csv.DictReader(fh):
+                d1, d2 = x["drug1"].lower(), x["drug2"].lower()
+                row = con.execute(f"""
+                    WITH nm AS (SELECT DISTINCT drug_rxcui, lower(drug) AS drug FROM '{signals}')
+                    SELECT CASE WHEN a.drug = ? THEN x.d1 ELSE x.d2 END,
+                           CASE WHEN a.drug = ? THEN x.d2 ELSE x.d1 END, x.n111, x.n11,
+                           x.e111, x.omega, x.omega025, x.e111_crude,
+                           x.omega025_crude, x.signal, x.litigation_heavy, x.one_patient
+                    FROM '{dxp.as_posix()}' x
+                    JOIN nm a ON a.drug_rxcui = x.d1 JOIN nm b ON b.drug_rxcui = x.d2
+                    WHERE x.event_key = ? AND ((a.drug = ? AND b.drug = ?)
+                                               OR (a.drug = ? AND b.drug = ?))
+                """, [d1, d1, x["event_key"], d1, d2, d2, d1]).fetchone()  # fmt: skip
+                if row is None:
+                    raise ValueError(f"interaction example not in ddi: {x}")
+                examples.append({
+                    "drug1": x["drug1"], "slug1": slugs.get(str(row[0])), "drug2": x["drug2"],
+                    "slug2": slugs.get(str(row[1])), "event": x["event_key"],
+                    "kind": x["kind"], "basis": x["basis"], "n111": int(row[2]),
+                    "n11": int(row[3]), "e111": r(row[4], 2), "omega": r(row[5], 3),
+                    "omega025": r(row[6], 3), "e111_crude": r(row[7], 2),
+                    "omega025_crude": r(row[8], 3), "signal": bool(row[9]),
+                    "litigation_heavy": bool(row[10]), "one_patient": bool(row[11]),
+                })  # fmt: skip
+    keep = ("ddi_version", "roles", "min_cases", "alpha", "max_same_line", "max_together",
+            "one_profile_share", "litigation_share", "drug_count_bands", "drug_pairs",
+            "drug_pairs_fixed_combination", "drug_pairs_mostly_together", "triplets",
+            "triplets_defined", "signals", "signals_litigation_heavy", "signals_one_patient",
+            "signals_unflagged", "drug_pairs_with_signal", "benchmark")  # fmt: skip
+    return {**{k: m[k] for k in keep if k in m}, "examples": examples}
+
+
 def _rows(con: duckdb.DuckDBPyConnection, sql: str) -> list[dict[str, Any]]:
     cur = con.execute(sql)
     names = [d[0] for d in cur.description or []]
@@ -325,6 +396,7 @@ def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
         FROM '{f['signals']}' GROUP BY 1 ORDER BY 1
     """)  # fmt: skip
     slugs: dict[str, str] = {}
+    drug_name: dict[str, str] = {str(d["drug_rxcui"]): str(d["drug"]) for d in drugs}
     taken: set[str] = set()
     for d in sorted(drugs, key=lambda d: (-d["cases"], d["drug_rxcui"])):
         s = slugify(d["drug"])
@@ -455,6 +527,30 @@ def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
         """).fetchall():  # fmt: skip
             unmasked[(str(rx), str(ek))] = [bname, slugs.get(str(b)), r(mr, 3), int(ne), int(nn)]
 
+    # --- interactions: the strongest partners of each pair -------------------------
+    # {"n": partners, "top": [[partner, slug, n111, Omega025, flags (1 litigation, 2 one patient)]]}
+    interactions: dict[tuple[str, str], dict[str, Any]] = {}
+    dxp = p / "ddi.parquet"
+    if dxp.exists():
+        for rx, ek, n, top in con.execute(f"""
+            WITH s AS (
+                SELECT d1 AS rx, d2 AS other, event_key, n111, omega025, litigation_heavy,
+                       one_patient FROM '{dxp.as_posix()}' WHERE signal
+                UNION ALL
+                SELECT d2, d1, event_key, n111, omega025, litigation_heavy, one_patient
+                FROM '{dxp.as_posix()}' WHERE signal
+            )
+            SELECT rx, event_key, count(*),
+                   list([other, n111::VARCHAR, omega025::VARCHAR,
+                         (litigation_heavy::INT + 2 * one_patient::INT)::VARCHAR]
+                        ORDER BY litigation_heavy OR one_patient, omega025 DESC, other)
+                     [1:{DDI_SHOWN}]
+            FROM s GROUP BY ALL
+        """).fetchall():  # fmt: skip
+            interactions[(str(rx), str(ek))] = {"n": int(n), "top": [
+                [drug_name.get(str(o), str(o)), slugs.get(str(o)), int(float(k)),
+                 r(float(w), 3), int(fl)] for o, k, w, fl in top]}  # fmt: skip
+
     # --- history change points (ever-signal pairs) -----------------------------
     series: dict[tuple[str, str], list[int]] = {
         (str(rx), str(ek)): [int(x) for x in a]
@@ -490,6 +586,8 @@ def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
                 item["variants"] = variant[key]
             if key in unmasked:
                 item["unmask"] = unmasked[key]
+            if key in interactions:
+                item["ddi"] = interactions[key]
             if x["flagged"]:
                 item["detail"] = {
                     k: (r(x[k], 4) if isinstance(x[k], float) else x[k])
@@ -642,6 +740,10 @@ def build(gold: Path, silver: Path, out: Path, repo: Path) -> dict[str, Any]:
     um = p / "_unmask_manifest.json"
     if um.exists():
         validation["unmasking"] = unmask_validation(con, read_json(um), f["signals"], repo)
+    dm = p / "_ddi_manifest.json"
+    if dm.exists() and dxp.exists():
+        validation["interactions"] = ddi_validation(con, read_json(dm), dxp, f["signals"],
+                                                    repo, slugs)  # fmt: skip
     write_json(out / "validation.json", validation)
 
     repo_ref = repo / "reference"

@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-15",
+  "built": "2026-12-16",
   "cases_cumulative": [
     54468,
     98399,
@@ -93,7 +93,7 @@
     19703842,
     20044729
   ],
-  "commit": "6e4b3a7",
+  "commit": "802b1b5",
   "counts": {
     "cases": 20044729,
     "default_feed": 6899,
@@ -145,6 +145,7 @@
     "cube/events.parquet": 2791057,
     "cube/pairs/": 56980934,
     "cube/strata.parquet": 3588,
+    "ddi": 102972069,
     "flags": 16481916,
     "history": 18907441,
     "margins": 1994246,
@@ -254,12 +255,12 @@
     "2026q2",
     "2026q3"
   ],
-  "seconds": 201,
+  "seconds": 240,
   "sizes_bytes": {
     "drugs": {
       "files": 4814,
-      "max": 262944,
-      "total": 59869795
+      "max": 262945,
+      "total": 59869803
     },
     "events": {
       "files": 512,
@@ -272,9 +273,9 @@
       "total": 2478057
     },
     "pairs": {
-      "files": 5361,
-      "max": 108488,
-      "total": 94625820
+      "files": 5553,
+      "max": 122035,
+      "total": 127819255
     },
     "search": {
       "files": 2,

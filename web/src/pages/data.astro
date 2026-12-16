@@ -17,6 +17,7 @@ const tables: [string, string][] = [
   ["benchmark", "Scores for every reference-set pair used on the validation page."],
   ["classcomp", "The class comparator: each pair of a medicine with a main ATC class, measured against that class's reports instead of all reports (n_event_class, n_class), with IC, PRR and ROR and their intervals. Class names only, with the share of stated reasons for use the medicine has in common with its class."],
   ["unmask", "Unmasking: every pair recomputed without the reports of the medicine that masks it most (masker, masking_ratio: the pair's PRR without the masker's reports over its PRR with them), with the event and total counts without them (n_event_unmasked, n_unmasked) and IC, PRR and ROR with their intervals. An infinite ratio means the event is reported outside the medicine only with the masker."],
+  ["ddi", "Interaction signals (Omega025 > 0, 3 or more reports): two medicines and an event, with the reports naming all three (n111) and both medicines (n11), the expected count and Omega with its interval, stratified by the number of medicines a report names, the unstratified versions (e111_crude, omega_crude), and two cautions (litigation_heavy, one_patient)."],
 ];
 ---
 

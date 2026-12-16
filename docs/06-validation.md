@@ -313,6 +313,51 @@ Reading:
 Shown on pair pages where the ratio is at least 1.5 or the signal changes;
 every pair is in `unmask.parquet`.
 
+## Interactions (M8, 2026-12-16)
+
+`pvsignal ddi` (docs/03, item 8) is scored against CRESCENDDI (Kontsioti et
+al., Sci Data 2022;9:72, CC0): 10,286 positive controls (a known interaction
+and the event it causes) and 4,544 negative controls. Its drug codes are OHDSI
+concept ids, so medicines are matched by name; MedDRA codes are not used or
+kept. 14,682 controls (10,171 positive) name two medicines co-reported here;
+triplets labelled both ways are dropped. Baseline: the stronger of the two
+medicines' own IC025 with the event.
+
+| Controls | Triplets (positive) | Ω025 AUC (95% CI) | Crude Ω025 | Single-medicine IC025 | Sensitivity | Specificity |
+|---|---|---|---|---|---|---|
+| Reported together at least once | 4,154 (3,277) | 0.583 (0.562 to 0.604) | 0.514 (0.492 to 0.537) | 0.825 | 18% | 83% |
+| In 3 or more reports | 2,546 (2,158) | 0.461 (0.430 to 0.493) | 0.336 (0.305 to 0.368) | 0.845 | 28% | 63% |
+
+Reading:
+
+- **Omega is a little better than chance**, as published: Kontsioti et al.
+  report 0.567 (0.553 to 0.581) for Omega on FAERS.
+- **The single-medicine IC ranks the same controls far better.** Most
+  positive controls are events one of the two medicines causes alone; Omega
+  discounts exactly those, so among well-reported controls it falls below
+  chance. CRESCENDDI measures "this combination is known to cause this",
+  Omega "this combination causes more than either alone".
+- **Stratifying by report size matters.** Crude Ω flagged 63% of triplets in
+  a first run, and 38% after stratifying. Its excess was report complexity.
+- **Known interactions come out**: simvastatin and clarithromycin with
+  rhabdomyolysis (Ω025 1.97), colchicine and clarithromycin with
+  pancytopenia (2.50), tacrolimus and clarithromycin with acute kidney injury
+  (2.27), warfarin and fluconazole with INR increased (1.17), tramadol and
+  sertraline with serotonin syndrome (1.06), methotrexate and trimethoprim
+  with pancytopenia (0.30). Clopidogrel and omeprazole with myocardial
+  infarction, which a randomised trial did not confirm, does not (−0.12).
+- **So do artefacts.** The strongest signals were the salts of one dialysis
+  solution and carbidopa with levodopa as an enteral gel (now left out: the
+  medicines are nearly always reported together), proton pump inhibitors in
+  kidney litigation (litigation caution, 21,657 signals), and one patient
+  reported hundreds of times (one-patient caution, 820,288 signals). Not
+  caught: one patient whose age is missing, and reports listing dozens of
+  medicines (acetaminophen and ertapenem with macular degeneration: 341
+  reports naming a median of 51 medicines).
+
+Pair pages list up to five interaction partners, uncautioned first; every
+signal is in `ddi.parquet`. The examples are in `reference/ddi_examples.csv`.
+
 ## Guarding against fooling ourselves
 
 - The signal definition, the emerging rule and the thresholds are fixed in

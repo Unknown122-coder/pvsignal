@@ -29,7 +29,7 @@ const recRatios = rec.rows.map((r) => r.ratio);
       <a href="#drugs">Drug names</a> · <a href="#table">The 2×2 table</a> · <a href="#measures">Measures</a> ·
       <a href="#mgps">EBGM model</a> · <a href="#time">History</a> · <a href="#flags">Flags</a> ·
       <a href="#class">Class comparator</a> ·
-      <a href="#unmasking">Unmasking</a> ·
+      <a href="#unmasking">Unmasking</a> · <a href="#interactions">Interactions</a> ·
       <a href="#checks">Checks</a> · <a href="#limits">Limitations</a> · <a href="#refs">References</a>
     </nav>
 
@@ -229,6 +229,34 @@ const recRatios = rec.rows.map((r) => r.ratio);
       rule. The <a href="/validation#unmasking">validation page</a> has how common masking is and what it changes.
     </p>
 
+    <h2 id="interactions">Interactions</h2>
+    <p>
+      For two medicines and an event, Omega (Norén et al., 2008) compares the reports naming both medicines with
+      what the event's rate in four groups of reports predicts: neither medicine, each medicine without the
+      other, and both. Taking the odds of the event in each group, the expected rate with both is
+      1 − 1 / (max(o00, o10) + max(o00, o01) − o00 + 1): the larger of the two single-medicine excesses, with
+      no extra added for the combination. E111 is that rate times the reports naming both, and
+      Omega = log2((n111 + 0.5) / (E111 + 0.5)) with the same Gamma interval as the IC. A signal needs
+      Omega025 &gt; 0 and three or more reports naming all three.
+    </p>
+    <p>
+      Reports that name more medicines name more events (2.7 on average with one suspect medicine, 3.5 with two,
+      8.2 with ten or more), and the both-medicines group consists of such reports. Unadjusted, Omega finds an
+      excess for most combinations. So the rate is estimated within groups of reports naming 2, 3, 4, 5–6, 7–9,
+      10–19 and 20 or more suspect medicines, and the expected counts summed, as stratified expected counts are
+      for single medicines. This adjustment is this project's, not Norén's; the unstratified Omega is published
+      beside it.
+    </p>
+    <p>
+      Suspect, secondary suspect and interacting medicines count, as for the single-medicine analysis. Two
+      ingredients of one product are always reported together and look like an interaction: a pair is left out
+      when most reports naming both name them on one product line, or when more than half of either medicine's
+      reports name the other, which leaves no fair group of reports without it. Two cautions are shown, not
+      used to filter: a quarter or more of the reports from lawyers, and half or more of a pair's reports sharing
+      one age, sex and country. The <a href="/validation#interactions">validation page</a> has how Omega does on
+      known interactions.
+    </p>
+
     <h2 id="checks">Checks against independent counts</h2>
     <p>
       For {rec.total} medicine and medicine–event combinations, case counts were compared with openFDA's own
@@ -254,6 +282,8 @@ const recRatios = rec.rows.map((r) => r.ratio);
       <li>Evans SJW, Waller PC, Davis S. Use of proportional reporting ratios (PRRs) for signal generation. <em>Pharmacoepidemiol Drug Saf</em> 2001.</li>
       <li>van Puijenbroek EP et al. A comparison of measures of disproportionality for signal detection. <em>Pharmacoepidemiol Drug Saf</em> 2002.</li>
       <li>Bate A et al. A Bayesian neural network method for adverse drug reaction signal generation. <em>Eur J Clin Pharmacol</em> 1998.</li>
+      <li>Norén GN, Sundberg R, Bate A, Edwards IR. A statistical methodology for drug–drug interaction surveillance. <em>Stat Med</em> 2008.</li>
+      <li>Kontsioti E, et al. A reference set of clinically relevant adverse drug-drug interactions (CRESCENDDI). <em>Sci Data</em> 2022.</li>
       <li>Norén GN, Hopstadius J, Bate A. Shrinkage observed-to-expected ratios for robust and transparent large-scale pattern discovery. <em>Stat Methods Med Res</em> 2013.</li>
       <li>DuMouchel W. Bayesian data mining in large frequency tables. <em>Am Stat</em> 1999. DuMouchel W, Pregibon D. Empirical Bayes screening for multi-item associations. KDD 2001.</li>
       <li>Szarfman A, Machado SG, O'Neill RT. Use of screening algorithms and computer systems to efficiently signal higher-than-expected combinations of drugs and events in the US FDA's spontaneous reports database. <em>Drug Saf</em> 2002.</li>

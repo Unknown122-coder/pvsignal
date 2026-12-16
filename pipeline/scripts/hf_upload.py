@@ -43,6 +43,8 @@ configs:
     data_files: parquet/classcomp.parquet
   - config_name: unmask
     data_files: parquet/unmask.parquet
+  - config_name: ddi
+    data_files: parquet/ddi.parquet
 ---
 
 # pvsignal
@@ -79,6 +81,11 @@ no denominator, so nothing here estimates how often an event happens.
   of the medicine that masks it most (Maignen 2014's masking ratio, report
   level): `masker`, `masking_ratio` (the pair's PRR without the masker's reports
   over its PRR with them), and `n_event_unmasked`, `n_unmasked` without them.
+- `parquet/ddi.parquet`: drug-drug interaction signals. Two medicines and an
+  event with Omega025 > 0 (Norén 2008), stratified by the number of medicines
+  a report names, and 3 or more reports naming all three; the unstratified
+  Omega beside it, and two cautions (`litigation_heavy`, `one_patient`).
+  Validated against CRESCENDDI (Kontsioti et al., Sci Data 2022, CC0).
 - `cube/`: case counts by age band, sex and year received, for the site's
   workbench (`cube/pairs/` holds one file per medicine).
 - `fda_potential_signals.csv`: the FDA's quarterly potential-signal lists,

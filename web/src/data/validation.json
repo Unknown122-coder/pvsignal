@@ -2066,6 +2066,328 @@
       "posted": 67
     }
   },
+  "interactions": {
+    "alpha": 0.5,
+    "benchmark": {
+      "3_or_more": {
+        "auc_omega": {
+          "auc": 0.4259,
+          "ci95": [
+            0.3958,
+            0.4588
+          ]
+        },
+        "auc_omega025": {
+          "auc": 0.461,
+          "ci95": [
+            0.4299,
+            0.4929
+          ]
+        },
+        "auc_single_ic025": {
+          "auc": 0.8445,
+          "ci95": [
+            0.8243,
+            0.8633
+          ]
+        },
+        "crude": {
+          "auc_omega025": {
+            "auc": 0.3361,
+            "ci95": [
+              0.3048,
+              0.3676
+            ]
+          },
+          "auc_omega025_stratified": {
+            "auc": 0.461,
+            "ci95": [
+              0.4299,
+              0.4929
+            ]
+          },
+          "triplets": 2546
+        },
+        "negative": 388,
+        "positive": 2158,
+        "sensitivity": 0.2753,
+        "specificity": 0.6263,
+        "triplets": 2546
+      },
+      "controls": 14830,
+      "matched": {
+        "positive": 10171,
+        "triplets": 14682
+      },
+      "reported": {
+        "auc_omega": {
+          "auc": 0.4939,
+          "ci95": [
+            0.4729,
+            0.5155
+          ]
+        },
+        "auc_omega025": {
+          "auc": 0.5828,
+          "ci95": [
+            0.5615,
+            0.6038
+          ]
+        },
+        "auc_single_ic025": {
+          "auc": 0.8246,
+          "ci95": [
+            0.8099,
+            0.8389
+          ]
+        },
+        "crude": {
+          "auc_omega025": {
+            "auc": 0.5136,
+            "ci95": [
+              0.492,
+              0.5365
+            ]
+          },
+          "auc_omega025_stratified": {
+            "auc": 0.5828,
+            "ci95": [
+              0.5615,
+              0.6038
+            ]
+          },
+          "triplets": 4154
+        },
+        "negative": 877,
+        "positive": 3277,
+        "sensitivity": 0.1813,
+        "specificity": 0.8347,
+        "triplets": 4154
+      }
+    },
+    "ddi_version": "1",
+    "drug_count_bands": [
+      "2",
+      "3",
+      "4",
+      "5-6",
+      "7-9",
+      "10-19",
+      "20+"
+    ],
+    "drug_pairs": 316300,
+    "drug_pairs_fixed_combination": 3046,
+    "drug_pairs_mostly_together": 10784,
+    "drug_pairs_with_signal": 210861,
+    "examples": [
+      {
+        "basis": "Clarithromycin inhibits CYP3A4, which clears simvastatin; the simvastatin label contraindicates the combination",
+        "drug1": "simvastatin",
+        "drug2": "clarithromycin",
+        "e111": 36.15,
+        "e111_crude": 49.88,
+        "event": "rhabdomyolysis",
+        "kind": "interaction",
+        "litigation_heavy": false,
+        "n11": 505,
+        "n111": 167,
+        "omega": 2.192,
+        "omega025": 1.965,
+        "omega025_crude": 1.506,
+        "one_patient": false,
+        "signal": true,
+        "slug1": "simvastatin",
+        "slug2": "clarithromycin"
+      },
+      {
+        "basis": "Fluconazole inhibits CYP2C9, which clears S-warfarin",
+        "drug1": "warfarin",
+        "drug2": "fluconazole",
+        "e111": 57.72,
+        "e111_crude": 58.38,
+        "event": "international normalised ratio increased",
+        "kind": "interaction",
+        "litigation_heavy": false,
+        "n11": 300,
+        "n111": 154,
+        "omega": 1.408,
+        "omega025": 1.171,
+        "omega025_crude": 1.155,
+        "one_patient": false,
+        "signal": true,
+        "slug1": "warfarin",
+        "slug2": "fluconazole"
+      },
+      {
+        "basis": "Both raise serotonin; the tramadol label warns of serotonin syndrome with SSRIs",
+        "drug1": "tramadol",
+        "drug2": "sertraline",
+        "e111": 69.26,
+        "e111_crude": 64.8,
+        "event": "serotonin syndrome",
+        "kind": "interaction",
+        "litigation_heavy": false,
+        "n11": 1385,
+        "n111": 170,
+        "omega": 1.289,
+        "omega025": 1.064,
+        "omega025_crude": 1.16,
+        "one_patient": false,
+        "signal": true,
+        "slug1": "tramadol",
+        "slug2": "sertraline"
+      },
+      {
+        "basis": "Clarithromycin inhibits CYP3A4 and P-glycoprotein, which clear colchicine",
+        "drug1": "colchicine",
+        "drug2": "clarithromycin",
+        "e111": 7.69,
+        "e111_crude": 8.43,
+        "event": "pancytopenia",
+        "kind": "interaction",
+        "litigation_heavy": false,
+        "n11": 276,
+        "n111": 60,
+        "omega": 2.885,
+        "omega025": 2.496,
+        "omega025_crude": 2.372,
+        "one_patient": false,
+        "signal": true,
+        "slug1": "colchicine",
+        "slug2": "clarithromycin"
+      },
+      {
+        "basis": "Clarithromycin inhibits CYP3A4, raising tacrolimus, which harms the kidney",
+        "drug1": "tacrolimus",
+        "drug2": "clarithromycin",
+        "e111": 22.27,
+        "e111_crude": 20.14,
+        "event": "acute kidney injury",
+        "kind": "interaction",
+        "litigation_heavy": false,
+        "n11": 434,
+        "n111": 131,
+        "omega": 2.53,
+        "omega025": 2.272,
+        "omega025_crude": 2.414,
+        "one_patient": false,
+        "signal": true,
+        "slug1": "tacrolimus",
+        "slug2": "clarithromycin"
+      },
+      {
+        "basis": "Both are folate antagonists; together they suppress the marrow",
+        "drug1": "methotrexate",
+        "drug2": "trimethoprim",
+        "e111": 107.78,
+        "e111_crude": 174.15,
+        "event": "pancytopenia",
+        "kind": "interaction",
+        "litigation_heavy": false,
+        "n11": 3864,
+        "n111": 156,
+        "omega": 0.531,
+        "omega025": 0.296,
+        "omega025_crude": -0.394,
+        "one_patient": false,
+        "signal": true,
+        "slug1": "methotrexate",
+        "slug2": "trimethoprim"
+      },
+      {
+        "basis": "Omeprazole inhibits CYP2C19, which activates clopidogrel; a randomised trial (COGENT) found no excess of cardiac events",
+        "drug1": "clopidogrel",
+        "drug2": "omeprazole",
+        "e111": 43.16,
+        "e111_crude": 26.05,
+        "event": "myocardial infarction",
+        "kind": "disputed",
+        "litigation_heavy": false,
+        "n11": 843,
+        "n111": 53,
+        "omega": 0.293,
+        "omega025": -0.122,
+        "omega025_crude": 0.596,
+        "one_patient": false,
+        "signal": false,
+        "slug1": "clopidogrel",
+        "slug2": "omeprazole"
+      },
+      {
+        "basis": "264 reports of one patient's events, naming several antipsychotics: one-patient flag",
+        "drug1": "flupenthixol",
+        "drug2": "asenapine",
+        "e111": 0.11,
+        "e111_crude": 0.03,
+        "event": "disturbance in social behaviour",
+        "kind": "artefact",
+        "litigation_heavy": false,
+        "n11": 352,
+        "n111": 264,
+        "omega": 8.772,
+        "omega025": 8.593,
+        "omega025_crude": 8.781,
+        "one_patient": true,
+        "signal": true,
+        "slug1": "flupenthixol",
+        "slug2": "asenapine"
+      },
+      {
+        "basis": "Kidney litigation reports naming several proton pump inhibitors: litigation flag",
+        "drug1": "lansoprazole",
+        "drug2": "pantoprazole",
+        "e111": 0.0,
+        "e111_crude": 0.91,
+        "event": "renal haemangioma",
+        "kind": "artefact",
+        "litigation_heavy": true,
+        "n11": 27478,
+        "n111": 784,
+        "omega": 10.607,
+        "omega025": 10.504,
+        "omega025_crude": 9.018,
+        "one_patient": false,
+        "signal": true,
+        "slug1": "lansoprazole",
+        "slug2": "pantoprazole"
+      },
+      {
+        "basis": "341 reports naming a median of 51 drugs; no flag catches them",
+        "drug1": "acetaminophen",
+        "drug2": "ertapenem",
+        "e111": 0.79,
+        "e111_crude": 0.21,
+        "event": "macular degeneration",
+        "kind": "artefact",
+        "litigation_heavy": false,
+        "n11": 376,
+        "n111": 341,
+        "omega": 8.05,
+        "omega025": 7.893,
+        "omega025_crude": 8.763,
+        "one_patient": false,
+        "signal": true,
+        "slug1": "acetaminophen",
+        "slug2": "ertapenem"
+      }
+    ],
+    "litigation_share": 0.25,
+    "max_same_line": 0.5,
+    "max_together": 0.5,
+    "min_cases": 3,
+    "one_profile_share": 0.5,
+    "roles": [
+      "PS",
+      "SS",
+      "I"
+    ],
+    "signals": 4375634,
+    "signals_litigation_heavy": 21657,
+    "signals_one_patient": 820288,
+    "signals_unflagged": 3535694,
+    "triplets": 11544112,
+    "triplets_defined": 11401812
+  },
   "lead_time_broad": [
     {
       "drug": "Pantoprazole",

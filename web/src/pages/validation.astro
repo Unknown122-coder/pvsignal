@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import validation from "../data/validation.json";
-import { pairUrl } from "../lib/data";
+import { drugUrl, pairUrl } from "../lib/data";
 
 const dataBase = (import.meta.env.PUBLIC_DATA_URL as string | undefined) ?? "/data";
 
@@ -105,6 +105,25 @@ const um = (validation as any).unmasking as undefined | {
   by_event_size: { reports_with_event: string; pairs: number; non_signals: number; revealed: number }[];
   top_maskers: { drug: string; events: number; pairs: number; revealed: number }[];
   benchmark: Record<string, UnmaskBench> };
+type Auc = { auc: number; ci95: [number, number] };
+type DdiBench = {
+  triplets: number; positive: number; negative: number; sensitivity: number; specificity: number;
+  auc_omega025: Auc; auc_omega: Auc; auc_single_ic025: Auc;
+  crude: { triplets: number; auc_omega025: Auc; auc_omega025_stratified: Auc };
+};
+const dx = (validation as any).interactions as undefined | {
+  triplets: number; signals: number; signals_unflagged: number; signals_litigation_heavy: number;
+  signals_one_patient: number; drug_pairs: number; drug_pairs_fixed_combination: number;
+  drug_pairs_mostly_together: number; drug_pairs_with_signal: number; drug_count_bands: string[];
+  benchmark: { controls: number; matched: { triplets: number; positive: number } } & Record<string, DdiBench | any>;
+  examples: {
+    drug1: string; slug1: string | null; drug2: string; slug2: string | null; event: string; kind: string;
+    basis: string; n111: number; e111: number; omega025: number; omega025_crude: number; signal: boolean;
+    litigation_heavy: boolean; one_patient: boolean;
+  }[];
+};
+const DDI_SETS: [string, string][] = [["reported", "Reported together at least once"], ["3_or_more", "In 3 or more reports"]];
+const auc = (x: Auc) => `${x.auc.toFixed(3)} (${x.ci95[0].toFixed(3)} to ${x.ci95[1].toFixed(3)})`;
 const a3 = (x: number) => x.toFixed(3);
 const d3 = (x: number) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(3);
 const umSearched = um ? Object.entries(um.benchmark).filter(([k]) => k.endsWith("/narrow")).map(([, b]) => b) : [];
@@ -468,6 +487,81 @@ const ltRows = (validation.lead_time_narrow as any[]).slice().sort((a, b) => (b.
           {thou(umSearched.reduce((t, b) => t + b.search.pairs_masked_exhaustive, 0))}. One masker per pair, removed
           once. Pair pages show the masker when its ratio is {um.shown_from} or more or when unmasking changes the
           signal; every pair is in <a href="/data">unmask.parquet</a>.
+        </p>
+      </>
+    )}
+
+    {dx && (
+      <>
+        <h2 id="interactions">Interactions</h2>
+        <p>
+          An interaction signal is an event reported with two medicines together more often than each medicine's
+          reports without the other predict: Norén et al.'s Omega (2008), stratified here by how many medicines a
+          report names (<a href="/methods#interactions">methods</a>). Of {thou(dx.triplets)} combinations of two
+          medicines and an event in three or more reports, {thou(dx.signals)} are signals
+          ({p0(dx.signals / dx.triplets)}); {thou(dx.signals_unflagged)} carry neither caution below.
+        </p>
+        <p>
+          The reference is CRESCENDDI (Kontsioti et al., 2022): known interactions with the event they lead to as
+          positive controls, and combinations with no known interaction as negative controls.
+          Matched by medicine name, {thou(dx.benchmark.matched.triplets)} of its {thou(dx.benchmark.controls)}{" "}
+          controls name two medicines co-reported here. The AUC asks whether a positive control ranks above a
+          negative one; the stronger of the two medicines' own IC025 is the baseline.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Controls</th><th scope="col" class="n">Triplets (positive)</th>
+              <th scope="col" class="n">Omega025 AUC (95% CI)</th><th scope="col" class="n">Unstratified</th>
+              <th scope="col" class="n">Single-medicine IC025</th><th scope="col" class="n">Sensitivity</th>
+              <th scope="col" class="n">Specificity</th></tr></thead>
+            <tbody>
+              {DDI_SETS.filter(([k]) => dx.benchmark[k]).map(([k, label]) => {
+                const b = dx.benchmark[k] as DdiBench;
+                return (
+                  <tr><td>{label}</td><td class="n">{thou(b.triplets)} ({thou(b.positive)})</td>
+                    <td class="n">{auc(b.auc_omega025)}</td><td class="n">{auc(b.crude.auc_omega025)}</td>
+                    <td class="n">{auc(b.auc_single_ic025)}</td>
+                    <td class="n">{p0(b.sensitivity)}</td><td class="n">{p0(b.specificity)}</td></tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>Omega finds interactions only a little better than chance, and worse than the single-medicine
+          IC.</strong> That is the published result too: Kontsioti et al. found an AUC of 0.567 for Omega on FAERS.
+          Most positive controls are known reactions to one of the two medicines on its own, which the single-medicine
+          IC rewards and Omega, by design, discounts; among controls reported three or more times this puts Omega
+          below chance. Reports that name more medicines also name more events; the unstratified column is Omega
+          comparing them with reports that name fewer.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Medicines</th><th scope="col">Event</th><th scope="col">Kind</th>
+              <th scope="col" class="n">Reports (expected)</th><th scope="col" class="n">Omega025</th>
+              <th scope="col">Signal</th><th scope="col">Why</th></tr></thead>
+            <tbody>
+              {dx.examples.map((x) => (
+                <tr><td>{x.slug1 ? <a href={drugUrl(x.slug1)}>{x.drug1}</a> : x.drug1} and{" "}
+                    {x.slug2 ? <a href={drugUrl(x.slug2)}>{x.drug2}</a> : x.drug2}</td>
+                  <td>{x.event}</td><td>{x.kind}</td>
+                  <td class="n">{thou(x.n111)} ({x.e111.toFixed(1)})</td><td class="n">{x.omega025.toFixed(2)}</td>
+                  <td>{x.signal ? "Yes" : "No"}{x.litigation_heavy ? ", litigation" : ""}{x.one_patient ? ", one patient" : ""}</td>
+                  <td class="small">{x.basis}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Known interactions come out as signals, and so do artefacts. Two cautions mark the commonest:
+          {" "}{thou(dx.signals_one_patient)} signals come from pairs where half or more of the reports share one age,
+          sex and country, most likely one patient reported again and again; {thou(dx.signals_litigation_heavy)} have
+          a quarter or more of their reports from lawyers. Neither catches one patient whose age is not reported, or
+          reports that list dozens of medicines.
+        </p>
+        <p class="small muted">
+          CRESCENDDI: Kontsioti E, et al. Sci Data 2022;9:72 (doi:10.1038/s41597-022-01159-y), CC0. Every interaction
+          signal is in <a href="/data">ddi.parquet</a>.
         </p>
       </>
     )}

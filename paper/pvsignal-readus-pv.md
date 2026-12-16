@@ -31,7 +31,9 @@ primary signal rule, fixed before validation, was IC025 > 0 with at least
 three reports. Performance was measured as the area under the ROC curve (AUC,
 bootstrap 95% CI) on the OMOP reference set and on a time-indexed reference
 set scored on data to the end of 2012, with lead time before 2013 label
-changes, five sensitivity analyses, a class comparator and unmasking. No case-by-case
+changes, five sensitivity analyses, a class comparator and unmasking.
+Drug–drug interaction signals (Omega, stratified by the number of medicines
+a report names) were scored on the CRESCENDDI reference set. No case-by-case
 analysis was performed.
 
 **Results.** 20,044,729 cases were analysed, giving 3,921,570 drug–event
@@ -44,7 +46,9 @@ the OMOP AUC to 0.744 (0.695 to 0.796). Restricting the background to each
 medicine's own drug class lowered it by 0.130 (0.092 to 0.170) on the same
 pairs, because it removes reactions shared by a whole class. Of 53 clinical
 items on the FDA's own potential-signal lists from July 2025 to June 2026, 34
-were already signals here in the quarter before.
+were already signals here in the quarter before. Omega ranked known
+interactions with an AUC of 0.583 (0.562 to 0.604), against 0.825 for the
+stronger of the two medicines' own IC025.
 
 **Conclusion.** A transparent screen of the whole FDA database reaches the
 upper end of published performance for these methods, and its main design
@@ -114,6 +118,8 @@ its results described as hypotheses.
    unmasking.
 5. Compare the screen with the FDA's own published lists of potential
    signals.
+6. Measure how well an interaction measure (Omega) ranks known drug–drug
+   interactions.
 
 No hypothesis about a particular medicine and event was pre-specified. The
 primary rule and its threshold were fixed in the project's design documents
@@ -297,6 +303,26 @@ the background):
    three strongest candidates, ranked by the ratio without A (an exhaustive
    search was run on the reference pairs to check this), and removed once.
    IC, PRR and ROR are recomputed, not EBGM.
+8. Drug–drug interactions: Omega (Norén 2008) for two medicines and an
+   event, from the event's rate among reports naming neither medicine, each
+   without the other, and both; the expected rate with both is the larger of
+   the two single-medicine excesses on the odds scale, and Omega is the
+   shrunk log2 ratio of observed to expected reports naming all three, with
+   the IC's Gamma interval. Signal: Omega025 > 0 and at least three reports.
+   Because reports naming more medicines name more events (a mean of 2.69
+   events with one suspect medicine, 3.48 with two, 8.24 with ten or more),
+   the expected rate was computed within bands of the number of suspect
+   medicines in the report (2, 3, 4, 5–6, 7–9, 10–19, 20 or more) and the
+   expected counts summed; this deviates from Norén's method, and crude
+   Omega is reported beside it. This choice was made after a first run
+   flagged 63% of combinations. Fixed combinations (most co-reports on one
+   product line) and pairs where more than half of either medicine's reports
+   name the other were excluded. Two cautions were recorded, not used to
+   filter: at least a quarter of the reports from lawyers, and at least half
+   of the pair's reports sharing one age, sex and country (one patient
+   reported repeatedly). The reference set was CRESCENDDI (Kontsioti 2022),
+   matched by medicine name; the baseline was the stronger of the two
+   medicines' own IC025.
 
 Confounding by indication is further addressed by a per-pair flag (the event,
 or a related term, is a stated indication for the medicine in at least 1% of
@@ -477,6 +503,21 @@ myocardial infarction once rosiglitazone's reports were removed. On all 532
 reference pairs the exhaustive search chose the same masker as the candidate
 search.
 
+*Interactions.* 316,300 medicine pairs were co-reported in three or more
+cases; 3,046 fixed combinations and 10,784 pairs nearly always reported
+together were excluded. Of 11,544,112 combinations with an event in three or
+more reports, 4,375,634 (38%) were Omega signals; 820,288 of these carried
+the one-patient caution and 21,657 the litigation caution. Of 14,830
+CRESCENDDI controls, 14,682 (10,171 positive) named two medicines co-reported
+here. Among the 4,154 reported at least once (3,277 positive), the Omega025
+AUC was 0.583 (0.562 to 0.604; crude 0.514, 0.492 to 0.537), sensitivity 0.18 and
+specificity 0.83, against 0.825 (0.810 to 0.839) for the stronger
+single-medicine IC025. Among the 2,546 in three or more reports it was 0.461
+(0.430 to 0.493; crude 0.336, 0.305 to 0.368), against 0.845. Textbook interactions were
+signals (simvastatin and clarithromycin with rhabdomyolysis, Omega025 1.97;
+warfarin and fluconazole with increased INR, 1.17); clopidogrel and
+omeprazole with myocardial infarction was not (−0.12).
+
 ### 3.6 Lead time
 
 Of the 62 time-indexed positives, 41 met the primary rule at some quarter, and
@@ -566,8 +607,12 @@ evidence behind each, meant for pharmacovigilance reviewers, not for clinical
 decisions about individual patients. Signals of interest need case-by-case
 review and, where warranted, pharmacoepidemiological studies with exposure
 data (for example, active-comparator new-user cohorts in claims or electronic
-health records). Planned extensions are drug–drug interaction signals and
-replication in a second database (for example Canada Vigilance).
+health records). Omega's interaction signals are weak rankers of known
+interactions, as published for FAERS (AUC 0.567, Kontsioti 2022), partly
+because most known interactions are events one medicine causes alone, which
+Omega discounts by design; they are offered as hypotheses beside the
+single-medicine signals. A planned extension is replication in a second
+database (for example Canada Vigilance).
 
 ### 4.4 Limitations
 
@@ -589,6 +634,11 @@ Specific limitations:
 - *Masking.* A heavily reported medicine raises the background for an event
   and can hide others' signals. Mitigation: the unmasking analysis, which
   removes one masker per pair; several maskers together are not removed.
+- *Interactions.* The stratification by report size is this project's
+  choice, made after a first run; one patient reported many times without an
+  age, and reports listing dozens of medicines, still produce strong Omega
+  signals that neither caution catches. CRESCENDDI is matched by medicine
+  name and its positives mix interactions with single-medicine effects.
 - *Duplicates.* Rule-based detection misses duplicates that differ in key
   fields and can merge distinct reports; the sensitivity analysis shows the
   ranking is robust to it, not that every count is right.
@@ -685,12 +735,16 @@ version control.
   adverse drug reaction surveillance. Drug Saf 2008;31:1035–1048.
 - Khaleel MA, Khan AH, Ghadzi SMS, et al. A standardized dataset of a
   spontaneous adverse event reporting system. Healthcare 2022;10:420.
+- Kontsioti E, et al. A reference set of clinically relevant adverse
+  drug–drug interactions. Sci Data 2022;9:72.
 - Maignen F, Hauben M, Hung E, et al. Assessing the extent and impact of the
   masking effect of disproportionality analyses on two spontaneous reporting
   systems databases. Pharmacoepidemiol Drug Saf 2014;23:195–207.
 - Maignen F, Hauben M, Dogné JM. A mathematical framework to quantify the
   masking effect associated with the confidence intervals of measures of
   disproportionality. Ther Adv Drug Saf 2017;8:231–244.
+- Norén GN, Sundberg R, Bate A, Edwards IR. A statistical methodology for
+  drug–drug interaction surveillance. Stat Med 2008;27:3057–3070.
 - Norén GN, Hopstadius J, Bate A. Shrinkage observed-to-expected ratios for
   robust and transparent large-scale pattern discovery. Stat Methods Med Res
   2013;22:57–69.

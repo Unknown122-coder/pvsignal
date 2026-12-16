@@ -245,6 +245,35 @@ ROR  = ad / bc = {ratio(m.ror.est)}</pre>
       less than 1.5 times and does not change whether it is a signal.</p>
   {/if}
 
+  <h2 id="interactions">With other medicines</h2>
+  {#if detail.ddi}
+    {@const dx = detail.ddi}
+    <p>{row.event} is reported with {drug.drug} and another medicine more often than either medicine's reports
+      without the other predict (an Omega signal, <a href="/methods#interactions">methods</a>), for
+      {n(dx.n)} {dx.n === 1 ? "medicine" : "medicines"}.{#if dx.n > dx.top.length} The {dx.top.length} strongest:{/if}</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">With</th><th scope="col" class="n">Reports naming all three</th>
+          <th scope="col" class="n">Omega025</th><th scope="col">Caution</th></tr></thead>
+        <tbody>
+          {#each dx.top as [name, slug, k, w, fl] (name)}
+            <tr><td>{#if slug}<a href={drugUrl(slug)}>{name}</a>{:else}{name}{/if}</td><td class="n">{n(k)}</td>
+              <td class="n">{fixed(w)}</td>
+              <td>{[fl & 1 ? "a quarter or more from lawyers" : "", fl & 2 ? "half or more look like one patient" : ""].filter(Boolean).join("; ") || "—"}</td></tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">An interaction signal is a hypothesis about the combination, weaker than a single-medicine
+      signal: on the <a href="/validation#interactions">validation page</a> Omega ranks known interactions only a little
+      better than chance. Signals with a caution come last; every one is in <a href="/data">ddi.parquet</a>.</p>
+  {:else if !detailReady}
+    <p class="muted">Loading…</p>
+  {:else}
+    <p class="muted">No interaction signal with another medicine for {row.event}. Combinations in one product, and
+      medicines reported together in most of their reports, are not tested (<a href="/methods#interactions">methods</a>).</p>
+  {/if}
+
   {#if detail.variants}
     <h2>Does it hold up?</h2>
     <p class="small muted">The same IC rule on differently built data. A signal that disappears under one of these depends on that choice.</p>
