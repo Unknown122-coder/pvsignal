@@ -89,7 +89,7 @@ export interface Manifest {
 }
 
 /** The Canada Vigilance extract the replication used (canada.py). */
-export interface CanadaInfo { extract: string; window: [string, string]; licence: string; cases: number }
+export interface CanadaInfo { extract: string; window: string[]; licence: string; cases: number }
 
 /** Column-oriented rows -> objects, keyed by the file's own column list. */
 export function rowsOf<T>(columns: string[], rows: unknown[][]): T[] {
