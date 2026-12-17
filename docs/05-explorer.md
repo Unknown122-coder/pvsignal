@@ -59,6 +59,14 @@ The centre of the site.
 - Flags, each with a one-line explanation.
 - "Check it yourself": the SQL that reproduces `a`, `b`, `c`, `d` from the
   published dataset, and a link to the same query on openFDA.
+- Added in M8 (2026-12-16 and 17), in this order after the history:
+  **Against its own class** (the class comparator, when the medicine has a
+  main ATC class sharing enough indications), **Masking** (the pair without
+  the medicine that masks it most, when that matters), **With other
+  medicines** (up to five interaction partners with Omega025 and cautions),
+  and **In Canada's reports** (for signals: Canadian reports, expected, IC025
+  and status, the FAERS count without Canadian cases, Health Canada's
+  conditions and the OGL-Canada attribution).
 
 ### Methods `/methods`
 Generated from the run manifest, organised by the READUS-PV checklist: data
@@ -70,7 +78,10 @@ limitations.
 ROC curves for the four measures on each reference set, the table of
 sensitivity and specificity at the standard thresholds, the lead-time
 distribution, and the list of reference pairs with what the pipeline said
-about each. Misses are shown, not hidden.
+about each. Misses are shown, not hidden. M8 added sections for the class
+comparator, unmasking, interactions (CRESCENDDI) and the second database
+(replication in Canada Vigilance by expected count, by flag, on the reference
+sets, and the largest disagreements each way).
 
 ### Data `/data`
 Download links, schema, licence, citation with DOI, changelog by quarter.
