@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-16",
+  "built": "2026-12-23",
   "canada": {
     "cases": 901020,
     "extract": "cvponline_extract_20241130",
@@ -102,7 +102,7 @@
     19703842,
     20044729
   ],
-  "commit": "526da17",
+  "commit": "2e70efc",
   "counts": {
     "cases": 20044729,
     "default_feed": 6899,
@@ -265,7 +265,7 @@
     "2026q2",
     "2026q3"
   ],
-  "seconds": 242,
+  "seconds": 353,
   "sizes_bytes": {
     "drugs": {
       "files": 4814,
