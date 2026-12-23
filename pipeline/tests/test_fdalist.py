@@ -76,3 +76,11 @@ def test_track(tmp_path: Path) -> None:
     assert "status" not in z
     assert out["summary"]["counts"]["before"] == 1
     assert out["summary"]["clinical"] == 2
+
+
+def test_median_lead_averages_the_middle_two() -> None:
+    rows = [{"scope": fdalist.CLINICAL, "fda_quarter": "2025q4", "status": "before",
+             "lead_quarters": n} for n in (17, 1, 14, 57)]  # fmt: skip
+    assert fdalist.summarise(rows)["median_lead_quarters"] == 15.5
+    assert fdalist.summarise(rows[:3])["median_lead_quarters"] == 14
+    assert fdalist.summarise([])["median_lead_quarters"] is None

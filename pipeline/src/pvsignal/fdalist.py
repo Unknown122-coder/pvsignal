@@ -15,6 +15,7 @@ are compared, not days: the FDA posts each list some weeks after its quarter end
 """
 
 import csv
+import statistics
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -143,6 +144,6 @@ def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
               for s in ("before", "same", "after", "not_flagged", "no_reports")}  # fmt: skip
     return {
         "posted": len(rows), "clinical": len(clinical), "counts": counts,
-        "median_lead_quarters": leads[len(leads) // 2] if leads else None,
+        "median_lead_quarters": float(statistics.median(leads)) if leads else None,
         "by_quarter": dict(sorted(by_q.items(), key=lambda kv: Quarter.parse(kv[0]))),
     }  # fmt: skip

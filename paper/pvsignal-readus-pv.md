@@ -564,7 +564,7 @@ before the change (median 25 quarters).
 Of the 67 items on the FDA's lists from July 2025 to June 2026, 14 were not a
 single clinical event (medication errors, product quality, labelling, misuse).
 Of the 53 clinical items, 34 were signals here in the quarter before the
-FDA's, for a median of 17 consecutive quarters; 3 first met the rule in the
+FDA's, for a median of 15.5 consecutive quarters; 3 first met the rule in the
 FDA's own quarter; 15 were not signals then; and 1 had no matching reports.
 This is a retrospective comparison: the lists predate this analysis.
 

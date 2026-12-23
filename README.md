@@ -30,7 +30,7 @@ no server.
 | Newly signals in the last year (the emerging feed) | 21,132 |
 | OMOP reference set, IC025 AUC | 0.824 (95% CI 0.778 to 0.867) |
 | Harpaz 2014 label changes, scored on data to end of 2012 | AUC 0.781; 32 of 62 flagged before the change, median 23 quarters |
-| FDA's own potential-signal lists, July 2025 to June 2026 | 34 of 53 clinical items were already signals here, median 17 quarters in a row |
+| FDA's own potential-signal lists, July 2025 to June 2026 | 34 of 53 clinical items were already signals here, median 15.5 quarters in a row |
 | Class comparator (each medicine against its own ATC class) | 1,118 medicines; OMOP AUC 0.86 → 0.73 on the same pairs: it removes class-wide reactions, so it is a sensitivity analysis |
 | Unmasking (each pair without the medicine that masks it most) | 55,072 more signals (7%), mostly just below the threshold; OMOP AUC unchanged (+0.001) |
 | Drug-drug interactions (Omega, stratified by report size) | 4,375,634 signals among 11.5M triplets; CRESCENDDI AUC 0.583, near the published 0.567 and below each medicine's own IC (0.825) |

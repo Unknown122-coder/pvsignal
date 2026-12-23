@@ -212,7 +212,7 @@ are not one clinical event (medication errors, product lots, labelling, misuse)
 and are kept but not scored. For each clinical item the replay asks whether any
 of its pairs was a signal in the quarter before the FDA's, and for how many
 quarters in a row (a pair that met the rule once and dropped off does not
-count). Result: 34 of 53 were signals then, median 17 quarters in a row; 3
+count). Result: 34 of 53 were signals then, median 15.5 quarters in a row; 3
 first met the rule in the FDA's own quarter; 15 had reports but no signal and 1
 had none. Caveats: a new product of an old ingredient inherits the old
 ingredient's history (Vykat XR, diazoxide); grouped terms make a match easier
